@@ -189,6 +189,31 @@ export const SEED_DATES: readonly SeedDate[] = [
   },
 ];
 
+const SEED_PERSON_IDS: ReadonlySet<string> = new Set(SEED_PEOPLE.map((p) => p.id));
+
+/**
+ * Sample data lives in the same tables as the user's own journal, so it's
+ * told apart by id: seed people have fixed short ids (`maya`, `alex`, …),
+ * while every real person gets a random UUID (`newId()` in the data layer),
+ * so the two can never collide. A date belongs to the sample set exactly when
+ * its person does — including a date the user logged *for* a sample person
+ * while trying the app out, which is about someone who doesn't exist.
+ */
+export function isDemoPersonId(personId: string): boolean {
+  return SEED_PERSON_IDS.has(personId);
+}
+
+/** Drops sample people and every date logged with them — the user's own journal only. */
+export function withoutDemo<P extends { id: string }, D extends { personId: string }>(
+  people: readonly P[],
+  dates: readonly D[]
+): { people: P[]; dates: D[] } {
+  return {
+    people: people.filter((p) => !isDemoPersonId(p.id)),
+    dates: dates.filter((d) => !isDemoPersonId(d.personId)),
+  };
+}
+
 /** Score for a seed date, computed the same way a real logged date would be. */
 export function seedScore(date: SeedDate): number {
   return computeScore({ answers: date.answers, questions: BUILT_IN_QUESTIONS, goal: 'open' });

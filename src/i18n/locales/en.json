@@ -110,6 +110,11 @@
       "unlock3": { "title": "Patterns and reflections", "sub": "What you keep choosing, and why" },
       "previewSampleData": "Preview with sample data"
     },
+    "demo": {
+      "title": "You're looking at sample data",
+      "body": "This is how Orbit looks a few months in. Your first real date clears it automatically.",
+      "clear": "Remove samples"
+    },
     "levelKicker": "Level {{level}}",
     "xp": "{{xp}} XP",
     "nextLevelXp": "{{xp}} XP to Level {{level}}",
@@ -308,7 +313,7 @@
     "language": "Language",
     "languageSystem": "System default",
     "data": "Data",
-    "previewSampleData": "Preview with sample data",
+    "removeSampleData": "Remove sample data",
     "resetToEmpty": "Reset to empty state",
     "resetConfirm": {
       "title": "Reset to empty state?",

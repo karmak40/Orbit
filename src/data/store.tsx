@@ -36,7 +36,7 @@ import {
   type Settings,
   type StatusId,
 } from '../core/model';
-import { SEED_DATES, SEED_PEOPLE, seedScore } from '../core/seed';
+import { isDemoPersonId, SEED_DATES, SEED_PEOPLE, seedScore, withoutDemo } from '../core/seed';
 import { toDay } from '../core/progress';
 import {
   createDateLog,
@@ -147,7 +147,16 @@ type OrbitData = {
   setQuestionEnabled: (id: string, enabled: boolean) => Promise<void>;
   saveSettings: (patch: Partial<Settings>) => Promise<void>;
 
+  /**
+   * Sample people/dates are in the journal (see `isDemoPersonId`). They're
+   * only ever added to an empty journal, are removed by `clearDemo`, and are
+   * cleared automatically the moment the user saves their first real date.
+   */
+  demoActive: boolean;
+  /** Adds the sample data — a no-op unless the journal has no dates and no sample data yet. */
   fillDemo: () => Promise<void>;
+  /** Removes sample people and every date logged with them; the user's own entries are untouched. */
+  clearDemo: () => Promise<void>;
   resetToEmpty: () => Promise<void>;
 
   /**
@@ -231,6 +240,26 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     [datesRaw]
   );
   const earned = useMemo(() => earnedBadgeIds(stats), [stats]);
+  const demoActive = useMemo(() => peopleRaw.some((p) => isDemoPersonId(p.id)), [peopleRaw]);
+
+  /**
+   * What a new date for `personId` is measured against. Normally the whole
+   * journal; but the first real date logged while sample data is showing
+   * clears that sample data on save, so its XP, streak and badges are computed
+   * against the user's own entries only — otherwise the Result screen would
+   * celebrate badges that vanish a second later.
+   */
+  const progressBase = useCallback(
+    (personId: string | null) => {
+      if (!demoActive || (personId !== null && isDemoPersonId(personId))) {
+        return { people: peopleRaw, dates: datesRaw, stats, earned, clearsDemo: false };
+      }
+      const real = withoutDemo(peopleRaw, datesRaw);
+      const realStats = badgeStats(real.people, real.dates, today());
+      return { ...real, stats: realStats, earned: earnedBadgeIds(realStats), clearsDemo: true };
+    },
+    [demoActive, peopleRaw, datesRaw, stats, earned]
+  );
 
   const addPerson: OrbitData['addPerson'] = useCallback(
     async (input) => {
@@ -281,23 +310,24 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
         createdAt: '',
         updatedAt: '',
       };
-      const afterDates = [...datesRaw, hypothetical];
-      const afterStats = badgeStats(peopleRaw, afterDates, today());
+      const base = progressBase(draft.personId);
+      const afterStats = badgeStats(base.people, [...base.dates, hypothetical], today());
       return {
         score,
         xp: xpForScore(score),
         streakWeeks: afterStats.streakWeeks,
-        newBadges: newlyEarned(earned, afterStats),
+        newBadges: newlyEarned(base.stats.dateCount === 0 ? [] : base.earned, afterStats),
       };
     },
-    [questions, settings.goal, datesRaw, peopleRaw, earned]
+    [questions, settings.goal, progressBase]
   );
 
   const saveDateLog: OrbitData['saveDateLog'] = useCallback(
     async (draft, opts) => {
       if (!draft.personId) throw new Error('saveDateLog: no person selected');
       const score = computeScore({ answers: draft.answers, questions, goal: settings.goal });
-      const before = stats;
+      const base = progressBase(draft.personId);
+      const clearsDemo = !opts.editingId && base.clearsDemo;
 
       let log: DateLog;
       if (opts.editingId) {
@@ -330,14 +360,15 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
           answers: draft.answers,
         });
       }
+      if (clearsDemo) await deleteDemoPeople(peopleRaw);
       await reload();
 
-      const afterDates = opts.editingId ? datesRaw : [...datesRaw, log];
-      const afterStats = badgeStats(peopleRaw, afterDates, today());
-      const newBadges = newlyEarned(before.dateCount === 0 ? [] : earned, afterStats);
+      const afterDates = opts.editingId ? base.dates : [...base.dates, log];
+      const afterStats = badgeStats(base.people, afterDates, today());
+      const newBadges = newlyEarned(base.stats.dateCount === 0 ? [] : base.earned, afterStats);
       return { log, newBadges };
     },
-    [questions, settings.goal, stats, datesRaw, peopleRaw, earned]
+    [questions, settings.goal, progressBase, peopleRaw, reload]
   );
 
   const removeDateLog: OrbitData['removeDateLog'] = useCallback(
@@ -365,6 +396,9 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
   );
 
   const fillDemo: OrbitData['fillDemo'] = useCallback(async () => {
+    // Sample data is a preview of an empty journal, never something mixed into
+    // a real one — and seed ids are fixed, so a second run would collide.
+    if (datesRaw.length > 0 || demoActive) return;
     for (const p of SEED_PEOPLE) {
       await createPerson(p);
     }
@@ -373,7 +407,13 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     }
     setNudgeDismissed(false);
     await reload();
-  }, [reload]);
+  }, [reload, datesRaw.length, demoActive]);
+
+  const clearDemo: OrbitData['clearDemo'] = useCallback(async () => {
+    await deleteDemoPeople(peopleRaw);
+    setNudgeDismissed(false);
+    await reload();
+  }, [peopleRaw, reload]);
 
   const resetToEmpty: OrbitData['resetToEmpty'] = useCallback(async () => {
     await resetDatabase();
@@ -409,12 +449,21 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     removeDateLog,
     setQuestionEnabled: setQEnabled,
     saveSettings,
+    demoActive,
     fillDemo,
+    clearDemo,
     resetToEmpty,
     freshLogDraft,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+/** Deleting a person cascades to their dates (`ON DELETE CASCADE`), so this removes all sample dates too. */
+async function deleteDemoPeople(people: readonly Person[]): Promise<void> {
+  for (const p of people) {
+    if (isDemoPersonId(p.id)) await deletePerson(p.id);
+  }
 }
 
 export function useOrbitData(): OrbitData {

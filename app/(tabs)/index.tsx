@@ -39,7 +39,20 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      {data.nudgeVisible && data.dates.length > 0 ? (
+      {data.demoActive ? (
+        <Card style={styles.demo}>
+          <Text style={styles.nudgeTitle}>{t('home.demo.title')}</Text>
+          <Text style={styles.nudgeBody}>{t('home.demo.body')}</Text>
+          <View style={styles.nudgeButtons}>
+            <Pressable onPress={data.clearDemo} accessibilityRole="button" style={styles.nudgeDismiss}>
+              <Text style={styles.nudgeDismissText}>{t('home.demo.clear')}</Text>
+            </Pressable>
+          </View>
+        </Card>
+      ) : null}
+
+      {/* The post-date nudge asks about the latest date — never about a sample person. */}
+      {data.nudgeVisible && !data.demoActive && data.dates.length > 0 ? (
         <Card style={styles.nudge}>
           <Text style={styles.nudgeTitle}>{t('home.nudge.title', { name: data.dates[0].personName })}</Text>
           <Text style={styles.nudgeBody}>{t('home.nudge.body')}</Text>
@@ -256,6 +269,7 @@ const styles = StyleSheet.create({
   avatarText: { ...type.rowTitleLg, color: color.muted },
 
   nudge: { backgroundColor: '#fdf3e8', borderColor: 'rgba(200,145,47,.35)', marginBottom: space.md },
+  demo: { borderStyle: 'dashed', borderColor: color.cardBorderDashed, marginBottom: space.md },
   nudgeTitle: { ...type.rowTitleLg, color: color.ink },
   nudgeBody: { ...type.meta, color: color.muted, marginTop: 2 },
   nudgeButtons: { flexDirection: 'row', gap: space.sm, marginTop: space.md },

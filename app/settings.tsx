@@ -228,9 +228,12 @@ export default function SettingsScreen() {
           <Text style={styles.itemLabel}>{t('settings.exportData')}</Text>
           <Text style={styles.itemSub}>{t('settings.exportDataSub')}</Text>
         </Pressable>
-        <Pressable onPress={data.fillDemo} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
-          <Text style={styles.itemLabel}>{t('settings.previewSampleData')}</Text>
-        </Pressable>
+        {/* Sample data is only offered on an empty Home; here it can only be taken away. */}
+        {data.demoActive ? (
+          <Pressable onPress={data.clearDemo} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.removeSampleData')}</Text>
+          </Pressable>
+        ) : null}
         <Pressable onPress={() => setResetConfirmOpen(true)} accessibilityRole="button" style={styles.linkItem}>
           <Text style={[styles.itemLabel, { color: color.red }]}>{t('settings.resetToEmpty')}</Text>
         </Pressable>

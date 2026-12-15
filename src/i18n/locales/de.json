@@ -110,6 +110,11 @@
       "unlock3": { "title": "Muster und Reflexionen", "sub": "Wofür du dich immer wieder entscheidest, und warum" },
       "previewSampleData": "Mit Beispieldaten ansehen"
     },
+    "demo": {
+      "title": "Das sind Beispieldaten",
+      "body": "So sieht Orbit nach ein paar Monaten aus. Dein erstes echtes Date entfernt sie automatisch.",
+      "clear": "Beispiele entfernen"
+    },
     "levelKicker": "Level {{level}}",
     "xp": "{{xp}} XP",
     "nextLevelXp": "{{xp}} XP bis Level {{level}}",
@@ -308,7 +313,7 @@
     "language": "Sprache",
     "languageSystem": "Systemstandard",
     "data": "Daten",
-    "previewSampleData": "Mit Beispieldaten ansehen",
+    "removeSampleData": "Beispieldaten entfernen",
     "resetToEmpty": "Auf leeren Zustand zurücksetzen",
     "resetConfirm": {
       "title": "Auf leeren Zustand zurücksetzen?",
