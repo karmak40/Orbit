@@ -23,6 +23,17 @@ export function translateEnum(t: TFunction, i18nKey: string, options: readonly s
   return tArray(t, i18nKey)[i] ?? value;
 }
 
+/**
+ * The activity a date is listed under: a preset chip translated, free text as
+ * the user typed it, and no activity at all as the localized "A date". Entries
+ * saved before activities were optional stored the English literal 'A date'
+ * instead of leaving it empty — those read as unspecified too.
+ */
+export function tActivity(t: TFunction, value: string | null | undefined): string {
+  if (!value || !value.trim() || value === 'A date') return t('log.activityUnspecified');
+  return translateEnum(t, 'activity', ACTIVITIES, value);
+}
+
 const GRADE_WORD_KEYS: Record<string, string> = {
   Exceptional: 'exceptional',
   Strong: 'strong',

@@ -3,14 +3,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ACTIVITIES, SOURCES, STATUSES } from '../../src/core/model';
+import { SOURCES, STATUSES } from '../../src/core/model';
 import { dayLabel } from '../../src/core/selectors';
 import { useOrbitData } from '../../src/data/store';
 import { BackButton } from '../../src/ui/BackButton';
 import { GhostButton, TextAction } from '../../src/ui/Button';
 import { Card } from '../../src/ui/Card';
 import { ConfirmSheet } from '../../src/ui/ConfirmSheet';
-import { translateEnum } from '../../src/ui/i18nHelpers';
+import { tActivity, translateEnum } from '../../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../../src/ui/PersonSheet';
 import { Screen } from '../../src/ui/Screen';
 import { alpha, color, radius, scoreColor, scoreTint, space, type } from '../../src/ui/theme';
@@ -100,7 +100,7 @@ export default function PersonProfileScreen() {
               <Text style={[styles.pillText, { color: scoreColor(d.score) }]}>{d.score}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.dateActivity}>{translateEnum(t, 'activity', ACTIVITIES, d.activity)}</Text>
+              <Text style={styles.dateActivity}>{tActivity(t, d.activity)}</Text>
               <Text style={styles.dateMeta}>{dayLabel(d.day, i18n.language)}</Text>
               {d.note ? <Text style={styles.dateNote}>{d.note}</Text> : null}
             </View>

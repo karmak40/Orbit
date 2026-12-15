@@ -54,6 +54,7 @@ import {
   updatePerson,
   updateSettings as updateSettingsRepo,
 } from './index';
+import { CorruptDataError } from './crypto';
 
 /**
  * Deliberately not `Crypto.randomUUID()` — on web that delegates to the
@@ -172,6 +173,15 @@ type OrbitData = {
   corrupted: boolean;
   recoverFromCorruption: () => Promise<void>;
 
+  /**
+   * Set if the initial load failed for any reason *other* than unreadable
+   * data — a busy or locked database, a full disk, a migration bug. None of
+   * those mean the journal is gone, so the only offer is to try again
+   * (`retryLoad`); wiping is reserved for `corrupted`.
+   */
+  loadError: Error | null;
+  retryLoad: () => Promise<void>;
+
   freshLogDraft: () => LogDraft;
 };
 
@@ -180,6 +190,7 @@ const Ctx = createContext<OrbitData | null>(null);
 export function OrbitDataProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [corrupted, setCorrupted] = useState(false);
+  const [loadError, setLoadError] = useState<Error | null>(null);
   const [peopleRaw, setPeopleRaw] = useState<Person[]>([]);
   const [datesRaw, setDatesRaw] = useState<DateLog[]>([]);
   const [questions, setQuestions] = useState<Question[]>(BUILT_IN_QUESTIONS as Question[]);
@@ -194,18 +205,22 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     setSettings(s);
   }, []);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        await seedQuestionsIfEmpty();
-        await reload();
-        setReady(true);
-      } catch {
-        setCorrupted(true);
-        setReady(true);
-      }
-    })();
+  const load = useCallback(async () => {
+    setLoadError(null);
+    try {
+      await seedQuestionsIfEmpty();
+      await reload();
+    } catch (e) {
+      if (e instanceof CorruptDataError) setCorrupted(true);
+      else setLoadError(e instanceof Error ? e : new Error(String(e)));
+    } finally {
+      setReady(true);
+    }
   }, [reload]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const recoverFromCorruption: OrbitData['recoverFromCorruption'] = useCallback(async () => {
     await resetDatabase();
@@ -302,7 +317,7 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
       const hypothetical: DateLog = {
         id: '__preview__',
         personId: draft.personId ?? '__none__',
-        activity: draft.activity ?? 'A date',
+        activity: draft.activity ?? '',
         day: day ?? today(),
         score,
         note: '',
@@ -332,7 +347,7 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
       let log: DateLog;
       if (opts.editingId) {
         await updateDateLog(opts.editingId, {
-          activity: draft.activity ?? 'A date',
+          activity: draft.activity ?? '',
           day: opts.day ?? today(),
           score,
           note: opts.note,
@@ -341,7 +356,7 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
         log = {
           id: opts.editingId,
           personId: draft.personId,
-          activity: draft.activity ?? 'A date',
+          activity: draft.activity ?? '',
           day: opts.day ?? today(),
           score,
           note: opts.note,
@@ -353,7 +368,7 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
         log = await createDateLog({
           id: newId(),
           personId: draft.personId,
-          activity: draft.activity ?? 'A date',
+          activity: draft.activity ?? '',
           day: opts.day ?? today(),
           score,
           note: opts.note,
@@ -426,6 +441,8 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     ready,
     corrupted,
     recoverFromCorruption,
+    loadError,
+    retryLoad: load,
     people,
     dates,
     questions,

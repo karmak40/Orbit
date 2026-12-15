@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -20,11 +20,13 @@ import { clearPasscode, setPasscode } from '../src/platform/passcode';
 import { BackButton } from '../src/ui/BackButton';
 import { Card } from '../src/ui/Card';
 import { ConfirmSheet } from '../src/ui/ConfirmSheet';
+import { ErrorToast } from '../src/ui/ErrorToast';
 import { PasscodeSetup } from '../src/ui/PasscodeSetup';
 import { Screen } from '../src/ui/Screen';
 import { SelectField } from '../src/ui/SelectField';
 import { ToggleRow } from '../src/ui/Toggle';
 import { color, space, type } from '../src/ui/theme';
+import { toDay } from '../src/core/progress';
 
 const SUPPORT_EMAIL = 'konstantin.hordx@gmail.com';
 
@@ -53,6 +55,23 @@ export default function SettingsScreen() {
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [passcodeModal, setPasscodeModal] = useState<'create' | 'change' | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const dismissFailed = useCallback(() => setFailed(false), []);
+
+  /**
+   * Every Settings action writes to SQLite, the keystore or the OS (notifications,
+   * calendar, share sheet). Any of those can fail; when one does, say so instead
+   * of leaving a toggle that looks applied but isn't.
+   */
+  function guarded<A extends unknown[]>(fn: (...args: A) => Promise<unknown> | unknown) {
+    return async (...args: A) => {
+      try {
+        await fn(...args);
+      } catch {
+        setFailed(true);
+      }
+    };
+  }
 
   useEffect(() => {
     isBiometricAvailable().then(setBiometricAvailable);
@@ -127,149 +146,154 @@ export default function SettingsScreen() {
     await exportDataToFile(payload, `orbit-export-${today()}.json`);
   }
 
+  // Local calendar day — toISOString() is UTC and names the file after tomorrow late in the evening.
   function today() {
-    return new Date().toISOString().slice(0, 10);
+    return toDay(new Date());
   }
 
   return (
-    <Screen>
-      <BackButton label={t('nav.home')} onPress={() => router.back()} />
-      <Text style={styles.title}>{t('settings.title')}</Text>
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <BackButton label={t('nav.home')} onPress={() => router.back()} />
+        <Text style={styles.title}>{t('settings.title')}</Text>
 
-      <Text style={styles.sectionLabel}>{t('settings.whatYouTrack')}</Text>
-      <Card style={{ marginBottom: space.xl, gap: 0 }}>
-        {data.questions.map((q, i, arr) => (
+        <Text style={styles.sectionLabel}>{t('settings.whatYouTrack')}</Text>
+        <Card style={{ marginBottom: space.xl, gap: 0 }}>
+          {data.questions.map((q, i, arr) => (
+            <ToggleRow
+              key={q.id}
+              label={t(`question.${q.id}.label`)}
+              sub={t(`question.${q.id}.sub`)}
+              value={q.enabled}
+              onChange={guarded((v: boolean) => data.setQuestionEnabled(q.id, v))}
+              last={i === arr.length - 1}
+            />
+          ))}
+        </Card>
+
+        <Text style={styles.sectionLabel}>{t('settings.reminders')}</Text>
+        <Card style={{ marginBottom: space.xl, gap: 0 }}>
           <ToggleRow
-            key={q.id}
-            label={t(`question.${q.id}.label`)}
-            sub={t(`question.${q.id}.sub`)}
-            value={q.enabled}
-            onChange={(v) => data.setQuestionEnabled(q.id, v)}
-            last={i === arr.length - 1}
+            label={t('settings.postDateNudge.label')}
+            sub={t('settings.postDateNudge.sub')}
+            value={data.settings.reminders.postDate}
+            onChange={guarded(handlePostDateToggle)}
           />
-        ))}
-      </Card>
+          <ToggleRow
+            label={t('settings.weeklyReflection.label')}
+            sub={t('settings.weeklyReflection.sub')}
+            value={data.settings.reminders.weekly}
+            onChange={guarded(handleWeeklyToggle)}
+          />
+          <ToggleRow
+            label={t('settings.readCalendar.label')}
+            sub={t('settings.readCalendar.sub')}
+            value={data.settings.reminders.calendar}
+            onChange={guarded(handleCalendarToggle)}
+            last
+          />
+        </Card>
 
-      <Text style={styles.sectionLabel}>{t('settings.reminders')}</Text>
-      <Card style={{ marginBottom: space.xl, gap: 0 }}>
-        <ToggleRow
-          label={t('settings.postDateNudge.label')}
-          sub={t('settings.postDateNudge.sub')}
-          value={data.settings.reminders.postDate}
-          onChange={handlePostDateToggle}
-        />
-        <ToggleRow
-          label={t('settings.weeklyReflection.label')}
-          sub={t('settings.weeklyReflection.sub')}
-          value={data.settings.reminders.weekly}
-          onChange={handleWeeklyToggle}
-        />
-        <ToggleRow
-          label={t('settings.readCalendar.label')}
-          sub={t('settings.readCalendar.sub')}
-          value={data.settings.reminders.calendar}
-          onChange={handleCalendarToggle}
-          last
-        />
-      </Card>
+        <Text style={styles.sectionLabel}>{t('settings.privacy')}</Text>
+        <Card style={{ marginBottom: space.xl, gap: 0 }}>
+          <ToggleRow
+            label={t('settings.passcodeLock.label')}
+            sub={t('settings.passcodeLock.sub')}
+            value={data.settings.privacy.lock}
+            onChange={guarded(handlePasscodeToggle)}
+          />
+          <ToggleRow
+            label={t('settings.faceId.label')}
+            sub={biometricAvailable ? t('settings.faceId.sub') : t('settings.faceIdUnavailable')}
+            value={data.settings.privacy.biometric}
+            disabled={!data.settings.privacy.lock || !biometricAvailable}
+            onChange={guarded((v: boolean) => data.saveSettings({ privacy: { ...data.settings.privacy, biometric: v } }))}
+          />
+          <ToggleRow
+            label={t('settings.hideNames.label')}
+            sub={t('settings.hideNames.sub')}
+            value={data.settings.privacy.hideNames}
+            onChange={guarded((v: boolean) => data.saveSettings({ privacy: { ...data.settings.privacy, hideNames: v } }))}
+            last={!data.settings.privacy.lock}
+          />
+          {data.settings.privacy.lock ? (
+            <Pressable onPress={() => setPasscodeModal('change')} accessibilityRole="button" style={styles.linkItem}>
+              <Text style={styles.itemLabel}>{t('settings.changePasscode')}</Text>
+            </Pressable>
+          ) : null}
+        </Card>
 
-      <Text style={styles.sectionLabel}>{t('settings.privacy')}</Text>
-      <Card style={{ marginBottom: space.xl, gap: 0 }}>
-        <ToggleRow
-          label={t('settings.passcodeLock.label')}
-          sub={t('settings.passcodeLock.sub')}
-          value={data.settings.privacy.lock}
-          onChange={handlePasscodeToggle}
-        />
-        <ToggleRow
-          label={t('settings.faceId.label')}
-          sub={biometricAvailable ? t('settings.faceId.sub') : t('settings.faceIdUnavailable')}
-          value={data.settings.privacy.biometric}
-          disabled={!data.settings.privacy.lock || !biometricAvailable}
-          onChange={(v) => data.saveSettings({ privacy: { ...data.settings.privacy, biometric: v } })}
-        />
-        <ToggleRow
-          label={t('settings.hideNames.label')}
-          sub={t('settings.hideNames.sub')}
-          value={data.settings.privacy.hideNames}
-          onChange={(v) => data.saveSettings({ privacy: { ...data.settings.privacy, hideNames: v } })}
-          last={!data.settings.privacy.lock}
-        />
-        {data.settings.privacy.lock ? (
-          <Pressable onPress={() => setPasscodeModal('change')} accessibilityRole="button" style={styles.linkItem}>
-            <Text style={styles.itemLabel}>{t('settings.changePasscode')}</Text>
+        <Modal visible={passcodeModal !== null} animationType="none" onRequestClose={() => setPasscodeModal(null)}>
+          <PasscodeSetup onDone={guarded(handlePasscodeSetupDone)} onCancel={() => setPasscodeModal(null)} />
+        </Modal>
+
+        <Text style={styles.sectionLabel}>{t('settings.yourIntention')}</Text>
+        <Card style={{ marginBottom: space.xl }}>
+          <Text style={styles.goalLabel}>{goal ? t(`goal.${goal.id}.label`) : t('goal.open.label')}</Text>
+          <Text style={styles.goalSub}>{t(`goalWeightBlurb.${data.settings.goal}`)}</Text>
+        </Card>
+
+        <Text style={styles.sectionLabel}>{t('settings.language')}</Text>
+        <Card style={{ marginBottom: space.xl, padding: 0 }}>
+          <SelectField
+            value={data.settings.language}
+            options={languageOptions}
+            onChange={guarded((language: Settings['language']) => data.saveSettings({ language }))}
+            sheetTitle={t('settings.language')}
+          />
+        </Card>
+
+        <Text style={styles.sectionLabel}>{t('settings.data')}</Text>
+        <Card style={{ marginBottom: space.xl, gap: 0 }}>
+          <Pressable onPress={guarded(handleExport)} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.exportData')}</Text>
+            <Text style={styles.itemSub}>{t('settings.exportDataSub')}</Text>
           </Pressable>
-        ) : null}
-      </Card>
-
-      <Modal visible={passcodeModal !== null} animationType="none" onRequestClose={() => setPasscodeModal(null)}>
-        <PasscodeSetup onDone={handlePasscodeSetupDone} onCancel={() => setPasscodeModal(null)} />
-      </Modal>
-
-      <Text style={styles.sectionLabel}>{t('settings.yourIntention')}</Text>
-      <Card style={{ marginBottom: space.xl }}>
-        <Text style={styles.goalLabel}>{goal ? t(`goal.${goal.id}.label`) : t('goal.open.label')}</Text>
-        <Text style={styles.goalSub}>{t(`goalWeightBlurb.${data.settings.goal}`)}</Text>
-      </Card>
-
-      <Text style={styles.sectionLabel}>{t('settings.language')}</Text>
-      <Card style={{ marginBottom: space.xl, padding: 0 }}>
-        <SelectField
-          value={data.settings.language}
-          options={languageOptions}
-          onChange={(language) => data.saveSettings({ language })}
-          sheetTitle={t('settings.language')}
-        />
-      </Card>
-
-      <Text style={styles.sectionLabel}>{t('settings.data')}</Text>
-      <Card style={{ marginBottom: space.xl, gap: 0 }}>
-        <Pressable onPress={handleExport} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
-          <Text style={styles.itemLabel}>{t('settings.exportData')}</Text>
-          <Text style={styles.itemSub}>{t('settings.exportDataSub')}</Text>
-        </Pressable>
-        {/* Sample data is only offered on an empty Home; here it can only be taken away. */}
-        {data.demoActive ? (
-          <Pressable onPress={data.clearDemo} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
-            <Text style={styles.itemLabel}>{t('settings.removeSampleData')}</Text>
+          {/* Sample data is only offered on an empty Home; here it can only be taken away. */}
+          {data.demoActive ? (
+            <Pressable onPress={guarded(data.clearDemo)} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
+              <Text style={styles.itemLabel}>{t('settings.removeSampleData')}</Text>
+            </Pressable>
+          ) : null}
+          <Pressable onPress={() => setResetConfirmOpen(true)} accessibilityRole="button" style={styles.linkItem}>
+            <Text style={[styles.itemLabel, { color: color.red }]}>{t('settings.resetToEmpty')}</Text>
           </Pressable>
-        ) : null}
-        <Pressable onPress={() => setResetConfirmOpen(true)} accessibilityRole="button" style={styles.linkItem}>
-          <Text style={[styles.itemLabel, { color: color.red }]}>{t('settings.resetToEmpty')}</Text>
-        </Pressable>
-      </Card>
+        </Card>
 
-      <ConfirmSheet
-        visible={resetConfirmOpen}
-        title={t('settings.resetConfirm.title')}
-        body={t('settings.resetConfirm.body')}
-        cta={t('settings.resetConfirm.cta')}
-        onConfirm={() => {
-          setResetConfirmOpen(false);
-          data.resetToEmpty();
-        }}
-        onCancel={() => setResetConfirmOpen(false)}
-      />
+        <ConfirmSheet
+          visible={resetConfirmOpen}
+          title={t('settings.resetConfirm.title')}
+          body={t('settings.resetConfirm.body')}
+          cta={t('settings.resetConfirm.cta')}
+          onConfirm={() => {
+            setResetConfirmOpen(false);
+            guarded(data.resetToEmpty)();
+          }}
+          onCancel={() => setResetConfirmOpen(false)}
+        />
 
-      <Text style={styles.sectionLabel}>{t('settings.about')}</Text>
-      <Card style={{ marginBottom: space.xl, gap: 0 }}>
-        <View style={[styles.linkItem, styles.divider]}>
-          <Text style={styles.itemLabel}>{t('settings.about')}</Text>
-          <Text style={styles.itemSub}>{t('settings.version', { version })}</Text>
-        </View>
-        <Pressable
-          onPress={() =>
-            Linking.openURL(
-              `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('settings.feedbackEmailSubject'))}`
-            )
-          }
-          accessibilityRole="button"
-          style={styles.linkItem}>
-          <Text style={styles.itemLabel}>{t('settings.sendFeedback')}</Text>
-          <Text style={styles.itemSub}>{t('settings.sendFeedbackSub')}</Text>
-        </Pressable>
-      </Card>
-    </Screen>
+        <Text style={styles.sectionLabel}>{t('settings.about')}</Text>
+        <Card style={{ marginBottom: space.xl, gap: 0 }}>
+          <View style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.about')}</Text>
+            <Text style={styles.itemSub}>{t('settings.version', { version })}</Text>
+          </View>
+          <Pressable
+            onPress={() =>
+              Linking.openURL(
+                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('settings.feedbackEmailSubject'))}`
+              )
+            }
+            accessibilityRole="button"
+            style={styles.linkItem}>
+            <Text style={styles.itemLabel}>{t('settings.sendFeedback')}</Text>
+            <Text style={styles.itemSub}>{t('settings.sendFeedbackSub')}</Text>
+          </Pressable>
+        </Card>
+      </Screen>
+      {/* Outside the scroll view, so it shows wherever the user has scrolled to. */}
+      <ErrorToast message={failed ? t('common.actionFailed') : null} onDismiss={dismissFailed} />
+    </View>
   );
 }
 

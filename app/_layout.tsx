@@ -13,7 +13,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState } from 'react-native';
+import * as ScreenCapture from 'expo-screen-capture';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { OrbitDataProvider, useOrbitData } from '../src/data/store';
@@ -33,6 +34,12 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 const SPLASH_HOLD_MS = 2100;
 
 /**
+ * A quick trip out of the app — answering a message mid-entry, the share
+ * sheet, a permission dialog — doesn't re-lock it. Longer than this does.
+ */
+const LOCK_GRACE_MS = 30_000;
+
+/**
  * Inside `OrbitDataProvider` (needs `useOrbitData`), so the animated splash's
  * minimum hold and the database's actual startup work — opening SQLite,
  * seeding built-in questions — run concurrently rather than back to back.
@@ -44,8 +51,13 @@ function RootNavigator() {
   // Starts locked whenever the lock is on — including right after a cold
   // start — and only flips open via a correct PIN/Face ID, or right after
   // Onboarding creates a fresh passcode (no need to immediately re-prompt for
-  // the code the user just typed). Backgrounding the app re-locks it below.
+  // the code the user just typed). Leaving the app for longer than
+  // LOCK_GRACE_MS re-locks it below.
   const [sessionUnlocked, setSessionUnlocked] = useState(false);
+  // While the app isn't in the foreground, a plain cover hides the journal
+  // from the iOS app switcher snapshot (Android uses FLAG_SECURE, below).
+  const [covered, setCovered] = useState(false);
+  const leftAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setHoldElapsed(true), SPLASH_HOLD_MS);
@@ -66,10 +78,28 @@ function RootNavigator() {
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'background' && lockEnabledRef.current) setSessionUnlocked(false);
+      if (next === 'active') {
+        setCovered(false);
+        const leftAt = leftAtRef.current;
+        leftAtRef.current = null;
+        if (lockEnabledRef.current && leftAt !== null && Date.now() - leftAt > LOCK_GRACE_MS) {
+          setSessionUnlocked(false);
+        }
+        return;
+      }
+      if (lockEnabledRef.current) setCovered(true);
+      if (next === 'background' && leftAtRef.current === null) leftAtRef.current = Date.now();
     });
     return () => sub.remove();
   }, []);
+
+  // With the lock on, the journal never appears in screenshots, screen
+  // recordings or the Android recents thumbnail (FLAG_SECURE).
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const toggle = lockEnabled ? ScreenCapture.preventScreenCaptureAsync : ScreenCapture.allowScreenCaptureAsync;
+    toggle('orbit-lock').catch(() => {});
+  }, [lockEnabled]);
 
   // Re-arms reminders on every cold start — scheduled local notifications
   // don't survive a reinstall, but `Settings.reminders` does, so a fresh
@@ -78,7 +108,7 @@ function RootNavigator() {
   // Skipped while `corrupted`, when `settings` is just the in-memory default
   // rather than the user's real, unreadable choice.
   useEffect(() => {
-    if (!data.ready || data.corrupted) return;
+    if (!data.ready || data.corrupted || data.loadError) return;
     if (data.settings.reminders.postDate) {
       schedulePostDateNudge({ title: t('notifications.postDateNudge.title'), body: t('notifications.postDateNudge.body') });
     }
@@ -86,7 +116,7 @@ function RootNavigator() {
       scheduleWeeklyReflection({ title: t('notifications.weeklyReflection.title'), body: t('notifications.weeklyReflection.body') });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.ready, data.corrupted]);
+  }, [data.ready, data.corrupted, data.loadError]);
 
   const showSplash = !holdElapsed || !data.ready;
   // Checked before Onboarding/Lock: a corrupted load leaves `settings` at its
@@ -94,8 +124,13 @@ function RootNavigator() {
   // silently drop the user into a fresh Onboarding flow over a database it
   // can't actually use, instead of surfacing the real problem.
   const showDataError = !showSplash && data.corrupted;
-  const showOnboarding = !showSplash && !showDataError && !data.settings.onboardedAt;
-  const showLock = !showSplash && !showDataError && !showOnboarding && lockEnabled && !sessionUnlocked;
+  // A failed load that isn't corruption (busy database, full disk…) — the
+  // journal may be perfectly fine, so this only ever offers "try again".
+  const showLoadError = !showSplash && !showDataError && data.loadError !== null;
+  const showOnboarding = !showSplash && !showDataError && !showLoadError && !data.settings.onboardedAt;
+  // The lock is drawn *over* the app rather than instead of it, so the screens
+  // underneath — and an entry the user was halfway through — survive locking.
+  const showLock = !showSplash && !showDataError && !showLoadError && !showOnboarding && lockEnabled && !sessionUnlocked;
 
   if (showSplash) {
     return (
@@ -115,6 +150,15 @@ function RootNavigator() {
     );
   }
 
+  if (showLoadError && data.loadError) {
+    return (
+      <>
+        <StatusBar style="dark" />
+        <AppErrorScreen error={data.loadError} retry={data.retryLoad} />
+      </>
+    );
+  }
+
   if (showOnboarding) {
     const finishOnboarding = (result: OnboardingResult) => {
       data.saveSettings({ ...result, onboardedAt: new Date().toISOString() });
@@ -129,8 +173,7 @@ function RootNavigator() {
     );
   }
 
-  if (showLock) {
-    // No account and nothing to verify identity against in a fully offline
+  // No account and nothing to verify identity against in a fully offline
     // app — there is no safe way to confirm "this is really the owner" other
     // than the code itself. Letting a forgotten code just wave the user
     // through would make the lock a no-op: anyone who picks up the phone
@@ -139,35 +182,46 @@ function RootNavigator() {
     // "Reset to empty state" (`resetToEmpty` — drops and re-migrates every
     // table, including `settings`, which is what sends the user back through
     // Onboarding right after).
-    const forgotPasscode = async () => {
-      await clearPasscode();
-      await data.resetToEmpty();
-    };
-    return (
-      <>
-        <StatusBar style="light" />
-        <Lock
-          biometricEnabled={data.settings.privacy.biometric}
-          onUnlock={() => setSessionUnlocked(true)}
-          onForgotPasscode={forgotPasscode}
-        />
-      </>
-    );
-  }
+  const forgotPasscode = async () => {
+    await clearPasscode();
+    await data.resetToEmpty();
+  };
+  const hidden = showLock || covered;
 
   return (
     <>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: color.surface },
-        }}>
-        <Stack.Screen name="(tabs)" />
-      </Stack>
+      <StatusBar style={hidden ? 'light' : 'dark'} />
+      <View
+        style={styles.fill}
+        importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={hidden}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: color.surface },
+          }}>
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+      </View>
+      {showLock ? (
+        <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+          <Lock
+            biometricEnabled={data.settings.privacy.biometric}
+            onUnlock={() => setSessionUnlocked(true)}
+            onForgotPasscode={forgotPasscode}
+          />
+        </View>
+      ) : covered ? (
+        <View style={[StyleSheet.absoluteFill, styles.cover]} />
+      ) : null}
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  cover: { backgroundColor: color.ink },
+});
 
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
   return <AppErrorScreen error={error} retry={retry} />;

@@ -7,11 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_DATES_FOR_PATTERNS, MIN_DATES_FOR_REFLECTIONS } from '../src/core/features';
 import { LocalHeuristicInsights, localReflect } from '../src/core/insightHeuristics';
 import { buildInsightsData, buildReflectionInput } from '../src/core/insights';
-import { ACTIVITIES, GREEN_FLAGS, RED_FLAGS } from '../src/core/model';
+import { GREEN_FLAGS, RED_FLAGS } from '../src/core/model';
 import { today, useOrbitData } from '../src/data/store';
 import { BackButton } from '../src/ui/BackButton';
 import { Card } from '../src/ui/Card';
-import { tReflectionText, translateEnum } from '../src/ui/i18nHelpers';
+import { tActivity, translateEnum, tReflectionText } from '../src/ui/i18nHelpers';
 import { TrendChart } from '../src/ui/TrendChart';
 import { alpha, color, radius, scoreColor, space, type } from '../src/ui/theme';
 
@@ -135,7 +135,7 @@ export default function InsightsScreen() {
               {insights.byActivity.map((a) => (
                 <View key={a.activity}>
                   <View style={styles.barRow}>
-                    <Text style={styles.barLabel}>{translateEnum(t, 'activity', ACTIVITIES, a.activity)}</Text>
+                    <Text style={styles.barLabel}>{tActivity(t, a.activity)}</Text>
                     <Text style={[styles.barScore, { color: scoreColor(a.score) }]}>{a.score}</Text>
                   </View>
                   <View style={styles.barTrack}>

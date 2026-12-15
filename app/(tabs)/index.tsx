@@ -6,13 +6,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MIN_DATES_FOR_PATTERNS } from '../../src/core/features';
 import { localReflect } from '../../src/core/insightHeuristics';
 import { buildReflectionInput } from '../../src/core/insights';
-import { ACTIVITIES } from '../../src/core/model';
 import { BADGES } from '../../src/core/progress';
 import { dayLabel } from '../../src/core/selectors';
 import { useOrbitData } from '../../src/data/store';
 import { PrimaryButton } from '../../src/ui/Button';
 import { Card, InkCard } from '../../src/ui/Card';
-import { tReflectionText, translateEnum } from '../../src/ui/i18nHelpers';
+import { tActivity, translateEnum, tReflectionText } from '../../src/ui/i18nHelpers';
 import { Screen } from '../../src/ui/Screen';
 import { alpha, color, radius, scoreColor, space, type } from '../../src/ui/theme';
 
@@ -212,7 +211,7 @@ function PopulatedHome() {
             <View style={{ flex: 1 }}>
               <Text style={styles.dateName}>{d.personName}</Text>
               <Text style={styles.dateMeta}>
-                {translateEnum(t, 'activity', ACTIVITIES, d.activity)} · {dayLabel(d.day, i18n.language)}
+                {tActivity(t, d.activity)} · {dayLabel(d.day, i18n.language)}
               </Text>
             </View>
             <View style={[styles.pill, { backgroundColor: alpha(scoreColor(d.score), 0.12) }]}>

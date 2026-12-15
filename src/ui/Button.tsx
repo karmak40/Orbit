@@ -34,6 +34,7 @@ export function DarkButton({ label, onPress, disabled }: ButtonProps) {
     <Pressable
       onPress={disabled ? undefined : onPress}
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       style={[styles.dark, disabled && styles.primaryDisabled]}>
       <Text style={styles.darkLabel}>{label}</Text>
     </Pressable>

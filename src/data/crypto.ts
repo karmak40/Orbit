@@ -24,6 +24,20 @@ import { getDataKey } from '../platform/secureKey';
 
 const VERSION = 'v1';
 
+/**
+ * Stored data that can't be decrypted or doesn't hold together — the key and
+ * the database no longer match (e.g. a restore that brought the database but
+ * not the keystore), or the payload is damaged. Distinct from every other
+ * failure on purpose: only this one means "there's nothing to retry", and it's
+ * the only one that may ever lead to offering a wipe (see `OrbitData.corrupted`).
+ */
+export class CorruptDataError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CorruptDataError';
+  }
+}
+
 function hexToBytes(hex: string): Uint8Array {
   return aesjs.utils.hex.toBytes(hex);
 }
@@ -68,7 +82,7 @@ export async function encryptField(plaintext: string): Promise<string> {
 export async function decryptField(payload: string): Promise<string> {
   const parts = payload.split(':');
   if (parts.length !== 4 || parts[0] !== VERSION) {
-    throw new Error('encrypted field: unrecognized payload format');
+    throw new CorruptDataError('encrypted field: unrecognized payload format');
   }
   const [, ivHex, cipherHex, tagHex] = parts;
 
@@ -77,7 +91,7 @@ export async function decryptField(payload: string): Promise<string> {
 
   const expectedTag = await sha256Hex(`${macKeyHex}:${ivHex}:${cipherHex}`);
   if (expectedTag !== tagHex) {
-    throw new Error('encrypted field: integrity check failed (corrupted or tampered)');
+    throw new CorruptDataError('encrypted field: integrity check failed (corrupted or tampered)');
   }
 
   const decipher = new aesjs.ModeOfOperation.ctr(hexToBytes(encKeyHex), new aesjs.Counter(hexToBytes(ivHex)));

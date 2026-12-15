@@ -1,5 +1,6 @@
 {
   "common": {
+    "actionFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
     "loading": "Wird geladen…",
     "cancel": "Abbrechen",
     "done": "Fertig",
@@ -25,6 +26,11 @@
     "tagline": "Dein Dating-Leben, beobachtet"
   },
   "dataError": {
+    "confirm": {
+      "title": "Alles löschen und neu starten?",
+      "body": "Damit werden alle Personen, Dates und Notizen auf diesem Gerät endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+      "cta": "Löschen und neu starten"
+    },
     "title": "Beim Öffnen deines Tagebuchs ist etwas schiefgelaufen",
     "body": "Orbit konnte die Daten auf deinem Gerät nicht lesen — das kann passieren, wenn der Speicher der App aus dem Takt gerät. Reparieren lässt sich das von hier aus nicht, nur neu starten. Es wurde nie etwas hochgeladen, verloren geht das also nur lokal.",
     "cta": "Neu starten"
@@ -137,6 +143,12 @@
     }
   },
   "log": {
+    "activityUnspecified": "Ein Date",
+    "leaveConfirm": {
+      "title": "Ohne Speichern verlassen?",
+      "body": "Was du bisher eingetragen hast, geht verloren.",
+      "cta": "Verlassen"
+    },
     "cancel": "Abbrechen",
     "newEntry": "Neuer Eintrag",
     "editing": "Bearbeiten",
@@ -168,6 +180,8 @@
     "rateFirstTwo": "Bewerte die ersten zwei, um weiterzumachen"
   },
   "result": {
+    "backToEdit": "Antworten ändern",
+    "saveFailed": "Speichern fehlgeschlagen. Dein Eintrag ist noch da – versuch es noch einmal.",
     "dateLogged": "Date eingetragen · {{name}}",
     "someoneNew": "Jemand Neues",
     "tabScore": "Score",

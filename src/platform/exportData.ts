@@ -27,7 +27,17 @@ export async function exportDataToFile(payload: unknown, filename: string): Prom
   file.create();
   file.write(json);
 
-  if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: filename });
+  // The file holds every name and note in plain text, so it lives only as
+  // long as the share sheet needs it — never left behind in the app's cache.
+  try {
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: filename });
+    }
+  } finally {
+    try {
+      if (file.exists) file.delete();
+    } catch {
+      // Best effort: the OS clears the cache directory on its own eventually.
+    }
   }
 }

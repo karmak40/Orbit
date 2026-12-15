@@ -2,10 +2,9 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ACTIVITIES } from '../../src/core/model';
 import { dayLabel } from '../../src/core/selectors';
 import { useOrbitData } from '../../src/data/store';
-import { translateEnum } from '../../src/ui/i18nHelpers';
+import { tActivity, translateEnum } from '../../src/ui/i18nHelpers';
 import { Screen } from '../../src/ui/Screen';
 import { alpha, color, radius, scoreColor, space, type } from '../../src/ui/theme';
 
@@ -35,7 +34,7 @@ export default function TimelineScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{d.personName}</Text>
                       <Text style={styles.meta}>
-                        {translateEnum(t, 'activity', ACTIVITIES, d.activity)} · {dayLabel(d.day, i18n.language)}
+                        {tActivity(t, d.activity)} · {dayLabel(d.day, i18n.language)}
                       </Text>
                     </View>
                     <View style={[styles.pill, { backgroundColor: alpha(scoreColor(d.score), 0.12) }]}>

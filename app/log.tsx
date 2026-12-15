@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,8 +19,10 @@ import { LogDraft, today, useOrbitData } from '../src/data/store';
 import { recentCalendarEvents, type CalendarEventSummary } from '../src/platform/calendar';
 import { DarkButton, PrimaryButton, TextAction } from '../src/ui/Button';
 import { Card, InkCard } from '../src/ui/Card';
+import { ConfirmSheet } from '../src/ui/ConfirmSheet';
 import { Chip, Segmented } from '../src/ui/Chip';
 import { DotScale } from '../src/ui/DotScale';
+import { ErrorToast } from '../src/ui/ErrorToast';
 import { tGradeWord, tVerdictSub, tVerdictTitle, translateEnum } from '../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../src/ui/PersonSheet';
 import { ResultTabs, type ResultTab } from '../src/ui/ResultTabs';
@@ -60,6 +62,41 @@ export default function LogScreen() {
   const [resultTab, setResultTab] = useState<ResultTab>(data.settings.resultStyle);
   const [preview, setPreview] = useState<ReturnType<typeof data.previewProgress> | null>(null);
   const raf = useRef<number | null>(null);
+
+  // Saving: a ref (not state) guards against a second tap landing in the same
+  // frame, before React re-renders the button as disabled — each save mints a
+  // new id, so a double tap used to create a duplicate entry.
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [actionFailed, setActionFailed] = useState(false);
+  const dismissActionFailed = useCallback(() => setActionFailed(false), []);
+
+  // Leaving with unsaved input asks first — Cancel, Android back and the iOS
+  // swipe all go through navigation's `beforeRemove`. Only a successful save
+  // (or a confirmed leave) lets the screen go without asking.
+  const navigation = useNavigation();
+  const initialSnapshot = useRef(JSON.stringify({ draft, note: editing?.note ?? '' }));
+  const dirty = JSON.stringify({ draft, note }) !== initialSnapshot.current;
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const allowLeaveRef = useRef(false);
+  const [pendingLeave, setPendingLeave] = useState<{ action: unknown } | null>(null);
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (allowLeaveRef.current || !dirtyRef.current) return;
+      e.preventDefault();
+      setPendingLeave({ action: e.data.action });
+    });
+  }, [navigation]);
+
+  function confirmLeave() {
+    const leave = pendingLeave;
+    setPendingLeave(null);
+    allowLeaveRef.current = true;
+    if (leave) navigation.dispatch(leave.action as Parameters<typeof navigation.dispatch>[0]);
+  }
 
   // `reveal()`'s count-up animation has no natural end-of-life hook of its
   // own — without this, navigating away mid-count-up (Cancel, a fast tap
@@ -128,8 +165,27 @@ export default function LogScreen() {
   }
 
   async function finish() {
-    await data.saveDateLog(draft, { note, day: logDay ?? editing?.day, editingId: editing?.id });
-    router.replace(editing ? { pathname: '/date/[id]', params: { id: editing.id } } : '/');
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      await data.saveDateLog(draft, { note, day: logDay ?? editing?.day, editingId: editing?.id });
+      allowLeaveRef.current = true;
+      router.replace(editing ? { pathname: '/date/[id]', params: { id: editing.id } } : '/');
+    } catch {
+      // The draft is still on screen — nothing is lost, the user can retry.
+      setSaveFailed(true);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  }
+
+  function backToForm() {
+    if (raf.current !== null) cancelAnimationFrame(raf.current);
+    setSaveFailed(false);
+    setMode('form');
   }
 
   function cancel() {
@@ -137,14 +193,19 @@ export default function LogScreen() {
   }
 
   async function handleNewPerson(input: PersonSheetInput) {
-    const p = await data.addPerson(input);
-    setDraft((d) => ({ ...d, personId: p.id }));
-    setPersonSheetOpen(false);
+    try {
+      const p = await data.addPerson(input);
+      setDraft((d) => ({ ...d, personId: p.id }));
+      setPersonSheetOpen(false);
+    } catch {
+      setPersonSheetOpen(false);
+      setActionFailed(true);
+    }
   }
 
   async function openCalendarImport() {
     setCalendarSheetOpen(true);
-    if (calendarEvents === null) setCalendarEvents(await recentCalendarEvents());
+    if (calendarEvents === null) setCalendarEvents(await recentCalendarEvents().catch(() => []));
   }
 
   function importCalendarEvent(event: CalendarEventSummary) {
@@ -228,10 +289,15 @@ export default function LogScreen() {
           ) : null}
 
           <View style={{ marginTop: space.xl }}>
-            <DarkButton label={t('result.saveToJournal')} onPress={finish} />
+            <DarkButton label={t('result.saveToJournal')} onPress={finish} disabled={saving} />
           </View>
+          {saveFailed ? (
+            <Text style={styles.errorText} accessibilityRole="alert">
+              {t('result.saveFailed')}
+            </Text>
+          ) : null}
           <View style={{ alignItems: 'center', marginTop: space.md }}>
-            <TextAction label={t('result.done')} onPress={finish} color={color.faint} />
+            <TextAction label={t('result.backToEdit')} onPress={backToForm} color={color.textSoft} />
           </View>
         </ScrollView>
       </View>
@@ -410,6 +476,16 @@ export default function LogScreen() {
 
       <PersonSheet visible={personSheetOpen} onCancel={() => setPersonSheetOpen(false)} onSave={handleNewPerson} />
 
+      <ConfirmSheet
+        visible={pendingLeave !== null}
+        title={t('log.leaveConfirm.title')}
+        body={t('log.leaveConfirm.body')}
+        cta={t('log.leaveConfirm.cta')}
+        onConfirm={confirmLeave}
+        onCancel={() => setPendingLeave(null)}
+      />
+      <ErrorToast message={actionFailed ? t('common.actionFailed') : null} onDismiss={dismissActionFailed} />
+
       {/* animationType="none": see the PersonSheet/ConfirmSheet fix — RN Web's
           fade/slide transitions depend on a native animationend event that
           doesn't always fire, leaving a sheet stuck open or never appearing. */}
@@ -485,6 +561,8 @@ function moodAfterOf(a: Answer | undefined): number {
 }
 
 const styles = StyleSheet.create({
+  errorText: { ...type.metaSm, color: color.red, textAlign: 'center', marginTop: space.md },
+
   root: { flex: 1, backgroundColor: color.surface },
   formScroll: { paddingHorizontal: space.gutter, flexGrow: 1 },
   resultScroll: { paddingHorizontal: space.gutter, alignItems: 'center', flexGrow: 1 },

@@ -1,5 +1,6 @@
 {
   "common": {
+    "actionFailed": "Something didn't work. Please try again.",
     "loading": "Loading…",
     "cancel": "Cancel",
     "done": "Done",
@@ -25,6 +26,11 @@
     "tagline": "Your dating life, observed"
   },
   "dataError": {
+    "confirm": {
+      "title": "Erase everything and start fresh?",
+      "body": "This permanently deletes every person, date and note on this device. It can't be undone.",
+      "cta": "Erase and start fresh"
+    },
     "title": "Something went wrong opening your journal",
     "body": "Orbit couldn't read what's on your device — this can happen if the app's storage gets out of sync. There's no way to repair it from here, only start fresh. Nothing was ever uploaded, so this is only ever lost locally.",
     "cta": "Start fresh"
@@ -137,6 +143,12 @@
     }
   },
   "log": {
+    "activityUnspecified": "A date",
+    "leaveConfirm": {
+      "title": "Leave without saving?",
+      "body": "What you've filled in so far will be lost.",
+      "cta": "Leave"
+    },
     "cancel": "Cancel",
     "newEntry": "New entry",
     "editing": "Editing",
@@ -168,6 +180,8 @@
     "rateFirstTwo": "Rate the first two to continue"
   },
   "result": {
+    "backToEdit": "Change answers",
+    "saveFailed": "Couldn't save. Your entry is still here — try again.",
     "dateLogged": "Date logged · {{name}}",
     "someoneNew": "Someone new",
     "tabScore": "Score",
