@@ -566,7 +566,7 @@ const F=[
  ev:'npm audit --omit=dev: 2 critical (cross-spawn, shell-quote), 17 high (ws, tar, xmldom, node-forge, undici…). Практически все относятся к Metro, CLI и dev-middleware и в JS-бандл приложения не попадают. Исключение — query-string через expo-router (парсинг deep link), там только DoS.',
  fx:'Выполнить npm audit fix (без --force), остальное закроется обновлением SDK (C8). В CI запускать audit как информационный шаг.'},
 // ---------- rel
-{id:'R1',b:'rel',p:'P0',s:'c',e:'M',o:'b',t:'Иконка, adaptive icon и сплэш взяты из шаблона Expo',
+{id:'R1',d:'Все ассеты сгенерированы из знака сплэша скриптом scripts/generate-icons.py: icon.png 1024 без альфы; adaptive foreground, background и monochrome (знак в безопасной зоне, радиус 0,279 при 0,306); splash-icon, совпадающий с первым кадром Splash.tsx; favicon; store/play-icon-512.png. Проверено на маске круга, скруглённого квадрата и в размерах 29–60 px. Коммит be3e4cd. Feature graphic 1024×500 относится к R2.',b:'rel',p:'P0',s:'c',e:'M',o:'b',t:'Иконка, adaptive icon и сплэш взяты из шаблона Expo',
  ev:'assets/icon.png 1024×1024 — синяя «A» Expo на чертёжной сетке. android-icon-foreground.png — та же «A». splash-icon.png — серая сетка с кругами из шаблона. Так приложение не выпустить.',
  fx:'Знак Orbit: кольца орбит из src/ui/Splash.tsx уже нарисованы в SVG. Я сделаю иконку 1024, adaptive foreground (знак в безопасной зоне 66%), monochrome, splash, иконку Play 512×512 и favicon. Вы утверждаете финальный вариант или приносите арт дизайнера.'},
 {id:'R3',b:'rel',p:'P0',s:'c',e:'M',o:'y',t:'Закрытый тест: 12 тестировщиков × 14 дней непрерывно',
