@@ -19,6 +19,14 @@
     "android": {
       "package": "app.orbit.tracker",
       "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.USE_FINGERPRINT"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#241f1b",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -74,12 +82,6 @@
         "projectId": "0c0ce03e-6f44-430d-bcd7-55d2c3ef4754"
       }
     },
-    "owner": "karmak40",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/0c0ce03e-6f44-430d-bcd7-55d2c3ef4754"
-    }
+    "owner": "karmak40"
   }
 }
