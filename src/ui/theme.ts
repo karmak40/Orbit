@@ -27,6 +27,7 @@ export const color = {
   // Secondary text. Darkened from the design's #8a7d6d / #a89c8f (≈3.9:1 and
   // ≈2.6:1 on cards) to the same hue at WCAG AA, 4.5:1 or better on card,
   // surface and chip backgrounds — see src/ui/__tests__/contrast.test.ts.
+  // Light backgrounds only: on ink they fall under 3:1 — use the onInk* tints there.
   muted: '#695f53',
   faint: '#726659',
   fainter: '#b8a99a',

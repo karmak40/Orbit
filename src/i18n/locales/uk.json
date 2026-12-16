@@ -44,6 +44,11 @@
     "reportSubject": "Звіт про збій Orbit"
   },
   "lock": {
+    "tooManyAttempts": "Забагато неправильних кодів. Спробуй знову через {{time}}",
+    "wrongCodeAttemptsLeft_one": "Неправильний код. Ще {{count}} спроба до короткої паузи",
+    "wrongCodeAttemptsLeft_few": "Неправильний код. Ще {{count}} спроби до короткої паузи",
+    "wrongCodeAttemptsLeft_many": "Неправильний код. Ще {{count}} спроб до короткої паузи",
+    "wrongCodeAttemptsLeft_other": "Неправильний код. Ще {{count}} спроби до короткої паузи",
     "welcomeBack": "З поверненням",
     "hintWithBiometric": "Face ID або введи код",
     "hintCodeOnly": "Введи свій код",

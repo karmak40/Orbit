@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 2.4,
     textTransform: 'uppercase',
-    color: color.faint,
+    color: color.onInkSoft,
     marginTop: 10,
   },
 });

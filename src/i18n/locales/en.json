@@ -44,6 +44,9 @@
     "reportSubject": "Orbit crash report"
   },
   "lock": {
+    "tooManyAttempts": "Too many wrong codes. Try again in {{time}}",
+    "wrongCodeAttemptsLeft_one": "Wrong code. 1 more try before a short pause",
+    "wrongCodeAttemptsLeft_other": "Wrong code. {{count}} more tries before a short pause",
     "welcomeBack": "Welcome back",
     "hintWithBiometric": "Face ID or enter your code",
     "hintCodeOnly": "Enter your code",

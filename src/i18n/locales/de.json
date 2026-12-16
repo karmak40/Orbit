@@ -44,6 +44,9 @@
     "reportSubject": "Orbit-Absturzbericht"
   },
   "lock": {
+    "tooManyAttempts": "Zu viele falsche Codes. Nächster Versuch in {{time}}",
+    "wrongCodeAttemptsLeft_one": "Falscher Code. Noch 1 Versuch vor einer kurzen Pause",
+    "wrongCodeAttemptsLeft_other": "Falscher Code. Noch {{count}} Versuche vor einer kurzen Pause",
     "welcomeBack": "Willkommen zurück",
     "hintWithBiometric": "Face ID oder Code eingeben",
     "hintCodeOnly": "Gib deinen Code ein",

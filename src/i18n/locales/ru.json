@@ -44,6 +44,11 @@
     "reportSubject": "Отчёт о сбое Orbit"
   },
   "lock": {
+    "tooManyAttempts": "Слишком много неверных кодов. Попробуй снова через {{time}}",
+    "wrongCodeAttemptsLeft_one": "Неверный код. Ещё {{count}} попытка до короткой паузы",
+    "wrongCodeAttemptsLeft_few": "Неверный код. Ещё {{count}} попытки до короткой паузы",
+    "wrongCodeAttemptsLeft_many": "Неверный код. Ещё {{count}} попыток до короткой паузы",
+    "wrongCodeAttemptsLeft_other": "Неверный код. Ещё {{count}} попытки до короткой паузы",
     "welcomeBack": "С возвращением",
     "hintWithBiometric": "Face ID или введи код",
     "hintCodeOnly": "Введи свой код",
