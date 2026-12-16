@@ -14,7 +14,7 @@ import { ConfirmSheet } from '../../../src/ui/ConfirmSheet';
 import { DotScaleReadOnly } from '../../../src/ui/DotScale';
 import { tActivity, translateEnum } from '../../../src/ui/i18nHelpers';
 import { Screen } from '../../../src/ui/Screen';
-import { alpha, color, radius, scoreColor, space, type } from '../../../src/ui/theme';
+import { alpha, color, radius, scoreTextColor, space, type } from '../../../src/ui/theme';
 
 const DIMENSION_KEYS = ['chemistry', 'conversation', 'comfort', 'fun'] as const;
 
@@ -39,8 +39,7 @@ export default function DateDetailScreen() {
   const whoPaid = d.answers[QUESTION_IDS.whoPaid];
   const whoPaidValue = whoPaid?.kind === 'choice' ? whoPaid.value : null;
   const { green, red } = flagsValue(d.answers);
-  const seeAgainColor = seeAgain === 'No' ? color.red : seeAgain === 'Maybe' ? color.gold : color.olive;
-  const ring = scoreColor(d.score);
+  const seeAgainColor = seeAgain === 'No' ? color.red : seeAgain === 'Maybe' ? color.goldText : color.olive;
   const dateId = d.id;
 
   async function handleDelete() {
@@ -63,7 +62,7 @@ export default function DateDetailScreen() {
           onPress={() => router.push({ pathname: '/date/[id]/result', params: { id: dateId } })}
           accessibilityRole="button"
           style={{ alignItems: 'center' }}>
-          <Text style={[styles.score, { color: ring }]}>{d.score}</Text>
+          <Text style={[styles.score, { color: scoreTextColor(d.score) }]}>{d.score}</Text>
           <Text style={styles.scoreLabel}>{t('dateDetail.score')}</Text>
         </Pressable>
       </View>

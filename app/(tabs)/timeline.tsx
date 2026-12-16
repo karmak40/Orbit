@@ -6,7 +6,7 @@ import { dayLabel } from '../../src/core/selectors';
 import { useOrbitData } from '../../src/data/store';
 import { tActivity, translateEnum } from '../../src/ui/i18nHelpers';
 import { Screen } from '../../src/ui/Screen';
-import { alpha, color, radius, scoreColor, space, type } from '../../src/ui/theme';
+import { alpha, color, radius, scoreColor, scoreTextColor, space, type } from '../../src/ui/theme';
 
 export default function TimelineScreen() {
   const router = useRouter();
@@ -38,7 +38,7 @@ export default function TimelineScreen() {
                       </Text>
                     </View>
                     <View style={[styles.pill, { backgroundColor: alpha(scoreColor(d.score), 0.12) }]}>
-                      <Text style={[styles.pillText, { color: scoreColor(d.score) }]}>{d.score}</Text>
+                      <Text style={[styles.pillText, { color: scoreTextColor(d.score) }]}>{d.score}</Text>
                     </View>
                   </Pressable>
                 </View>

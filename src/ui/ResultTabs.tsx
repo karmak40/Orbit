@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { RadarChart } from './RadarChart';
 import { ScoreRing } from './ScoreRing';
-import { color, radius, space, type } from './theme';
+import { color, radius, scoreTextColor, space, type } from './theme';
 
 export type ResultTab = 'score' | 'grade' | 'verdict' | 'radar';
 
@@ -69,7 +69,7 @@ export function ResultTabs({
       {tab === 'score' && <ScoreRing score={score} displayScore={displayScore} ringColor={ringColor} />}
       {tab === 'grade' && (
         <View style={{ alignItems: 'center', paddingVertical: space.md }}>
-          <Text style={[styles.gradeHuge, { color: ringColor }]}>{gradeLetter}</Text>
+          <Text style={[styles.gradeHuge, { color: scoreTextColor(score) }]}>{gradeLetter}</Text>
           <Text style={styles.gradeSub}>
             {score} / 100 · {gradeWord}
           </Text>
@@ -78,7 +78,7 @@ export function ResultTabs({
       {tab === 'verdict' && (
         <View style={{ alignItems: 'center', paddingVertical: space.sm }}>
           <View style={[styles.verdictChip, { backgroundColor: `${ringColor}1f` }]}>
-            <Text style={[styles.verdictChipText, { color: ringColor }]}>{gradeLetter}</Text>
+            <Text style={[styles.verdictChipText, { color: scoreTextColor(score) }]}>{gradeLetter}</Text>
           </View>
           <Text style={styles.verdictTitle}>{verdictTitle}</Text>
         </View>

@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
 
   storySlide: { paddingVertical: 20 },
   art: { height: 190, alignItems: 'center', justifyContent: 'center', marginBottom: 36 },
-  kicker: { ...type.kicker, color: color.gold, marginBottom: space.md },
+  kicker: { ...type.kicker, color: color.goldText, marginBottom: space.md },
   storyTitle: { ...type.onboarding, color: color.ink, marginBottom: 14 },
   storyBody: { ...type.body, color: color.textSoft },
 

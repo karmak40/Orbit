@@ -14,7 +14,7 @@ import { Card, InkCard } from '../../src/ui/Card';
 import { tActivity, translateEnum, tReflectionText } from '../../src/ui/i18nHelpers';
 import { Screen } from '../../src/ui/Screen';
 import { TourTarget } from '../../src/ui/Tour';
-import { alpha, color, radius, scoreColor, space, type } from '../../src/ui/theme';
+import { alpha, color, radius, scoreColor, scoreTextColor, space, type } from '../../src/ui/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -224,7 +224,7 @@ function PopulatedHome() {
               </Text>
             </View>
             <View style={[styles.pill, { backgroundColor: alpha(scoreColor(d.score), 0.12) }]}>
-              <Text style={[styles.pillText, { color: scoreColor(d.score) }]}>{d.score}</Text>
+              <Text style={[styles.pillText, { color: scoreTextColor(d.score) }]}>{d.score}</Text>
             </View>
           </Pressable>
         ))}
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   demoLink: { ...type.action, color: color.red },
 
   levelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  levelKicker: { ...type.metaSm, letterSpacing: 1, textTransform: 'uppercase', color: color.gold },
+  levelKicker: { ...type.metaSm, letterSpacing: 1, textTransform: 'uppercase', color: color.goldLight },
   levelName: { ...type.titleSm, color: color.onInk, marginTop: 2 },
   levelDial: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(200,145,47,.16)', borderWidth: 1.5, borderColor: 'rgba(200,145,47,.5)', alignItems: 'center', justifyContent: 'center' },
   levelDialText: { ...type.rowTitleLg, fontSize: 20, color: color.goldLight },

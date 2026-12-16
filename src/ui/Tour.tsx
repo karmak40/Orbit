@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     padding: space.xl,
     gap: space.sm,
   },
-  counter: { ...type.metaSm, color: color.gold, letterSpacing: 0.6, textTransform: 'uppercase' },
+  counter: { ...type.metaSm, color: color.goldText, letterSpacing: 0.6, textTransform: 'uppercase' },
   title: { fontFamily: font.serif, fontSize: 26, lineHeight: 30, color: color.ink },
   body: { fontFamily: font.sans, fontSize: 15, lineHeight: 21, color: color.textSoft },
   dots: { flexDirection: 'row', gap: 5, marginTop: space.sm },

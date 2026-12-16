@@ -51,5 +51,5 @@ const styles = StyleSheet.create({
   title: { ...type.title, fontSize: 24, color: color.ink, marginBottom: space.sm },
   body: { ...type.bodySm, color: color.textSoft, marginBottom: space.xl },
   dangerButton: { width: '100%', backgroundColor: color.red, borderRadius: radius.lg, padding: 17, alignItems: 'center' },
-  dangerLabel: { ...type.button, color: '#fff' },
+  dangerLabel: { ...type.button, color: color.onAccent },
 });

@@ -9,7 +9,7 @@ import { Card } from '../../src/ui/Card';
 import { translateEnum } from '../../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../../src/ui/PersonSheet';
 import { Screen } from '../../src/ui/Screen';
-import { color, radius, scoreColor, scoreTint, space, type } from '../../src/ui/theme';
+import { color, radius, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
 
 export default function PeopleScreen() {
   const router = useRouter();
@@ -50,7 +50,7 @@ export default function PeopleScreen() {
                 onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })}
                 style={styles.row}>
                 <View style={[styles.avatar, { backgroundColor: fresh ? color.chipAlt : scoreTint(p.avgScore ?? 0) }]}>
-                  <Text style={[styles.avatarText, { color: fresh ? color.muted : scoreColor(p.avgScore ?? 0) }]}>
+                  <Text style={[styles.avatarText, { color: fresh ? color.muted : scoreTextColor(p.avgScore ?? 0) }]}>
                     {p.name[0]?.toUpperCase()}
                   </Text>
                 </View>
@@ -69,7 +69,7 @@ export default function PeopleScreen() {
                   <Text style={styles.dates}>{fresh ? t('people.noDatesYet') : t('people.dateCount', { count: p.dateCount })}</Text>
                 </View>
                 <View style={{ alignItems: 'center' }}>
-                  <Text style={[styles.avg, { color: fresh ? color.fainter : scoreColor(p.avgScore ?? 0) }]}>
+                  <Text style={[styles.avg, { color: fresh ? color.faint : scoreTextColor(p.avgScore ?? 0) }]}>
                     {fresh ? t('common.dash') : p.avgScore}
                   </Text>
                   <Text style={styles.avgLabel}>{t('people.avg')}</Text>

@@ -13,7 +13,7 @@ import { ConfirmSheet } from '../../src/ui/ConfirmSheet';
 import { tActivity, translateEnum } from '../../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../../src/ui/PersonSheet';
 import { Screen } from '../../src/ui/Screen';
-import { alpha, color, radius, scoreColor, scoreTint, space, type } from '../../src/ui/theme';
+import { alpha, color, radius, scoreColor, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
 
 export default function PersonProfileScreen() {
   const router = useRouter();
@@ -37,7 +37,7 @@ export default function PersonProfileScreen() {
   const dates = data.dates.filter((d) => d.personId === person.id);
   const fresh = person.dateCount === 0;
   const avBg = fresh ? color.chipAlt : scoreTint(person.avgScore ?? 0);
-  const avFg = fresh ? color.muted : scoreColor(person.avgScore ?? 0);
+  const avFg = fresh ? color.muted : scoreTextColor(person.avgScore ?? 0);
   const trendGlyph = { up: '▲', down: '▼', flat: '—', none: '—' }[person.trend];
   const personId = person.id;
 
@@ -77,7 +77,7 @@ export default function PersonProfileScreen() {
           <Text style={styles.statLabel}>{t('personProfile.dates')}</Text>
         </Card>
         <Card style={styles.statCard}>
-          <Text style={[styles.statValue, { color: fresh ? color.fainter : scoreColor(person.avgScore ?? 0) }]}>
+          <Text style={[styles.statValue, { color: fresh ? color.faint : scoreTextColor(person.avgScore ?? 0) }]}>
             {fresh ? t('common.dash') : person.avgScore}
           </Text>
           <Text style={styles.statLabel}>{t('personProfile.avg')}</Text>
@@ -97,7 +97,7 @@ export default function PersonProfileScreen() {
             accessibilityRole="button"
             style={styles.dateRow}>
             <View style={[styles.pill, { backgroundColor: alpha(scoreColor(d.score), 0.12) }]}>
-              <Text style={[styles.pillText, { color: scoreColor(d.score) }]}>{d.score}</Text>
+              <Text style={[styles.pillText, { color: scoreTextColor(d.score) }]}>{d.score}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.dateActivity}>{tActivity(t, d.activity)}</Text>

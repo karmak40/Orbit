@@ -16,14 +16,19 @@ export const SOURCES = [
   'Coffee shop',
 ] as const;
 
-/** "Where do things stand?" — value, sub-label and dot colour, per the design. */
+/**
+ * "Where do things stand?" — value, sub-label and colour. The colour paints the
+ * status label as well as its dot, so these are the text-safe (WCAG AA) shades
+ * of the design's gold / olive / faint / red — kept in step with
+ * goldText / olive / faint / red in src/ui/theme.ts.
+ */
 export const STATUSES = [
-  { id: 'talking', label: 'Talking', sub: 'Early days, still texting', color: '#c8912f' },
-  { id: 'seeing', label: 'Seeing again', sub: 'Another date on the books', color: '#6d8a53' },
-  { id: 'exclusive', label: 'Exclusive?', sub: 'Heading somewhere real', color: '#6d8a53' },
-  { id: 'fence', label: 'On the fence', sub: 'Not sure yet', color: '#c8912f' },
-  { id: 'faded', label: 'Faded out', sub: 'It quietly ended', color: '#b8a99a' },
-  { id: 'ended', label: 'Ended it', sub: 'You called it', color: '#c24a3a' },
+  { id: 'talking', label: 'Talking', sub: 'Early days, still texting', color: '#7f5c1e' },
+  { id: 'seeing', label: 'Seeing again', sub: 'Another date on the books', color: '#53693f' },
+  { id: 'exclusive', label: 'Exclusive?', sub: 'Heading somewhere real', color: '#53693f' },
+  { id: 'fence', label: 'On the fence', sub: 'Not sure yet', color: '#7f5c1e' },
+  { id: 'faded', label: 'Faded out', sub: 'It quietly ended', color: '#726659' },
+  { id: 'ended', label: 'Ended it', sub: 'You called it', color: '#a84032' },
 ] as const;
 
 export type StatusId = (typeof STATUSES)[number]['id'];

@@ -130,7 +130,7 @@ function Tab({ item, active }: { item: Item; active: boolean }) {
       accessibilityLabel={item.label}
       style={styles.tab}>
       <Icon tint={tint} />
-      <Text style={[styles.tabLabel, { color: tint }]}>{item.label}</Text>
+      <Text style={[styles.tabLabel, { color: active ? color.coralText : color.faint }]}>{item.label}</Text>
     </Pressable>
   );
 }

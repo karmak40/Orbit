@@ -269,7 +269,7 @@ export default function LogScreen() {
 
           <View style={styles.rewardRow}>
             <Card style={styles.rewardCard}>
-              <Text style={[styles.rewardValue, { color: color.gold }]}>+{preview.xp}</Text>
+              <Text style={[styles.rewardValue, { color: color.goldText }]}>+{preview.xp}</Text>
               <Text style={styles.rewardLabel}>{t('result.xpEarned')}</Text>
             </Card>
             <Card style={styles.rewardCard}>
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   formScroll: { paddingHorizontal: space.gutter, flexGrow: 1 },
   resultScroll: { paddingHorizontal: space.gutter, alignItems: 'center', flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sm },
-  kicker: { ...type.sectionLabel, color: color.gold },
+  kicker: { ...type.sectionLabel, color: color.goldText },
   title: { ...type.title, color: color.ink, marginBottom: 2 },
   sub: { ...type.meta, color: color.faint, marginBottom: space.xl },
   label: { ...type.label, color: color.ink, marginBottom: space.md },
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.gutter,
     paddingTop: space.lg,
   },
-  resultKicker: { ...type.kicker, color: color.gold, marginTop: space.md, marginBottom: space.sm },
+  resultKicker: { ...type.kicker, color: color.goldText, marginTop: space.md, marginBottom: space.sm },
   resultTitle: { ...type.titleSm, color: color.ink, marginBottom: space.xl, textAlign: 'center' },
   rewardRow: { flexDirection: 'row', gap: space.md, width: '100%', marginTop: space.xxl, marginBottom: space.sm },
   rewardCard: { flex: 1, alignItems: 'flex-start' },
@@ -660,6 +660,6 @@ const styles = StyleSheet.create({
   rewardLabel: { ...type.metaXs, color: color.faint, letterSpacing: 0.6, marginTop: 3 },
   badgeCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, width: '100%', marginTop: space.md },
   badgeGlyph: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(200,145,47,.2)', alignItems: 'center', justifyContent: 'center' },
-  badgeKicker: { ...type.metaXs, letterSpacing: 1, color: color.gold, textTransform: 'uppercase' },
+  badgeKicker: { ...type.metaXs, letterSpacing: 1, color: color.goldLight, textTransform: 'uppercase' },
   badgeName: { ...type.titleSm, fontSize: 19, color: color.onInk, marginTop: 2 },
 });

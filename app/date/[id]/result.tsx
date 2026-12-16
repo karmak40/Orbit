@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: space.gutter },
   scroll: { paddingHorizontal: space.gutter, alignItems: 'center', flexGrow: 1 },
   notFound: { ...type.body, color: color.muted, marginTop: space.xl, paddingHorizontal: space.gutter },
-  kicker: { ...type.kicker, color: color.gold, marginTop: space.lg, marginBottom: space.sm },
+  kicker: { ...type.kicker, color: color.goldText, marginTop: space.lg, marginBottom: space.sm },
   title: { ...type.titleSm, color: color.ink, marginBottom: space.xl, textAlign: 'center' },
 });

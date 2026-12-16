@@ -13,7 +13,7 @@ import { BackButton } from '../src/ui/BackButton';
 import { Card } from '../src/ui/Card';
 import { tActivity, translateEnum, tReflectionText } from '../src/ui/i18nHelpers';
 import { TrendChart } from '../src/ui/TrendChart';
-import { alpha, color, radius, scoreColor, space, type } from '../src/ui/theme';
+import { alpha, color, radius, scoreColor, scoreTextColor, space, type } from '../src/ui/theme';
 
 export default function InsightsScreen() {
   const router = useRouter();
@@ -136,7 +136,7 @@ export default function InsightsScreen() {
                 <View key={a.activity}>
                   <View style={styles.barRow}>
                     <Text style={styles.barLabel}>{tActivity(t, a.activity)}</Text>
-                    <Text style={[styles.barScore, { color: scoreColor(a.score) }]}>{a.score}</Text>
+                    <Text style={[styles.barScore, { color: scoreTextColor(a.score) }]}>{a.score}</Text>
                   </View>
                   <View style={styles.barTrack}>
                     <View
@@ -158,7 +158,7 @@ export default function InsightsScreen() {
             <View style={styles.dimGrid}>
               {insights.dimensionAverages.map((d) => (
                 <View key={d.questionId} style={styles.dimTile}>
-                  <Text style={[styles.dimValue, { color: scoreColor(d.value * 20) }]}>{d.value.toFixed(1)}</Text>
+                  <Text style={[styles.dimValue, { color: scoreTextColor(d.value * 20) }]}>{d.value.toFixed(1)}</Text>
                   <Text style={styles.dimLabel}>{t(`question.${d.questionId}.label`)}</Text>
                 </View>
               ))}
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   },
   reflectionKickerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: color.gold },
-  reflectionKicker: { ...type.kicker, color: color.gold },
+  reflectionKicker: { ...type.kicker, color: color.goldLight },
   reflectionBody: { ...type.quoteLg, color: color.onInk, marginBottom: space.md },
   reflectionSuggestion: { ...type.bodyXs, color: color.onInkSoft, marginBottom: space.lg },
   reflectionButtons: { flexDirection: 'row', gap: space.sm },

@@ -24,22 +24,34 @@ export const color = {
   text: '#3a332c',
   textSoft: '#5a5148',
   textMuted: '#4a423b',
-  muted: '#8a7d6d',
-  faint: '#a89c8f',
+  // Secondary text. Darkened from the design's #8a7d6d / #a89c8f (≈3.9:1 and
+  // ≈2.6:1 on cards) to the same hue at WCAG AA, 4.5:1 or better on card,
+  // surface and chip backgrounds — see src/ui/__tests__/contrast.test.ts.
+  muted: '#695f53',
+  faint: '#726659',
   fainter: '#b8a99a',
   disabled: '#d8c9bd',
 
-  /** Primary action. */
-  coral: '#d85a4a',
-  /** Links, destructive, low-score band. */
-  red: '#c24a3a',
+  /** Primary action. A shade under the design's #d85a4a so white labels on it reach 4.5:1. */
+  coral: '#d34331',
+  /** Coral for text and selected-chip labels on light backgrounds (the fill is too light to read). */
+  coralText: '#b13626',
+  /** Links, destructive, low-score band. Darkened from #c24a3a for AA as text. */
+  red: '#a84032',
+  /** Gold fills, icons, rings. Never text on a light background — use goldText. */
   gold: '#c8912f',
+  /** Gold for kickers and labels on light backgrounds (4.5:1). On dark cards use goldLight. */
+  goldText: '#7f5c1e',
   goldLight: '#e0b25a',
-  olive: '#6d8a53',
+  /** High-score band, green flags. Darkened from #6d8a53 for AA as text. */
+  olive: '#53693f',
 
   chip: '#efe6d8',
   chipAlt: '#e9e0d3',
   chipDeep: '#e6ddd0',
+
+  /** Labels on coral and red buttons. Full strength: anything lighter drops under 4.5:1. */
+  onAccent: '#ffffff',
 
   /** On-dark text tints. */
   onInk: '#f2ece3',
@@ -151,6 +163,16 @@ export function scoreColor(score: number): string {
   if (score >= SCORE_BAND.good) return color.olive;
   if (score >= SCORE_BAND.fair) return color.gold;
   return color.red;
+}
+
+/**
+ * `scoreColor` for text — numbers, letters and labels in the score's band.
+ * The mid band's gold is too light to read on light backgrounds; the others
+ * already pass, so only that one differs.
+ */
+export function scoreTextColor(score: number): string {
+  const c = scoreColor(score);
+  return c === color.gold ? color.goldText : c;
 }
 
 /** Soft tinted background for a score pill / avatar at a given score. */

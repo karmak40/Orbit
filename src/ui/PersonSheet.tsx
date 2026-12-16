@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   scrollWrap: { flex: 1 },
   grabber: { width: 38, height: 4, borderRadius: radius.pill, backgroundColor: color.cardBorderStrong },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.lg },
-  kicker: { ...type.sectionLabel, color: color.gold },
+  kicker: { ...type.sectionLabel, color: color.goldText },
   nameInput: {
     backgroundColor: color.card,
     borderWidth: 1.5,
