@@ -44,3 +44,4 @@ local.properties
 
 # Built legal pages (scripts/build-legal.mjs)
 legal/site/
+store/listing/out/
