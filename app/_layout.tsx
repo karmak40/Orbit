@@ -12,9 +12,8 @@ import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import * as ScreenCapture from 'expo-screen-capture';
 import { useTranslation } from 'react-i18next';
-import { AppState, Platform, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { shouldAutoStartTour } from '../src/core/tour';
@@ -22,6 +21,7 @@ import { OrbitDataProvider, useOrbitData } from '../src/data/store';
 import i18n, { resolveLocale } from '../src/i18n';
 import { schedulePostDateNudge, scheduleWeeklyReflection } from '../src/platform/notifications';
 import { clearPasscode } from '../src/platform/passcode';
+import { setScreenPrivacy } from '../src/platform/screenPrivacy';
 import { AppErrorScreen } from '../src/ui/AppErrorScreen';
 import { DataRecovery } from '../src/ui/DataRecovery';
 import { Lock } from '../src/ui/Lock';
@@ -56,8 +56,9 @@ function RootNavigator() {
   // the code the user just typed). Leaving the app for longer than
   // LOCK_GRACE_MS re-locks it below.
   const [sessionUnlocked, setSessionUnlocked] = useState(false);
-  // While the app isn't in the foreground, a plain cover hides the journal
-  // from the iOS app switcher snapshot (Android uses FLAG_SECURE, below).
+  // While the app isn't in the foreground, a plain cover hides the journal —
+  // e.g. under Control Centre or a system dialog. The app-switcher snapshot
+  // itself is covered natively (setScreenPrivacy, below); this is the backup.
   const [covered, setCovered] = useState(false);
   const leftAtRef = useRef<number | null>(null);
 
@@ -96,11 +97,9 @@ function RootNavigator() {
   }, []);
 
   // With the lock on, the journal never appears in screenshots, screen
-  // recordings or the Android recents thumbnail (FLAG_SECURE).
+  // recordings or the app-switcher preview (see src/platform/screenPrivacy.ts).
   useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const toggle = lockEnabled ? ScreenCapture.preventScreenCaptureAsync : ScreenCapture.allowScreenCaptureAsync;
-    toggle('orbit-lock').catch(() => {});
+    void setScreenPrivacy(lockEnabled);
   }, [lockEnabled]);
 
   // Re-arms reminders on every cold start — scheduled local notifications
