@@ -1,5 +1,6 @@
 {
   "common": {
+    "noMailApp": "Keine Mail-App gefunden. Schreib uns an {{email}}.",
     "actionFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
     "loading": "Wird geladen…",
     "cancel": "Abbrechen",

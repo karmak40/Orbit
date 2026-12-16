@@ -1,6 +1,6 @@
 # Privacy Policy — Orbit
 
-_Last updated: August 4, 2026_
+_Last updated: December 16, 2026_
 
 Orbit is a private, offline dating journal. This policy explains what the app
 does and does not do with your information, in plain language.
@@ -60,6 +60,23 @@ export only happens when you explicitly ask for it, and what you do with the
 resulting file afterward (delete it, keep it, share it) is entirely up to
 you.
 
+## Writing to us
+
+"Send feedback" in Settings, and "Send error details" on the screen Orbit
+shows if something crashes, open **your own mail app** with a message to
+`support@onyxsystems.ch` already addressed. Nothing is sent until you
+press send there, and you can read and edit everything first. Orbit itself
+never sends it.
+
+- Feedback starts empty: it contains only what you write.
+- An error report is prefilled with the technical error message and the
+  places in the app's code where it happened. It does not include your
+  people, dates, ratings or notes.
+
+If you do write to us, we receive your email address and whatever the
+message contains, the same as any email. We use it only to reply, and delete
+it on request.
+
 ## What Orbit does not do
 
 - No account creation, no sign-in, no email collection.
@@ -90,4 +107,4 @@ it. Material changes will be reflected in the app's release notes.
 
 Questions about this policy or how Orbit handles data can be sent to:
 
-**konstantin.hordx@gmail.com**
+**support@onyxsystems.ch**

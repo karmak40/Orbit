@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GOALS, type Settings } from '../src/core/model';
 import { GOAL_WEIGHT_BLURB } from '../src/core/scoring';
@@ -17,6 +17,7 @@ import {
   scheduleWeeklyReflection,
 } from '../src/platform/notifications';
 import { clearPasscode, setPasscode } from '../src/platform/passcode';
+import { openSupportEmail, SUPPORT_EMAIL } from '../src/platform/support';
 import { BackButton } from '../src/ui/BackButton';
 import { Card } from '../src/ui/Card';
 import { ConfirmSheet } from '../src/ui/ConfirmSheet';
@@ -29,7 +30,6 @@ import { color, space, type } from '../src/ui/theme';
 import { useTour } from '../src/ui/Tour';
 import { toDay } from '../src/core/progress';
 
-const SUPPORT_EMAIL = 'konstantin.hordx@gmail.com';
 
 /** Language names are shown in their own language, never translated. */
 const LANGUAGE_NAMES: Record<Exclude<Settings['language'], 'system'>, string> = {
@@ -57,8 +57,16 @@ export default function SettingsScreen() {
   const [passcodeModal, setPasscodeModal] = useState<'create' | 'change' | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [noMailApp, setNoMailApp] = useState(false);
   const tour = useTour();
-  const dismissFailed = useCallback(() => setFailed(false), []);
+  const dismissFailed = useCallback(() => {
+    setFailed(false);
+    setNoMailApp(false);
+  }, []);
+
+  async function sendFeedback() {
+    if (!(await openSupportEmail(t('settings.feedbackEmailSubject')))) setNoMailApp(true);
+  }
 
   /**
    * Every Settings action writes to SQLite, the keystore or the OS (notifications,
@@ -284,21 +292,23 @@ export default function SettingsScreen() {
             <Text style={styles.itemLabel}>{t('settings.about')}</Text>
             <Text style={styles.itemSub}>{t('settings.version', { version })}</Text>
           </View>
-          <Pressable
-            onPress={() =>
-              Linking.openURL(
-                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('settings.feedbackEmailSubject'))}`
-              )
-            }
-            accessibilityRole="button"
-            style={styles.linkItem}>
+          <Pressable onPress={sendFeedback} accessibilityRole="button" style={styles.linkItem}>
             <Text style={styles.itemLabel}>{t('settings.sendFeedback')}</Text>
             <Text style={styles.itemSub}>{t('settings.sendFeedbackSub')}</Text>
+            {/* Shown, not just linked: it still works on a phone with no mail app. */}
+            <Text style={styles.itemSub} selectable>
+              {SUPPORT_EMAIL}
+            </Text>
           </Pressable>
         </Card>
       </Screen>
       {/* Outside the scroll view, so it shows wherever the user has scrolled to. */}
-      <ErrorToast message={failed ? t('common.actionFailed') : null} onDismiss={dismissFailed} />
+      <ErrorToast
+        message={
+          noMailApp ? t('common.noMailApp', { email: SUPPORT_EMAIL }) : failed ? t('common.actionFailed') : null
+        }
+        onDismiss={dismissFailed}
+      />
     </View>
   );
 }

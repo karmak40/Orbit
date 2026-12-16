@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+
+import { openSupportEmail, SUPPORT_EMAIL } from '../platform/support';
 
 import { DarkButton, TextAction } from './Button';
 import { color, space, type } from './theme';
@@ -22,10 +25,13 @@ export function AppErrorScreen({ error, retry }: AppErrorScreenProps) {
   const { t } = useTranslation();
   const topPad = (Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0) + space.xxl;
 
-  function sendReport() {
-    const subject = t('appError.reportSubject');
+  const [noMailApp, setNoMailApp] = useState(false);
+
+  // Only the error and its stack — code locations, never journal content —
+  // and it goes through the user's own mail app, where they see it before sending.
+  async function sendReport() {
     const body = `${error.message}\n\n${error.stack ?? ''}`;
-    Linking.openURL(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+    if (!(await openSupportEmail(t('appError.reportSubject'), body))) setNoMailApp(true);
   }
 
   return (
@@ -36,8 +42,13 @@ export function AppErrorScreen({ error, retry }: AppErrorScreenProps) {
       <View style={styles.footer}>
         <DarkButton label={t('appError.retry')} onPress={() => void retry()} />
         <View style={styles.reportRow}>
-          <TextAction label={t('appError.sendReport')} onPress={sendReport} color={color.textMuted} />
+          <TextAction label={t('appError.sendReport')} onPress={() => void sendReport()} color={color.textMuted} />
         </View>
+        {noMailApp ? (
+          <Text style={styles.noMail} selectable accessibilityRole="alert">
+            {t('common.noMailApp', { email: SUPPORT_EMAIL })}
+          </Text>
+        ) : null}
       </View>
     </View>
   );
@@ -50,4 +61,5 @@ const styles = StyleSheet.create({
   body: { ...type.bodySm, color: color.textSoft, textAlign: 'center', maxWidth: 320 },
   footer: { marginTop: 'auto', width: '100%' },
   reportRow: { alignItems: 'center', marginTop: space.md },
+  noMail: { ...type.metaSm, color: color.textSoft, textAlign: 'center', marginTop: space.sm },
 });
