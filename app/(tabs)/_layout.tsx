@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomNav, type NavKey } from '../../src/ui/BottomNav';
+import { TourTarget } from '../../src/ui/Tour';
 import { color } from '../../src/ui/theme';
 
 /**
@@ -34,16 +35,18 @@ export default function TabsLayout() {
         const activeRoute = state.routes[state.index]?.name ?? 'index';
         const active = SLOTS.find((s) => s.route === activeRoute)?.key ?? 'home';
         return (
-          <BottomNav
-            active={active}
-            inset={insets.bottom}
-            onLogPress={() => router.push('/log')}
-            items={SLOTS.map((slot) => ({
-              key: slot.key,
-              label: t(slot.labelKey),
-              onPress: () => navigation.navigate(slot.route),
-            }))}
-          />
+          <TourTarget id="nav.bar" pinned>
+            <BottomNav
+              active={active}
+              inset={insets.bottom}
+              onLogPress={() => router.push('/log')}
+              items={SLOTS.map((slot) => ({
+                key: slot.key,
+                label: t(slot.labelKey),
+                onPress: () => navigation.navigate(slot.route),
+              }))}
+            />
+          </TourTarget>
         );
       }}>
       <Tabs.Screen name="index" />

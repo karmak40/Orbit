@@ -26,6 +26,7 @@ import { Screen } from '../src/ui/Screen';
 import { SelectField } from '../src/ui/SelectField';
 import { ToggleRow } from '../src/ui/Toggle';
 import { color, space, type } from '../src/ui/theme';
+import { useTour } from '../src/ui/Tour';
 import { toDay } from '../src/core/progress';
 
 const SUPPORT_EMAIL = 'konstantin.hordx@gmail.com';
@@ -56,6 +57,7 @@ export default function SettingsScreen() {
   const [passcodeModal, setPasscodeModal] = useState<'create' | 'change' | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const tour = useTour();
   const dismissFailed = useCallback(() => setFailed(false), []);
 
   /**
@@ -274,6 +276,10 @@ export default function SettingsScreen() {
 
         <Text style={styles.sectionLabel}>{t('settings.about')}</Text>
         <Card style={{ marginBottom: space.xl, gap: 0 }}>
+          <Pressable onPress={tour.start} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.howItWorks')}</Text>
+            <Text style={styles.itemSub}>{t('settings.howItWorksSub')}</Text>
+          </Pressable>
           <View style={[styles.linkItem, styles.divider]}>
             <Text style={styles.itemLabel}>{t('settings.about')}</Text>
             <Text style={styles.itemSub}>{t('settings.version', { version })}</Text>

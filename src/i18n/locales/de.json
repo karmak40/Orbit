@@ -311,6 +311,8 @@
     "weeklyReflection": { "title": "Deine Dating-Woche", "body": "Wirf einen Blick zurück, bevor alles verschwimmt." }
   },
   "settings": {
+    "howItWorks": "So funktioniert Orbit",
+    "howItWorksSub": "Die einminütige Tour noch einmal ansehen",
     "title": "Einstellungen",
     "whatYouTrack": "Was du trackst",
     "reminders": "Erinnerungen",
@@ -440,5 +442,55 @@
       "Du gibst dich mit weniger zufrieden, wenn du noch mal hingehst.",
       "Lösch die Nummer. Weiter."
     ]
+  },
+  "tour": {
+    "stepOf": "Schritt {{step}} von {{total}}",
+    "start": "Zeig's mir",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Tour überspringen",
+    "finish": "Alles klar",
+    "steps": {
+      "welcome": {
+        "title": "Willkommen bei Orbit",
+        "body": "Eine einminütige Tour, wie du ein Date einträgst. Dabei wird nichts gespeichert. Du kannst sie überspringen und jederzeit in den Einstellungen wiederholen."
+      },
+      "logButton": {
+        "title": "Hier geht's nach dem Date los",
+        "body": "Tippe direkt nach einem Date hierauf (oder unten auf das korallrote +). Ein paar kurze Fragen, etwa zwei Minuten."
+      },
+      "who": {
+        "title": "Mit wem",
+        "body": "Wähle die Person oder tippe auf „+ Neue Person“. Ein Vorname oder Spitzname reicht, und er verlässt nie dein Handy."
+      },
+      "where": {
+        "title": "Was ihr gemacht habt",
+        "body": "Optional. Tippe, was passt, oder wähle „Sonstiges“ und schreib es selbst. Mit der Zeit zeigt Orbit, welche Dates dir am besten liegen."
+      },
+      "scales": {
+        "title": "Wie hat es sich angefühlt?",
+        "body": "Tippe einen Punkt von 1 (nicht so) bis 5 (großartig). Chemie und Gespräch sind Pflicht. Alles darunter ist optional, macht deine Auswertung aber genauer."
+      },
+      "reveal": {
+        "title": "Dein Ergebnis",
+        "body": "Der Button wird aktiv, sobald die ersten zwei bewertet sind. Du bekommst einen Score bis 100, ein Fazit und XP. Mit „Im Journal speichern“ behältst du es."
+      },
+      "progress": {
+        "title": "Dein Fortschritt",
+        "body": "Jedes gespeicherte Date bringt XP und hebt dein Level. Der Dating-Score ist der Durchschnitt aller Dates. Der Streak zählt Wochen in Folge mit mindestens einem Date."
+      },
+      "nav": {
+        "title": "Dich zurechtfinden",
+        "body": "Personen zeigt alle, die du getroffen hast, Timeline jedes Date, Erfolge deine Abzeichen. Das korallrote + in der Mitte trägt von überall ein Date ein."
+      },
+      "settings": {
+        "title": "Einstellungen & Privatsphäre",
+        "body": "Tippe auf deinen Anfangsbuchstaben für Code-Sperre, Erinnerungen, Sprache und Datenexport. Dort findest du auch diese Tour."
+      },
+      "done": {
+        "title": "Fertig!",
+        "body": "Trag dein erstes Date ein, wann immer du so weit bist. Alles bleibt auf diesem Gerät. Nichts wird je hochgeladen."
+      }
+    }
   }
 }

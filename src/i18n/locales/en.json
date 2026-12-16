@@ -311,6 +311,8 @@
     "weeklyReflection": { "title": "Your week in dating", "body": "Take a moment to look back before it blurs together." }
   },
   "settings": {
+    "howItWorks": "How Orbit works",
+    "howItWorksSub": "Replay the one-minute tour",
     "title": "Settings",
     "whatYouTrack": "What you track",
     "reminders": "Reminders",
@@ -440,5 +442,55 @@
       "You are settling if you go again.",
       "Delete the number. Next."
     ]
+  },
+  "tour": {
+    "stepOf": "Step {{step}} of {{total}}",
+    "start": "Show me",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip tour",
+    "finish": "Got it",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Orbit",
+        "body": "A one-minute tour of how logging a date works. Nothing gets saved along the way. Skip it if you like; you can replay it from Settings."
+      },
+      "logButton": {
+        "title": "Start here after a date",
+        "body": "Tap this button (or the coral + at the bottom) right after a date. A handful of quick questions takes about two minutes."
+      },
+      "who": {
+        "title": "Who you saw",
+        "body": "Pick the person, or tap “+ New person” to add someone. A first name or nickname is enough, and it never leaves your phone."
+      },
+      "where": {
+        "title": "What you did",
+        "body": "Optional. Tap what fits, or choose “Other” and type it in. Over time Orbit shows which kinds of dates go best for you."
+      },
+      "scales": {
+        "title": "Rate how it felt",
+        "body": "Tap a dot from 1 (not great) to 5 (amazing). Chemistry and Conversation are required. Everything below them is optional but sharpens your insights."
+      },
+      "reveal": {
+        "title": "See your result",
+        "body": "This button turns on once the first two are rated. You get a score out of 100, a verdict and XP. Then tap “Save to journal” to keep it."
+      },
+      "progress": {
+        "title": "Your progress",
+        "body": "Every saved date earns XP and moves you up a level. Dating Score is the average of all your dates. Streak counts weeks in a row with at least one date."
+      },
+      "nav": {
+        "title": "Find your way around",
+        "body": "People keeps everyone you've met, Timeline every date, Awards your badges. The coral + in the middle logs a date from anywhere."
+      },
+      "settings": {
+        "title": "Settings & privacy",
+        "body": "Tap your initial for the passcode lock, reminders, language and data export. This tour lives there too."
+      },
+      "done": {
+        "title": "You're all set",
+        "body": "Log your first date whenever you're ready. Everything stays on this device. Nothing is uploaded, ever."
+      }
+    }
   }
 }

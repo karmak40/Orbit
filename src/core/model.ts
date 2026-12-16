@@ -278,6 +278,8 @@ export type Settings = {
   /** Tone of the verdict copy. */
   verdictTone: VerdictTone;
   onboardedAt: string | null;
+  /** When the guided tour was finished or skipped; null until then (see `src/core/tour.ts`). */
+  tourDoneAt: string | null;
   /** `'system'` follows the OS locale (falling back to English); anything else pins it. */
   language: 'system' | SupportedLocale;
 };
@@ -300,6 +302,7 @@ export const DEFAULT_SETTINGS: Settings = {
   resultStyle: 'score',
   verdictTone: 'Playful',
   onboardedAt: null,
+  tourDoneAt: null,
   language: 'system',
 };
 

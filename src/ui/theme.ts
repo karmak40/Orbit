@@ -46,6 +46,8 @@ export const color = {
   onInkSoft: 'rgba(242,236,227,.65)',
   onInkFaint: 'rgba(242,236,227,.45)',
   onInkTrack: 'rgba(242,236,227,.15)',
+  /** Dims the app behind the guided tour's spotlight. */
+  scrim: 'rgba(20,16,13,.62)',
 } as const;
 
 export const font = {

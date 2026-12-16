@@ -13,6 +13,7 @@ import { PrimaryButton } from '../../src/ui/Button';
 import { Card, InkCard } from '../../src/ui/Card';
 import { tActivity, translateEnum, tReflectionText } from '../../src/ui/i18nHelpers';
 import { Screen } from '../../src/ui/Screen';
+import { TourTarget } from '../../src/ui/Tour';
 import { alpha, color, radius, scoreColor, space, type } from '../../src/ui/theme';
 
 export default function HomeScreen() {
@@ -33,9 +34,11 @@ export default function HomeScreen() {
           <Text style={styles.dateLabel}>{dateHeading}</Text>
           <Text style={styles.greeting}>{greeting}</Text>
         </View>
-        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={t('nav.settings')} style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </Pressable>
+        <TourTarget id="home.settings" style={{ borderRadius: 999 }}>
+          <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={t('nav.settings')} style={styles.avatar}>
+            <Text style={styles.avatarText}>{initial}</Text>
+          </Pressable>
+        </TourTarget>
       </View>
 
       {data.demoActive ? (
@@ -88,7 +91,9 @@ function EmptyHome({ onLog, onDemo }: { onLog: () => void; onDemo: () => void })
         <Text style={styles.emptyTitle}>{t('home.empty.title')}</Text>
         <Text style={styles.emptyBody}>{t('home.empty.body')}</Text>
       </InkCard>
-      <PrimaryButton label={t('home.empty.cta')} onPress={onLog} />
+      <TourTarget id="home.log">
+          <PrimaryButton label={t('home.empty.cta')} onPress={onLog} />
+      </TourTarget>
 
       <Text style={styles.sectionLabel}>{t('home.empty.unlocksHeading')}</Text>
       <View style={{ gap: space.sm }}>
@@ -135,61 +140,65 @@ function PopulatedHome() {
 
   return (
     <View>
-      <InkCard style={{ marginBottom: space.md }}>
-        <View style={styles.levelRow}>
-          <View>
-            <Text style={styles.levelKicker}>{t('home.levelKicker', { level: data.level.level })}</Text>
-            <Text style={styles.levelName}>{t(`level.${data.level.level}.name`)}</Text>
+      <TourTarget id="home.progress">
+        <InkCard style={{ marginBottom: space.md }}>
+          <View style={styles.levelRow}>
+            <View>
+              <Text style={styles.levelKicker}>{t('home.levelKicker', { level: data.level.level })}</Text>
+              <Text style={styles.levelName}>{t(`level.${data.level.level}.name`)}</Text>
+            </View>
+            <View style={styles.levelDial}>
+              <Text style={styles.levelDialText}>{data.level.level}</Text>
+            </View>
           </View>
-          <View style={styles.levelDial}>
-            <Text style={styles.levelDialText}>{data.level.level}</Text>
+          <View style={{ marginTop: space.lg }}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.levelXp}>{t('home.xp', { xp: data.xp })}</Text>
+              <Text style={styles.levelXp}>
+                {data.level.nextXp
+                  ? t('home.nextLevelXp', { xp: data.level.nextXp, level: data.level.level + 1 })
+                  : t('home.maxLevel')}
+              </Text>
+            </View>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.round(data.level.fill * 100)}%` }]} />
+            </View>
           </View>
-        </View>
-        <View style={{ marginTop: space.lg }}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.levelXp}>{t('home.xp', { xp: data.xp })}</Text>
-            <Text style={styles.levelXp}>
-              {data.level.nextXp
-                ? t('home.nextLevelXp', { xp: data.level.nextXp, level: data.level.level + 1 })
-                : t('home.maxLevel')}
-            </Text>
-          </View>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.round(data.level.fill * 100)}%` }]} />
-          </View>
-        </View>
-      </InkCard>
+        </InkCard>
 
-      <View style={styles.statRow}>
-        <Card style={{ flex: 1 }}>
-          <Text style={styles.statKicker}>{t('home.datingScore')}</Text>
-          <View style={styles.rowBaseline}>
-            <Text style={styles.statValue}>{datingScore}</Text>
-            <Text style={[styles.statDelta, { color: trendUp ? color.olive : color.faint }]}>{trendUp ? '▲' : '—'}</Text>
-          </View>
-          <Text style={styles.statSub}>{t('home.datesLogged', { count: data.dates.length })}</Text>
-        </Card>
-        <Card style={{ flex: 1 }}>
-          <Text style={styles.statKicker}>{t('home.streak')}</Text>
-          <View style={styles.rowBaseline}>
-            <Text style={styles.statValue}>{data.streakWeeks}</Text>
-            <Text style={[styles.statDelta, { color: color.red }]}>{t('home.weeks')}</Text>
-          </View>
-          <Text style={styles.statSub}>{data.streakWeeks > 0 ? t('home.streakActiveSub') : t('home.streakInactiveSub')}</Text>
-        </Card>
-      </View>
+        <View style={styles.statRow}>
+          <Card style={{ flex: 1 }}>
+            <Text style={styles.statKicker}>{t('home.datingScore')}</Text>
+            <View style={styles.rowBaseline}>
+              <Text style={styles.statValue}>{datingScore}</Text>
+              <Text style={[styles.statDelta, { color: trendUp ? color.olive : color.faint }]}>{trendUp ? '▲' : '—'}</Text>
+            </View>
+            <Text style={styles.statSub}>{t('home.datesLogged', { count: data.dates.length })}</Text>
+          </Card>
+          <Card style={{ flex: 1 }}>
+            <Text style={styles.statKicker}>{t('home.streak')}</Text>
+            <View style={styles.rowBaseline}>
+              <Text style={styles.statValue}>{data.streakWeeks}</Text>
+              <Text style={[styles.statDelta, { color: color.red }]}>{t('home.weeks')}</Text>
+            </View>
+            <Text style={styles.statSub}>{data.streakWeeks > 0 ? t('home.streakActiveSub') : t('home.streakInactiveSub')}</Text>
+          </Card>
+        </View>
+      </TourTarget>
 
       <View style={{ marginTop: space.lg }}>
-        <PrimaryButton
-          label={t('home.logCta')}
-          sub={t('home.logCtaSub')}
-          onPress={() => router.push('/log')}
-          trailing={
-            <View style={styles.plusCircle}>
-              <Text style={styles.plusText}>+</Text>
-            </View>
-          }
-        />
+        <TourTarget id="home.log">
+          <PrimaryButton
+            label={t('home.logCta')}
+            sub={t('home.logCtaSub')}
+            onPress={() => router.push('/log')}
+            trailing={
+              <View style={styles.plusCircle}>
+                <Text style={styles.plusText}>+</Text>
+              </View>
+            }
+          />
+        </TourTarget>
       </View>
 
       <View style={styles.sectionHeader}>

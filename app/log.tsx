@@ -27,6 +27,7 @@ import { tGradeWord, tVerdictSub, tVerdictTitle, translateEnum } from '../src/ui
 import { PersonSheet, type PersonSheetInput } from '../src/ui/PersonSheet';
 import { ResultTabs, type ResultTab } from '../src/ui/ResultTabs';
 import { color, font, radius, scoreColor, space, type } from '../src/ui/theme';
+import { TourTarget, useTourScroll } from '../src/ui/Tour';
 
 type Mode = 'form' | 'result';
 
@@ -76,6 +77,7 @@ export default function LogScreen() {
   // swipe all go through navigation's `beforeRemove`. Only a successful save
   // (or a confirmed leave) lets the screen go without asking.
   const navigation = useNavigation();
+  const tourScroll = useTourScroll('/log');
   const initialSnapshot = useRef(JSON.stringify({ draft, note: editing?.note ?? '' }));
   const dirty = JSON.stringify({ draft, note }) !== initialSnapshot.current;
   const dirtyRef = useRef(dirty);
@@ -307,6 +309,7 @@ export default function LogScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + space.sm }]}>
       <ScrollView
+        {...tourScroll}
         style={{ flex: 1 }}
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
@@ -333,70 +336,76 @@ export default function LogScreen() {
           </View>
         ) : null}
 
-        <Text style={styles.label}>{t('log.whoDidYouSee')}</Text>
-        <View style={styles.wrap}>
-          {data.people.map((p) => (
-            <Chip
-              key={p.id}
-              label={p.name}
-              selected={draft.personId === p.id}
-              onPress={() => setDraft((d) => ({ ...d, personId: p.id }))}
-            />
-          ))}
-          <Chip label={t('log.newPersonChip')} tone="gold" selected={false} onPress={() => setPersonSheetOpen(true)} />
-        </View>
+        <TourTarget id="log.who">
+            <Text style={styles.label}>{t('log.whoDidYouSee')}</Text>
+            <View style={styles.wrap}>
+              {data.people.map((p) => (
+                <Chip
+                  key={p.id}
+                  label={p.name}
+                  selected={draft.personId === p.id}
+                  onPress={() => setDraft((d) => ({ ...d, personId: p.id }))}
+                />
+              ))}
+              <Chip label={t('log.newPersonChip')} tone="gold" selected={false} onPress={() => setPersonSheetOpen(true)} />
+            </View>
+        </TourTarget>
 
-        <Text style={styles.label}>{t('log.whereWhat')}</Text>
-        <View style={styles.wrap}>
-          {ACTIVITIES.map((a) => (
-            <Chip
-              key={a}
-              label={translateEnum(t, 'activity', ACTIVITIES, a)}
-              tone="gold"
-              selected={!otherActivity && draft.activity === a}
-              onPress={() => {
-                setOtherActivity(false);
-                setDraft((d) => ({ ...d, activity: a }));
-              }}
-            />
-          ))}
-          <Chip
-            label={t('log.otherActivity')}
-            tone="gold"
-            selected={otherActivity}
-            onPress={() => {
-              setOtherActivity(true);
-              setDraft((d) => ({ ...d, activity: ACTIVITIES.includes(d.activity as (typeof ACTIVITIES)[number]) ? '' : d.activity }));
-            }}
-          />
-        </View>
-        {otherActivity ? (
-          <TextInput
-            value={draft.activity ?? ''}
-            onChangeText={(activity) => setDraft((d) => ({ ...d, activity }))}
-            placeholder={t('log.otherActivityPlaceholder')}
-            placeholderTextColor={color.faint}
-            autoFocus
-            style={styles.otherInput}
-          />
-        ) : null}
+        <TourTarget id="log.where">
+            <Text style={styles.label}>{t('log.whereWhat')}</Text>
+            <View style={styles.wrap}>
+              {ACTIVITIES.map((a) => (
+                <Chip
+                  key={a}
+                  label={translateEnum(t, 'activity', ACTIVITIES, a)}
+                  tone="gold"
+                  selected={!otherActivity && draft.activity === a}
+                  onPress={() => {
+                    setOtherActivity(false);
+                    setDraft((d) => ({ ...d, activity: a }));
+                  }}
+                />
+              ))}
+              <Chip
+                label={t('log.otherActivity')}
+                tone="gold"
+                selected={otherActivity}
+                onPress={() => {
+                  setOtherActivity(true);
+                  setDraft((d) => ({ ...d, activity: ACTIVITIES.includes(d.activity as (typeof ACTIVITIES)[number]) ? '' : d.activity }));
+                }}
+              />
+            </View>
+            {otherActivity ? (
+              <TextInput
+                value={draft.activity ?? ''}
+                onChangeText={(activity) => setDraft((d) => ({ ...d, activity }))}
+                placeholder={t('log.otherActivityPlaceholder')}
+                placeholderTextColor={color.faint}
+                autoFocus
+                style={styles.otherInput}
+              />
+            ) : null}
+        </TourTarget>
 
-        <Card style={{ gap: 20 }}>
-          {scales.map((q) => {
-            const a = answerOf(q.id);
-            const value = a?.kind === 'scale5' ? a.value : 0;
-            const label = t(`question.${q.id}.label`);
-            return (
-              <View key={q.id} style={{ gap: 11 }}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.rowLabel}>{label}</Text>
-                  <Text style={styles.rowHint}>{t(`question.${q.id}.hint`)}</Text>
-                </View>
-                <DotScale label={label} value={value} onChange={(v) => setScale(q.id, v)} />
-              </View>
-            );
-          })}
-        </Card>
+        <TourTarget id="log.scales">
+            <Card style={{ gap: 20 }}>
+              {scales.map((q) => {
+                const a = answerOf(q.id);
+                const value = a?.kind === 'scale5' ? a.value : 0;
+                const label = t(`question.${q.id}.label`);
+                return (
+                  <View key={q.id} style={{ gap: 11 }}>
+                    <View style={styles.rowBetween}>
+                      <Text style={styles.rowLabel}>{label}</Text>
+                      <Text style={styles.rowHint}>{t(`question.${q.id}.hint`)}</Text>
+                    </View>
+                    <DotScale label={label} value={value} onChange={(v) => setScale(q.id, v)} />
+                  </View>
+                );
+              })}
+            </Card>
+        </TourTarget>
 
         {qEnabled[QUESTION_IDS.mood] ? <MoodCard draft={draft} onChange={setMood} /> : null}
 
@@ -467,11 +476,13 @@ export default function LogScreen() {
       </ScrollView>
 
       <View style={[styles.sticky, { paddingBottom: insets.bottom + space.lg }]}>
-        <PrimaryButton
-          label={canReveal ? t('log.revealResult') : blocker === 'person' ? t('log.pickWhoYouSaw') : t('log.rateFirstTwo')}
-          onPress={reveal}
-          disabled={!canReveal}
-        />
+        <TourTarget id="log.reveal" pinned>
+            <PrimaryButton
+              label={canReveal ? t('log.revealResult') : blocker === 'person' ? t('log.pickWhoYouSaw') : t('log.rateFirstTwo')}
+              onPress={reveal}
+              disabled={!canReveal}
+            />
+        </TourTarget>
       </View>
 
       <PersonSheet visible={personSheetOpen} onCancel={() => setPersonSheetOpen(false)} onSave={handleNewPerson} />

@@ -8,15 +8,16 @@ import { HankenGrotesk_800ExtraBold } from '@expo-google-fonts/hanken-grotesk/80
 import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif/400Regular';
 import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif/400Regular_Italic';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import * as ScreenCapture from 'expo-screen-capture';
+import { useTranslation } from 'react-i18next';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { shouldAutoStartTour } from '../src/core/tour';
 import { OrbitDataProvider, useOrbitData } from '../src/data/store';
 import i18n, { resolveLocale } from '../src/i18n';
 import { schedulePostDateNudge, scheduleWeeklyReflection } from '../src/platform/notifications';
@@ -27,6 +28,7 @@ import { Lock } from '../src/ui/Lock';
 import { Onboarding, type OnboardingResult } from '../src/ui/Onboarding';
 import { Splash } from '../src/ui/Splash';
 import { color } from '../src/ui/theme';
+import { TourProvider, useTour } from '../src/ui/Tour';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -187,6 +189,9 @@ function RootNavigator() {
     await data.resetToEmpty();
   };
   const hidden = showLock || covered;
+  const finishTour = () => {
+    data.saveSettings({ tourDoneAt: new Date().toISOString() }).catch(() => {});
+  };
 
   return (
     <>
@@ -195,13 +200,16 @@ function RootNavigator() {
         style={styles.fill}
         importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={hidden}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: color.surface },
-          }}>
-          <Stack.Screen name="(tabs)" />
-        </Stack>
+        <TourProvider suspended={hidden} onFinish={finishTour}>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: color.surface },
+            }}>
+            <Stack.Screen name="(tabs)" />
+          </Stack>
+          <TourAutoStart eligible={data.ready && shouldAutoStartTour(data.settings)} />
+        </TourProvider>
       </View>
       {showLock ? (
         <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
@@ -216,6 +224,22 @@ function RootNavigator() {
       ) : null}
     </>
   );
+}
+
+/** Starts the guided tour once, on Home, the first time the app opens after onboarding. */
+function TourAutoStart({ eligible }: { eligible: boolean }) {
+  const tour = useTour();
+  const pathname = usePathname();
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (!eligible || startedRef.current || tour.active || pathname !== '/') return;
+    const timer = setTimeout(() => {
+      startedRef.current = true;
+      tour.start();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [eligible, pathname, tour]);
+  return null;
 }
 
 const styles = StyleSheet.create({
