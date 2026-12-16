@@ -49,7 +49,8 @@
     "wrongCodeAttemptsLeft_one": "Wrong code. 1 more try before a short pause",
     "wrongCodeAttemptsLeft_other": "Wrong code. {{count}} more tries before a short pause",
     "welcomeBack": "Welcome back",
-    "hintWithBiometric": "Face ID or enter your code",
+    "hintWithBiometric": "{{method}} or enter your code",
+    "biometricPrompt": "Unlock Orbit",
     "hintCodeOnly": "Enter your code",
     "wrongCode": "Wrong code, try again",
     "forgotCode": "Forgot your code?",
@@ -98,7 +99,7 @@
       "sub": "This is honest, private writing about real people. A passcode keeps it that way.",
       "passcodeLock": { "label": "Passcode lock", "sub": "Ask for a code every time you open Orbit" },
       "hideNames": { "label": "Hide names", "sub": "Show initials only in lists and widgets" },
-      "faceId": { "label": "Face ID", "sub": "Unlock without typing" },
+      "biometric": { "label": "{{method}}", "sub": "Unlock without typing" },
       "reassurance": "Everything stays on your device. Nothing is uploaded, ever."
     }
   },
@@ -314,7 +315,7 @@
     }
   },
   "notifications": {
-    "postDateNudge": { "title": "How was last night?", "body": "Log it now, while it's still fresh." },
+    "postDateNudge": { "title": "How was last night?", "body": "If you had a date, log it while it's still fresh." },
     "weeklyReflection": { "title": "Your week in dating", "body": "Take a moment to look back before it blurs together." }
   },
   "settings": {
@@ -326,13 +327,13 @@
     "title": "Settings",
     "whatYouTrack": "What you track",
     "reminders": "Reminders",
-    "postDateNudge": { "label": "Post-date nudge", "sub": "A gentle ping two hours after an evening out" },
+    "postDateNudge": { "label": "Post-date nudge", "sub": "Saturday and Sunday at 10:30, the mornings after a night out" },
     "weeklyReflection": { "label": "Weekly reflection", "sub": "Sunday summary of your week" },
     "readCalendar": { "label": "Read my calendar", "sub": "Auto-detect dates and pre-fill who and where" },
     "privacy": "Privacy",
     "passcodeLock": { "label": "Passcode lock", "sub": "Required to open the app" },
-    "faceId": { "label": "Face ID", "sub": "Skip the keypad" },
-    "faceIdUnavailable": "Face ID isn't set up on this device",
+    "biometric": { "label": "{{method}}", "sub": "Skip the keypad" },
+    "biometricUnavailable": "Biometric unlock isn't set up on this device",
     "changePasscode": "Change passcode",
     "hideNames": { "label": "Hide names", "sub": "Initials only outside a profile" },
     "yourIntention": "Your intention",
@@ -505,7 +506,18 @@
   },
   "pin": {
     "digitsEntered": "{{count}} of {{max}} digits entered",
-    "useBiometric": "Unlock with Face ID",
+    "useBiometric": "Unlock with {{method}}",
     "deleteDigit": "Delete last digit"
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "opticId": "Optic ID",
+      "face": "Face unlock",
+      "fingerprint": "Fingerprint",
+      "iris": "Iris unlock",
+      "generic": "Biometric unlock"
+    }
   }
 }

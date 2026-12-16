@@ -4,7 +4,6 @@ import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GOALS, type GoalId, type Settings } from '../core/model';
-import { isBiometricAvailable } from '../platform/biometrics';
 import { openLegal } from '../platform/legal';
 import { setPasscode } from '../platform/passcode';
 import { PrimaryButton } from './Button';
@@ -12,6 +11,7 @@ import { ArtChart, ArtDots, ArtOrbit } from './onboardingArt';
 import { PasscodeSetup } from './PasscodeSetup';
 import { ToggleRow } from './Toggle';
 import { alpha, color, radius, space, type } from './theme';
+import { useBiometric } from './useBiometric';
 
 const SLIDES = [
   { i18nKey: 'onboarding.slide1', Art: ArtOrbit },
@@ -38,12 +38,8 @@ export function Onboarding({ onComplete }: { onComplete: (result: OnboardingResu
   // so `privacy.lock` only ever becomes true once one genuinely exists.
   const [privacy, setPrivacy] = useState<Settings['privacy']>({ lock: false, hideNames: false, biometric: false });
   const [passcodeSetupOpen, setPasscodeSetupOpen] = useState(false);
-  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const biometric = useBiometric();
   const slide = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    isBiometricAvailable().then(setBiometricAvailable);
-  }, []);
 
   useEffect(() => {
     slide.setValue(0);
@@ -169,11 +165,11 @@ export function Onboarding({ onComplete }: { onComplete: (result: OnboardingResu
                   onChange={(v) => setPrivacy((p) => ({ ...p, hideNames: v }))}
                 />
                 <ToggleRow
-                  label={t('onboarding.privacy.faceId.label')}
-                  sub={t('onboarding.privacy.faceId.sub')}
+                  label={t('onboarding.privacy.biometric.label', { method: biometric.name })}
+                  sub={biometric.available ? t('onboarding.privacy.biometric.sub') : t('settings.biometricUnavailable')}
                   value={privacy.biometric}
                   onChange={(v) => setPrivacy((p) => ({ ...p, biometric: v }))}
-                  disabled={!privacy.lock || !biometricAvailable}
+                  disabled={!privacy.lock || !biometric.available}
                   last
                 />
               </View>

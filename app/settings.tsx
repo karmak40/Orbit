@@ -7,7 +7,6 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GOALS, type Settings } from '../src/core/model';
 import { GOAL_WEIGHT_BLURB } from '../src/core/scoring';
 import { useOrbitData } from '../src/data/store';
-import { isBiometricAvailable } from '../src/platform/biometrics';
 import { requestCalendarAccess } from '../src/platform/calendar';
 import { exportDataToFile } from '../src/platform/exportData';
 import {
@@ -29,6 +28,7 @@ import { SelectField } from '../src/ui/SelectField';
 import { ToggleRow } from '../src/ui/Toggle';
 import { color, space, type } from '../src/ui/theme';
 import { useTour } from '../src/ui/Tour';
+import { useBiometric } from '../src/ui/useBiometric';
 import { toDay } from '../src/core/progress';
 
 
@@ -54,7 +54,7 @@ export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const goal = GOALS.find((g) => g.id === data.settings.goal);
   const version = Constants.expoConfig?.version ?? '1.0.0';
-  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const biometric = useBiometric();
   const [passcodeModal, setPasscodeModal] = useState<'create' | 'change' | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -90,9 +90,6 @@ export default function SettingsScreen() {
     };
   }
 
-  useEffect(() => {
-    isBiometricAvailable().then(setBiometricAvailable);
-  }, []);
 
   async function handlePasscodeToggle(enable: boolean) {
     if (enable) {
@@ -220,10 +217,10 @@ export default function SettingsScreen() {
             onChange={guarded(handlePasscodeToggle)}
           />
           <ToggleRow
-            label={t('settings.faceId.label')}
-            sub={biometricAvailable ? t('settings.faceId.sub') : t('settings.faceIdUnavailable')}
+            label={t('settings.biometric.label', { method: biometric.name })}
+            sub={biometric.available ? t('settings.biometric.sub') : t('settings.biometricUnavailable')}
             value={data.settings.privacy.biometric}
-            disabled={!data.settings.privacy.lock || !biometricAvailable}
+            disabled={!data.settings.privacy.lock || !biometric.available}
             onChange={guarded((v: boolean) => data.saveSettings({ privacy: { ...data.settings.privacy, biometric: v } }))}
           />
           <ToggleRow

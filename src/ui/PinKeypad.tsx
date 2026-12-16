@@ -21,6 +21,19 @@ function FaceIcon() {
   );
 }
 
+function FingerprintIcon() {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.onInkSoft} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M6.5 6.5A7.5 7.5 0 0 1 19.5 11v1.5" />
+      <Path d="M4.5 10a7.5 7.5 0 0 1 .8-2" />
+      <Path d="M8 19.5c1-1.6 1.5-3.5 1.5-5.5v-2a2.5 2.5 0 0 1 5 0v1.5" />
+      <Path d="M12 12v2c0 2.8-.8 5.3-2.3 7.2" />
+      <Path d="M17 14.5c0 2-.4 3.9-1 5.6" />
+      <Path d="M4.8 14c.1 1.3.1 2.6-.3 3.8" />
+    </Svg>
+  );
+}
+
 function DeleteIcon() {
   return (
     <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.onInkSoft} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -40,12 +53,16 @@ export type PinKeypadProps = {
   onDelete: () => void;
   /** Omit to hide the Face ID key entirely (e.g. during passcode creation). */
   onBiometric?: () => void;
+  /** The biometric method's name for the key's label ("Fingerprint", "Face ID"…). */
+  biometricName?: string;
+  /** Which glyph the biometric key shows. */
+  biometricGlyph?: 'face' | 'fingerprint';
   /** Digit and delete keys inert (the wait after too many wrong codes). Face ID stays usable. */
   disabled?: boolean;
 };
 
 /** The design's dark PIN entry (design/Dating Tracker.dc.html:122-135) — 4 dots, a 3×4 numeric grid with Face ID and delete in the corners. Shared by `Lock` (unlock) and `PasscodeSetup` (create/confirm). */
-export function PinKeypad({ filled, max = 4, error, onDigit, onDelete, onBiometric, disabled }: PinKeypadProps) {
+export function PinKeypad({ filled, max = 4, error, onDigit, onDelete, onBiometric, biometricName, biometricGlyph = 'face', disabled }: PinKeypadProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.root}>
@@ -86,11 +103,11 @@ export function PinKeypad({ filled, max = 4, error, onDigit, onDelete, onBiometr
             onPress={onBiometric}
             disabled={!onBiometric}
             accessibilityRole="button"
-            accessibilityLabel={onBiometric ? t('pin.useBiometric') : undefined}
+            accessibilityLabel={onBiometric ? t('pin.useBiometric', { method: biometricName ?? t('biometric.method.generic') }) : undefined}
             // An empty placeholder when Face ID is off — not something to land on.
             accessible={!!onBiometric}
             style={[styles.key, styles.keyGhost]}>
-            {onBiometric ? <FaceIcon /> : null}
+            {onBiometric ? biometricGlyph === 'fingerprint' ? <FingerprintIcon /> : <FaceIcon /> : null}
           </Pressable>
           <Pressable onPress={() => onDigit('0')} accessibilityRole="button" style={styles.key}>
             <Text style={styles.keyLabel}>0</Text>

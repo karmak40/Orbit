@@ -9,6 +9,7 @@ import { formatWait } from '../core/pinThrottle';
 import { attemptPasscode, passcodeLockoutRemaining, resetPasscodeAttempts } from '../platform/passcode';
 import { ConfirmSheet } from './ConfirmSheet';
 import { PinKeypad } from './PinKeypad';
+import { useBiometric } from './useBiometric';
 import { color, space, type } from './theme';
 
 export type LockProps = {
@@ -34,6 +35,7 @@ export function Lock({ biometricEnabled, onUnlock, onForgotPasscode }: LockProps
   // After too many wrong codes: when the keypad opens again (epoch ms), and a
   // ticking "now" for the countdown. The real limit lives in attemptPasscode —
   // this only mirrors it so the screen can say how long.
+  const biometric = useBiometric();
   const [lockedUntil, setLockedUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
@@ -63,7 +65,7 @@ export function Lock({ biometricEnabled, onUnlock, onForgotPasscode }: LockProps
   }, [lockedUntil]);
 
   async function tryBiometric() {
-    const ok = await authenticateWithBiometrics(t('lock.hintWithBiometric'));
+    const ok = await authenticateWithBiometrics(t('lock.biometricPrompt'));
     if (ok) {
       // Face ID proves it's the owner — the count of wrong codes starts over.
       await resetPasscodeAttempts().catch(() => {});
@@ -113,7 +115,7 @@ export function Lock({ biometricEnabled, onUnlock, onForgotPasscode }: LockProps
         ? t('lock.wrongCodeAttemptsLeft', { count: attemptsLeft })
         : t('lock.wrongCode')
       : biometricEnabled
-        ? t('lock.hintWithBiometric')
+        ? t('lock.hintWithBiometric', { method: biometric.name })
         : t('lock.hintCodeOnly');
 
   function del() {
@@ -135,6 +137,8 @@ export function Lock({ biometricEnabled, onUnlock, onForgotPasscode }: LockProps
           onDigit={digit}
           onDelete={del}
           onBiometric={biometricEnabled ? tryBiometric : undefined}
+          biometricName={biometric.name}
+          biometricGlyph={biometric.method === 'fingerprint' || biometric.method === 'touchId' ? 'fingerprint' : 'face'}
           disabled={locked}
         />
       </View>

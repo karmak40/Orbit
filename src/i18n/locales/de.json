@@ -49,7 +49,8 @@
     "wrongCodeAttemptsLeft_one": "Falscher Code. Noch 1 Versuch vor einer kurzen Pause",
     "wrongCodeAttemptsLeft_other": "Falscher Code. Noch {{count}} Versuche vor einer kurzen Pause",
     "welcomeBack": "Willkommen zurück",
-    "hintWithBiometric": "Face ID oder Code eingeben",
+    "hintWithBiometric": "{{method}} oder Code eingeben",
+    "biometricPrompt": "Orbit entsperren",
     "hintCodeOnly": "Gib deinen Code ein",
     "wrongCode": "Falscher Code, versuch's noch mal",
     "forgotCode": "Code vergessen?",
@@ -98,7 +99,7 @@
       "sub": "Das hier sind ehrliche, private Notizen über echte Menschen. Ein Code sorgt dafür, dass es so bleibt.",
       "passcodeLock": { "label": "Code-Sperre", "sub": "Fragt jedes Mal nach einem Code, wenn du Orbit öffnest" },
       "hideNames": { "label": "Namen verbergen", "sub": "Zeigt in Listen und Widgets nur Initialen" },
-      "faceId": { "label": "Face ID", "sub": "Entsperren ohne Tippen" },
+      "biometric": { "label": "{{method}}", "sub": "Entsperren ohne Tippen" },
       "reassurance": "Alles bleibt auf deinem Gerät. Nichts wird jemals hochgeladen."
     }
   },
@@ -314,7 +315,7 @@
     }
   },
   "notifications": {
-    "postDateNudge": { "title": "Wie war der gestrige Abend?", "body": "Log ihn jetzt, solange er noch frisch ist." },
+    "postDateNudge": { "title": "Wie war der gestrige Abend?", "body": "Falls du ein Date hattest: halte es fest, solange es frisch ist." },
     "weeklyReflection": { "title": "Deine Dating-Woche", "body": "Wirf einen Blick zurück, bevor alles verschwimmt." }
   },
   "settings": {
@@ -326,13 +327,13 @@
     "title": "Einstellungen",
     "whatYouTrack": "Was du trackst",
     "reminders": "Erinnerungen",
-    "postDateNudge": { "label": "Nach-Date-Erinnerung", "sub": "Ein sanfter Hinweis zwei Stunden nach einem Abend unterwegs" },
+    "postDateNudge": { "label": "Nach-Date-Erinnerung", "sub": "Samstag und Sonntag um 10:30 – am Morgen nach einem Abend unterwegs" },
     "weeklyReflection": { "label": "Wochenrückblick", "sub": "Sonntags eine Zusammenfassung deiner Woche" },
     "readCalendar": { "label": "Meinen Kalender lesen", "sub": "Dates automatisch erkennen und wer/wo vorausfüllen" },
     "privacy": "Privatsphäre",
     "passcodeLock": { "label": "Code-Sperre", "sub": "Zum Öffnen der App erforderlich" },
-    "faceId": { "label": "Face ID", "sub": "Ohne Code entsperren" },
-    "faceIdUnavailable": "Face ID ist auf diesem Gerät nicht eingerichtet",
+    "biometric": { "label": "{{method}}", "sub": "Ohne Code entsperren" },
+    "biometricUnavailable": "Biometrie ist auf diesem Gerät nicht eingerichtet",
     "changePasscode": "Code ändern",
     "hideNames": { "label": "Namen verbergen", "sub": "Außerhalb eines Profils nur Initialen" },
     "yourIntention": "Deine Absicht",
@@ -505,7 +506,18 @@
   },
   "pin": {
     "digitsEntered": "{{count}} von {{max}} Ziffern eingegeben",
-    "useBiometric": "Mit Face ID entsperren",
+    "useBiometric": "Mit {{method}} entsperren",
     "deleteDigit": "Letzte Ziffer löschen"
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "opticId": "Optic ID",
+      "face": "Gesichtserkennung",
+      "fingerprint": "Fingerabdruck",
+      "iris": "Iris-Erkennung",
+      "generic": "Biometrie"
+    }
   }
 }

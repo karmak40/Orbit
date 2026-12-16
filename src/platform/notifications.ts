@@ -7,7 +7,18 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-const POST_DATE_NUDGE_ID = 'orbit.postDateNudge';
+/** Before U3 this one id was a daily 21:00 nudge; still cancelled so an updated install doesn't keep it. */
+const LEGACY_DAILY_NUDGE_ID = 'orbit.postDateNudge';
+/**
+ * The mornings after Friday and Saturday night — when there's most likely an
+ * evening to log, and never in the middle of one. expo-notifications weekdays
+ * run 1 = Sunday … 7 = Saturday.
+ */
+export const POST_DATE_NUDGES = [
+  { id: 'orbit.postDateNudge.sat', weekday: 7, hour: 10, minute: 30 },
+  { id: 'orbit.postDateNudge.sun', weekday: 1, hour: 10, minute: 30 },
+] as const;
+const NUDGE_IDS = [LEGACY_DAILY_NUDGE_ID, ...POST_DATE_NUDGES.map((n) => n.id)];
 const WEEKLY_REFLECTION_ID = 'orbit.weeklyReflection';
 
 if (Platform.OS !== 'web') {
@@ -39,23 +50,30 @@ async function requestNotificationPermission(): Promise<boolean> {
 
 export type NotificationContent = { title: string; body: string };
 
-/** ~Evening, daily — the closest honest reading of "a gentle ping two hours after an evening out" without any real-time signal that a date is happening. */
+/**
+ * Saturday and Sunday mornings (POST_DATE_NUDGES). Orbit has no signal that a
+ * date is happening — calendar access only covers yesterday and today, by
+ * design — so it asks on the two mornings most likely to follow one, rather
+ * than every night (U3).
+ */
 export async function schedulePostDateNudge(content: NotificationContent): Promise<boolean> {
   if (Platform.OS === 'web') return false;
-  await Notifications.cancelScheduledNotificationAsync(POST_DATE_NUDGE_ID).catch(() => {});
+  await cancelPostDateNudge();
   const granted = await requestNotificationPermission();
   if (!granted) return false;
-  await Notifications.scheduleNotificationAsync({
-    identifier: POST_DATE_NUDGE_ID,
-    content,
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: 21, minute: 0 },
-  });
+  for (const { id, weekday, hour, minute } of POST_DATE_NUDGES) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: id,
+      content,
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday, hour, minute },
+    });
+  }
   return true;
 }
 
 export async function cancelPostDateNudge(): Promise<void> {
   if (Platform.OS === 'web') return;
-  await Notifications.cancelScheduledNotificationAsync(POST_DATE_NUDGE_ID).catch(() => {});
+  for (const id of NUDGE_IDS) await Notifications.cancelScheduledNotificationAsync(id).catch(() => {});
 }
 
 /** Sunday evening, matching Settings' own "Sunday summary of your week" copy. */

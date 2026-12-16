@@ -19,8 +19,9 @@ describe('screen-reader names (A2)', () => {
   });
 
   test('icon-only keypad keys have names, and the dots say how far along you are', () => {
-    render(<PinKeypad filled={2} onDigit={() => {}} onDelete={() => {}} onBiometric={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Unlock with Face ID' })).toBeTruthy();
+    render(<PinKeypad filled={2} onDigit={() => {}} onDelete={() => {}} onBiometric={() => {}} biometricName="Fingerprint" />);
+    // Named after the device's own method — never "Face ID" on a fingerprint phone (U4).
+    expect(screen.getByRole('button', { name: 'Unlock with Fingerprint' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Delete last digit' })).toBeTruthy();
     expect(screen.getByLabelText('2 of 4 digits entered')).toBeTruthy();
   });
