@@ -17,7 +17,9 @@ export type ToggleRowProps = {
 export function ToggleRow({ label, sub, value, onChange, last, disabled }: ToggleRowProps) {
   return (
     <View style={[styles.row, !last && styles.divider, disabled && styles.disabled]}>
-      <View style={{ flex: 1 }}>
+      {/* The texts are read as the switch's label and hint — hide them so a
+          screen reader doesn't stop on them a second time. */}
+      <View style={{ flex: 1 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.sub}>{sub}</Text>
       </View>
@@ -25,8 +27,14 @@ export function ToggleRow({ label, sub, value, onChange, last, disabled }: Toggl
         value={value}
         onValueChange={onChange}
         disabled={disabled}
+        // Without these TalkBack/VoiceOver announce just "switch, off" — the
+        // visible label beside it is a separate, unlinked Text.
+        accessibilityLabel={label}
+        accessibilityHint={sub}
+        // No explicit accessibilityRole/State: Switch already reports both, and
+        // on web an explicit role lands on an extra focusable, unnamed wrapper.
         trackColor={{ false: color.cardBorderStrong, true: color.olive }}
-        thumbColor="#fffdf9"
+        thumbColor={color.card}
       />
     </View>
   );

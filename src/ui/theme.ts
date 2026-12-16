@@ -61,6 +61,10 @@ export const color = {
   onInkTrack: 'rgba(242,236,227,.15)',
   /** Dims the app behind the guided tour's spotlight. */
   scrim: 'rgba(20,16,13,.62)',
+  /** Dim layer behind bottom sheets (a lighter scrim — the page stays readable). */
+  backdrop: 'rgba(20,16,13,.5)',
+  /** Bottom-sheet surface, a shade warmer than `card`. */
+  sheet: '#f7f2ea',
 } as const;
 
 export const font = {

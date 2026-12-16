@@ -48,6 +48,15 @@ export default function PeopleScreen() {
               <Pressable
                 key={p.id}
                 onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })}
+                accessibilityRole="button"
+                accessibilityLabel={[
+                  p.name,
+                  statusDef ? t(`status.${statusDef.id}.label`) : p.status,
+                  fresh ? t('people.noDatesYet') : t('people.dateCount', { count: p.dateCount }),
+                  p.avgScore != null && !fresh ? t('people.avgA11y', { score: p.avgScore }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
                 style={styles.row}>
                 <View style={[styles.avatar, { backgroundColor: fresh ? color.chipAlt : scoreTint(p.avgScore ?? 0) }]}>
                   <Text style={[styles.avatarText, { color: fresh ? color.muted : scoreTextColor(p.avgScore ?? 0) }]}>

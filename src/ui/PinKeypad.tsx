@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -45,9 +46,14 @@ export type PinKeypadProps = {
 
 /** The design's dark PIN entry (design/Dating Tracker.dc.html:122-135) — 4 dots, a 3×4 numeric grid with Face ID and delete in the corners. Shared by `Lock` (unlock) and `PasscodeSetup` (create/confirm). */
 export function PinKeypad({ filled, max = 4, error, onDigit, onDelete, onBiometric, disabled }: PinKeypadProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.root}>
-      <View style={styles.dots}>
+      <View
+        style={styles.dots}
+        accessible
+        accessibilityLabel={t('pin.digitsEntered', { count: filled, max })}
+        accessibilityLiveRegion="polite">
         {Array.from({ length: max }, (_, i) => (
           <View
             key={i}
@@ -80,13 +86,21 @@ export function PinKeypad({ filled, max = 4, error, onDigit, onDelete, onBiometr
             onPress={onBiometric}
             disabled={!onBiometric}
             accessibilityRole="button"
+            accessibilityLabel={onBiometric ? t('pin.useBiometric') : undefined}
+            // An empty placeholder when Face ID is off — not something to land on.
+            accessible={!!onBiometric}
             style={[styles.key, styles.keyGhost]}>
             {onBiometric ? <FaceIcon /> : null}
           </Pressable>
           <Pressable onPress={() => onDigit('0')} accessibilityRole="button" style={styles.key}>
             <Text style={styles.keyLabel}>0</Text>
           </Pressable>
-          <Pressable onPress={onDelete} disabled={disabled} accessibilityRole="button" style={[styles.key, styles.keyGhost]}>
+          <Pressable
+            onPress={onDelete}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={t('pin.deleteDigit')}
+            style={[styles.key, styles.keyGhost]}>
             <DeleteIcon />
           </Pressable>
         </View>

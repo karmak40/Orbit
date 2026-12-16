@@ -200,6 +200,7 @@
     "done": "Done"
   },
   "people": {
+    "avgA11y": "average score {{score}}",
     "title": "People",
     "sub": "Everyone you've been keeping track of",
     "addedByYou": "Added by you",
@@ -247,6 +248,7 @@
     }
   },
   "timeline": {
+    "rowA11y": "{{name}}, {{activity}}, {{day}}, score {{score}}",
     "title": "Timeline",
     "sub": "Every date, in order",
     "empty": "Nothing logged yet — your first date will start the timeline."
@@ -496,5 +498,10 @@
         "body": "Log your first date whenever you're ready. Everything stays on this device. Nothing is uploaded, ever."
       }
     }
+  },
+  "pin": {
+    "digitsEntered": "{{count}} of {{max}} digits entered",
+    "useBiometric": "Unlock with Face ID",
+    "deleteDigit": "Delete last digit"
   }
 }

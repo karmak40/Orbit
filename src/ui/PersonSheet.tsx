@@ -209,7 +209,7 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: 'rgba(20,16,13,.5)', justifyContent: 'flex-end' },
+  root: { flex: 1, backgroundColor: color.backdrop, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '88%',
     backgroundColor: color.surface,

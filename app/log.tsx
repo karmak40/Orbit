@@ -506,7 +506,12 @@ export default function LogScreen() {
         transparent
         onRequestClose={() => setCalendarSheetOpen(false)}>
         <View style={styles.calendarBackdrop}>
-          <Pressable style={StyleSheet.absoluteFillObject} onPress={() => setCalendarSheetOpen(false)} accessibilityRole="button" />
+          <Pressable
+            style={StyleSheet.absoluteFillObject}
+            onPress={() => setCalendarSheetOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
+          />
           <View style={styles.calendarSheet}>
             <View style={styles.grabber} />
             <Text style={styles.calendarSheetTitle}>{t('log.calendarSheetTitle')}</Text>
@@ -622,10 +627,10 @@ const styles = StyleSheet.create({
   },
   loggingForText: { ...type.metaSm, color: color.muted },
   resetToTodayText: { ...type.action, color: color.red },
-  calendarBackdrop: { flex: 1, backgroundColor: 'rgba(20,16,13,.5)', justifyContent: 'flex-end' },
+  calendarBackdrop: { flex: 1, backgroundColor: color.backdrop, justifyContent: 'flex-end' },
   calendarSheet: {
     maxHeight: '70%',
-    backgroundColor: '#f7f2ea',
+    backgroundColor: color.sheet,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     paddingHorizontal: space.gutter,

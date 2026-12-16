@@ -30,6 +30,13 @@ export default function TimelineScreen() {
                   <View style={[styles.dot, { backgroundColor: scoreColor(d.score) }]} />
                   <Pressable
                     onPress={() => router.push({ pathname: '/date/[id]', params: { id: d.id } })}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('timeline.rowA11y', {
+                      name: d.personName,
+                      activity: tActivity(t, d.activity),
+                      day: dayLabel(d.day, i18n.language),
+                      score: d.score,
+                    })}
                     style={styles.row}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{d.personName}</Text>

@@ -39,9 +39,9 @@ export function ConfirmSheet({ visible, title, body, cta, onConfirm, onCancel }:
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(20,16,13,.5)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: color.backdrop, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#f7f2ea',
+    backgroundColor: color.sheet,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     padding: space.gutter,

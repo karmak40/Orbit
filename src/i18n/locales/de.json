@@ -200,6 +200,7 @@
     "done": "Fertig"
   },
   "people": {
+    "avgA11y": "Durchschnitt {{score}}",
     "title": "Personen",
     "sub": "Alle, die du im Blick behältst",
     "addedByYou": "Von dir hinzugefügt",
@@ -247,6 +248,7 @@
     }
   },
   "timeline": {
+    "rowA11y": "{{name}}, {{activity}}, {{day}}, Bewertung {{score}}",
     "title": "Timeline",
     "sub": "Jedes Date, der Reihe nach",
     "empty": "Noch nichts eingetragen — dein erstes Date startet die Timeline."
@@ -496,5 +498,10 @@
         "body": "Trag dein erstes Date ein, wann immer du so weit bist. Alles bleibt auf diesem Gerät. Nichts wird je hochgeladen."
       }
     }
+  },
+  "pin": {
+    "digitsEntered": "{{count}} von {{max}} Ziffern eingegeben",
+    "useBiometric": "Mit Face ID entsperren",
+    "deleteDigit": "Letzte Ziffer löschen"
   }
 }
