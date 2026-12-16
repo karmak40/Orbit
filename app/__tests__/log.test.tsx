@@ -68,6 +68,7 @@ function freshDraft() {
 const PERSON = {
   id: 'p1',
   name: 'Alex',
+  label: 'Alex',
   source: 'IRL',
   status: 'talking' as const,
   note: '',

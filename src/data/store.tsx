@@ -230,8 +230,11 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     setCorrupted(false);
   }, [reload]);
 
-  const people = useMemo(() => peopleWithStats(peopleRaw, datesRaw), [peopleRaw, datesRaw]);
-  const dates = useMemo(() => datesWithPerson(datesRaw, peopleRaw), [datesRaw, peopleRaw]);
+  // Names are masked here, once, so every list/row/notification gets the
+  // privacy setting for free; only the profile screen reads the raw `name`.
+  const hideNames = settings.privacy.hideNames;
+  const people = useMemo(() => peopleWithStats(peopleRaw, datesRaw, hideNames), [peopleRaw, datesRaw, hideNames]);
+  const dates = useMemo(() => datesWithPerson(datesRaw, peopleRaw, hideNames), [datesRaw, peopleRaw, hideNames]);
   const history = useMemo(() => historyByMonth(dates), [dates]);
   const hasData = datesRaw.length > 0;
 

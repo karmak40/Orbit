@@ -250,7 +250,7 @@ export default function LogScreen() {
           contentContainerStyle={styles.resultScroll}
           showsVerticalScrollIndicator={false}>
           <Text style={styles.resultKicker}>
-            {t('result.dateLogged', { name: person?.name ?? t('result.someoneNew') })}
+            {t('result.dateLogged', { name: person?.label ?? t('result.someoneNew') })}
           </Text>
           <Text style={styles.resultTitle}>{title}</Text>
 
@@ -342,7 +342,7 @@ export default function LogScreen() {
               {data.people.map((p) => (
                 <Chip
                   key={p.id}
-                  label={p.name}
+                  label={p.label}
                   selected={draft.personId === p.id}
                   onPress={() => setDraft((d) => ({ ...d, personId: p.id }))}
                 />

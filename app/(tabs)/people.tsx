@@ -50,7 +50,7 @@ export default function PeopleScreen() {
                 onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })}
                 accessibilityRole="button"
                 accessibilityLabel={[
-                  p.name,
+                  p.label,
                   statusDef ? t(`status.${statusDef.id}.label`) : p.status,
                   fresh ? t('people.noDatesYet') : t('people.dateCount', { count: p.dateCount }),
                   p.avgScore != null && !fresh ? t('people.avgA11y', { score: p.avgScore }) : null,
@@ -65,7 +65,7 @@ export default function PeopleScreen() {
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={styles.nameRow}>
-                    <Text style={styles.name}>{p.name}</Text>
+                    <Text style={styles.name}>{p.label}</Text>
                     <View style={styles.tag}>
                       <Text style={styles.tagText}>
                         {p.source ? translateEnum(t, 'source', SOURCES, p.source) : t('people.addedByYou')}

@@ -325,6 +325,12 @@ export type Progress = {
 
 /** A person plus the aggregates every list and profile screen needs. */
 export type PersonWithStats = Person & {
+  /**
+   * What lists, rows and notifications show — `name`, or initials when
+   * `privacy.hideNames` is on (see `nameLabels`). `name` itself is only for
+   * the person's own profile and the edit sheet.
+   */
+  label: string;
   dateCount: number;
   /** Mean score, or null when there are no dates yet. */
   avgScore: number | null;
@@ -334,6 +340,7 @@ export type PersonWithStats = Person & {
 
 /** A date plus the person fields the list rows show. */
 export type DateLogWithPerson = DateLog & {
+  /** The person's display label — already initials when names are hidden. */
   personName: string;
   personInitial: string;
 };
@@ -345,4 +352,29 @@ export function initialOf(name: string): string {
 /** Respects the "hide names" privacy setting for any user-facing surface. */
 export function displayName(name: string, hideNames: boolean): string {
   return hideNames ? initialOf(name) : name;
+}
+
+/**
+ * Display label per person id. With names hidden that's the initial — but
+ * Maya and Mia would both be "M", and the log form's "who" chips would be
+ * two identical buttons, so colliding names grow to the shortest prefix
+ * that tells them apart ("Ma", "Mi"). Identical names stay identical.
+ */
+export function nameLabels(people: readonly Pick<Person, 'id' | 'name'>[], hideNames: boolean): Map<string, string> {
+  const labels = new Map<string, string>();
+  if (!hideNames) {
+    for (const p of people) labels.set(p.id, p.name);
+    return labels;
+  }
+  const clean = people.map((p) => ({ id: p.id, name: p.name.trim() }));
+  for (const p of clean) {
+    const others = clean.filter((o) => o.id !== p.id && o.name.toLowerCase() !== p.name.toLowerCase());
+    let len = 1;
+    while (len < p.name.length && others.some((o) => o.name.toLowerCase().startsWith(p.name.slice(0, len).toLowerCase()))) {
+      len++;
+    }
+    const prefix = p.name.slice(0, len) || '?';
+    labels.set(p.id, prefix[0].toUpperCase() + prefix.slice(1).toLowerCase());
+  }
+  return labels;
 }
