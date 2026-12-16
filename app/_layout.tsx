@@ -25,6 +25,7 @@ import { setScreenPrivacy } from '../src/platform/screenPrivacy';
 import { AppErrorScreen } from '../src/ui/AppErrorScreen';
 import { DataRecovery } from '../src/ui/DataRecovery';
 import { Lock } from '../src/ui/Lock';
+import { useStoreShotsSetup } from '../src/dev/storeShots';
 import { Onboarding, type OnboardingResult } from '../src/ui/Onboarding';
 import { Splash } from '../src/ui/Splash';
 import { color } from '../src/ui/theme';
@@ -48,6 +49,7 @@ const LOCK_GRACE_MS = 30_000;
  */
 function RootNavigator() {
   const data = useOrbitData();
+  useStoreShotsSetup(data);
   const { t } = useTranslation();
   const [holdElapsed, setHoldElapsed] = useState(false);
   // Starts locked whenever the lock is on — including right after a cold

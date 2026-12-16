@@ -42,7 +42,7 @@ export default function HomeScreen() {
       </View>
 
       {data.demoActive ? (
-        <Card style={styles.demo}>
+        <Card style={styles.demo} testID="demo-banner">
           <Text style={styles.nudgeTitle}>{t('home.demo.title')}</Text>
           <Text style={styles.nudgeBody}>{t('home.demo.body')}</Text>
           <View style={styles.nudgeButtons}>

@@ -111,7 +111,7 @@ function defaultAnswerFor(q: Question): Answers[string] {
 
 export type NewestBadge = { badge: BadgeDef; date: DateLog } | null;
 
-type OrbitData = {
+export type OrbitData = {
   ready: boolean;
   people: PersonWithStats[];
   dates: DateLogWithPerson[];

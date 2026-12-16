@@ -83,3 +83,10 @@ describe('privacy guard — what the Data safety answer depends on', () => {
     expect(DEFAULT_FLAGS.friendsLeaderboard).toBe(false);
   });
 });
+
+describe('store-screenshot hook', () => {
+  it('only reads its URL parameter in development web builds', () => {
+    const src = readFileSync(join(root, 'src/dev/storeShots.ts'), 'utf8');
+    expect(src).toMatch(/if \(!__DEV__ \|\| Platform\.OS !== 'web'/);
+  });
+});

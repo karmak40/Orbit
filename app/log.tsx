@@ -24,6 +24,7 @@ import { Chip, Segmented } from '../src/ui/Chip';
 import { DotScale } from '../src/ui/DotScale';
 import { ErrorToast } from '../src/ui/ErrorToast';
 import { tGradeWord, tVerdictSub, tVerdictTitle, translateEnum } from '../src/ui/i18nHelpers';
+import { storeShotLogDraft } from '../src/dev/storeShots';
 import { PersonSheet, type PersonSheetInput } from '../src/ui/PersonSheet';
 import { ResultTabs, type ResultTab } from '../src/ui/ResultTabs';
 import { color, font, radius, scoreColor, space, type } from '../src/ui/theme';
@@ -41,7 +42,7 @@ export default function LogScreen() {
 
   const [draft, setDraft] = useState<LogDraft>(() => {
     const fresh = data.freshLogDraft();
-    if (!editing) return fresh;
+    if (!editing) return storeShotLogDraft(fresh) ?? fresh;
     return { personId: editing.personId, activity: editing.activity, answers: { ...fresh.answers, ...editing.answers } };
   });
   // "Other" is a UI mode, not a stored value — `draft.activity` stays a plain

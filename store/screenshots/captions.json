@@ -1,0 +1,48 @@
+{
+  "_comment": "One caption per Play screenshot, in shot order (see scripts/store-screenshots.mjs). Keep each under ~40 characters so it fits on two lines.",
+  "shots": [
+    "home",
+    "log",
+    "result",
+    "insights",
+    "timeline",
+    "awards",
+    "lock"
+  ],
+  "en": {
+    "home": "Your dating life, at a glance",
+    "log": "Log a date in two minutes",
+    "result": "An honest score and verdict",
+    "insights": "See what you keep choosing",
+    "timeline": "Every date, in order",
+    "awards": "Levels and badges for showing up",
+    "lock": "Locked, encrypted, offline"
+  },
+  "de": {
+    "home": "Dein Dating-Leben auf einen Blick",
+    "log": "Ein Date in zwei Minuten festhalten",
+    "result": "Ein ehrlicher Score und ein Urteil",
+    "insights": "Sieh, was du immer wieder wählst",
+    "timeline": "Jedes Date, der Reihe nach",
+    "awards": "Level und Abzeichen fürs Dranbleiben",
+    "lock": "Gesperrt, verschlüsselt, offline"
+  },
+  "ru": {
+    "home": "Твои свидания с одного взгляда",
+    "log": "Запиши свидание за две минуты",
+    "result": "Честный балл и вердикт",
+    "insights": "Увидь, что ты выбираешь снова",
+    "timeline": "Все свидания по порядку",
+    "awards": "Уровни и награды за постоянство",
+    "lock": "Под замком, зашифровано, офлайн"
+  },
+  "uk": {
+    "home": "Твої побачення з одного погляду",
+    "log": "Запиши побачення за дві хвилини",
+    "result": "Чесний бал і вердикт",
+    "insights": "Побач, що ти обираєш знову",
+    "timeline": "Усі побачення по порядку",
+    "awards": "Рівні й нагороди за постійність",
+    "lock": "Під замком, зашифровано, офлайн"
+  }
+}
