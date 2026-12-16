@@ -2,7 +2,7 @@ import { Linking } from 'react-native';
 
 /**
  * The one public contact address — Settings' "Send feedback", the crash
- * screen's "Send error details", PRIVACY.md and the store listings all use
+ * screen's "Send error details", legal/*.md and the store listings all use
  * it. A business address on the developer's domain rather than a personal
  * inbox: on Google Play it is shown publicly in the listing.
  */

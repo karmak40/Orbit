@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GOALS, type GoalId, type Settings } from '../core/model';
 import { isBiometricAvailable } from '../platform/biometrics';
+import { openLegal } from '../platform/legal';
 import { setPasscode } from '../platform/passcode';
 import { PrimaryButton } from './Button';
 import { ArtChart, ArtDots, ArtOrbit } from './onboardingArt';
@@ -29,7 +30,7 @@ export type OnboardingResult = { goal: GoalId; privacy: Settings['privacy'] };
  * than a screen the user ever navigates back to.
  */
 export function Onboarding({ onComplete }: { onComplete: (result: OnboardingResult) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<GoalId | null>(null);
@@ -177,6 +178,13 @@ export function Onboarding({ onComplete }: { onComplete: (result: OnboardingResu
                 />
               </View>
               <Text style={styles.reassurance}>{t('onboarding.privacy.reassurance')}</Text>
+              <Pressable
+                onPress={() => openLegal('privacy', i18n.language)}
+                accessibilityRole="link"
+                hitSlop={10}
+                style={styles.policyLink}>
+                <Text style={styles.policyLinkText}>{t('settings.privacyPolicy')}</Text>
+              </Pressable>
             </View>
           ) : null}
         </Animated.View>
@@ -239,6 +247,8 @@ const styles = StyleSheet.create({
     marginBottom: space.lg,
   },
   reassurance: { ...type.bodyXs, color: color.faint, textAlign: 'center' },
+  policyLink: { alignSelf: 'center', marginTop: space.sm, paddingVertical: space.xs },
+  policyLinkText: { ...type.action, color: color.coralText, textDecorationLine: 'underline' },
 
   footer: { paddingHorizontal: space.gutter, paddingTop: space.md },
 });

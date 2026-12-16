@@ -1,5 +1,6 @@
 {
   "common": {
+    "noBrowser": "Kein Browser zum Öffnen gefunden. Die Seite: {{url}}",
     "noMailApp": "Keine Mail-App gefunden. Schreib uns an {{email}}.",
     "actionFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
     "loading": "Wird geladen…",
@@ -317,6 +318,9 @@
     "weeklyReflection": { "title": "Deine Dating-Woche", "body": "Wirf einen Blick zurück, bevor alles verschwimmt." }
   },
   "settings": {
+    "privacyPolicy": "Datenschutzerklärung",
+    "privacyPolicySub": "Was Orbit speichert – und was es nie sendet",
+    "terms": "Nutzungsbedingungen",
     "howItWorks": "So funktioniert Orbit",
     "howItWorksSub": "Die einminütige Tour noch einmal ansehen",
     "title": "Einstellungen",

@@ -17,6 +17,7 @@ import {
   scheduleWeeklyReflection,
 } from '../src/platform/notifications';
 import { clearPasscode, setPasscode } from '../src/platform/passcode';
+import { legalUrl, openLegal, type LegalDoc } from '../src/platform/legal';
 import { openSupportEmail, SUPPORT_EMAIL } from '../src/platform/support';
 import { BackButton } from '../src/ui/BackButton';
 import { Card } from '../src/ui/Card';
@@ -50,7 +51,7 @@ const LANGUAGE_NAMES: Record<Exclude<Settings['language'], 'system'>, string> = 
 export default function SettingsScreen() {
   const router = useRouter();
   const data = useOrbitData();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const goal = GOALS.find((g) => g.id === data.settings.goal);
   const version = Constants.expoConfig?.version ?? '1.0.0';
   const [biometricAvailable, setBiometricAvailable] = useState(false);
@@ -58,11 +59,17 @@ export default function SettingsScreen() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [noMailApp, setNoMailApp] = useState(false);
+  const [unopenedLink, setUnopenedLink] = useState<string | null>(null);
   const tour = useTour();
   const dismissFailed = useCallback(() => {
     setFailed(false);
     setNoMailApp(false);
+    setUnopenedLink(null);
   }, []);
+
+  async function openDoc(doc: LegalDoc) {
+    if (!(await openLegal(doc, i18n.language))) setUnopenedLink(legalUrl(doc, i18n.language));
+  }
 
   async function sendFeedback() {
     if (!(await openSupportEmail(t('settings.feedbackEmailSubject')))) setNoMailApp(true);
@@ -292,6 +299,13 @@ export default function SettingsScreen() {
             <Text style={styles.itemLabel}>{t('settings.about')}</Text>
             <Text style={styles.itemSub}>{t('settings.version', { version })}</Text>
           </View>
+          <Pressable onPress={() => openDoc('privacy')} accessibilityRole="link" style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.privacyPolicy')}</Text>
+            <Text style={styles.itemSub}>{t('settings.privacyPolicySub')}</Text>
+          </Pressable>
+          <Pressable onPress={() => openDoc('terms')} accessibilityRole="link" style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.terms')}</Text>
+          </Pressable>
           <Pressable onPress={sendFeedback} accessibilityRole="button" style={styles.linkItem}>
             <Text style={styles.itemLabel}>{t('settings.sendFeedback')}</Text>
             <Text style={styles.itemSub}>{t('settings.sendFeedbackSub')}</Text>
@@ -305,7 +319,13 @@ export default function SettingsScreen() {
       {/* Outside the scroll view, so it shows wherever the user has scrolled to. */}
       <ErrorToast
         message={
-          noMailApp ? t('common.noMailApp', { email: SUPPORT_EMAIL }) : failed ? t('common.actionFailed') : null
+          noMailApp
+            ? t('common.noMailApp', { email: SUPPORT_EMAIL })
+            : unopenedLink
+              ? t('common.noBrowser', { url: unopenedLink })
+              : failed
+                ? t('common.actionFailed')
+                : null
         }
         onDismiss={dismissFailed}
       />

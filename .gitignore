@@ -41,3 +41,6 @@ yarn-error.*
 /android
 
 local.properties
+
+# Built legal pages (scripts/build-legal.mjs)
+legal/site/
