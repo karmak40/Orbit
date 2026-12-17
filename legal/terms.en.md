@@ -33,8 +33,8 @@ Please treat the people in your journal with the same respect you'd want.
 
 Because nothing is stored on our side, we cannot restore a journal that is
 lost, erased, or locked behind a forgotten passcode. Keep your own backup with
-“Export my data” if it matters to you. The exported file is not encrypted —
-store it carefully.
+“Back up to a file” if it matters to you, and keep its password safe: we can't
+recover it. “Export my data” makes an unencrypted copy — store that carefully.
 
 ## The app is provided as is
 

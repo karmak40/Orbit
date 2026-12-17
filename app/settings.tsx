@@ -10,7 +10,10 @@ import { GOALS, type Settings } from '../src/core/model';
 import { GOAL_WEIGHT_BLURB } from '../src/core/scoring';
 import { useOrbitData } from '../src/data/store';
 import { requestCalendarAccess } from '../src/platform/calendar';
-import { exportDataToFile } from '../src/platform/exportData';
+import { BackupError, backupSummary, type BackupContents } from '../src/core/backup';
+import { checkBackupFile, openBackup, sealBackup } from '../src/data/backupFile';
+import { exportDataToFile, shareTextFile } from '../src/platform/exportData';
+import { pickTextFile } from '../src/platform/pickFile';
 import {
   cancelPostDateNudge,
   cancelWeeklyReflection,
@@ -21,6 +24,7 @@ import { clearPasscode, setPasscode } from '../src/platform/passcode';
 import { legalUrl, openLegal, type LegalDoc } from '../src/platform/legal';
 import { openSupportEmail, SUPPORT_EMAIL } from '../src/platform/support';
 import { BackButton } from '../src/ui/BackButton';
+import { BackupPasswordSheet } from '../src/ui/BackupPasswordSheet';
 import { Card } from '../src/ui/Card';
 import { ConfirmSheet } from '../src/ui/ConfirmSheet';
 import { ErrorToast } from '../src/ui/ErrorToast';
@@ -32,6 +36,7 @@ import { color, space, type } from '../src/ui/theme';
 import { useTour } from '../src/ui/Tour';
 import { useBiometric } from '../src/ui/useBiometric';
 import { toDay } from '../src/core/progress';
+import { dayLabel } from '../src/core/selectors';
 
 
 /** Language names are shown in their own language, never translated. */
@@ -59,6 +64,14 @@ export default function SettingsScreen() {
   const biometric = useBiometric();
   const [passcodeModal, setPasscodeModal] = useState<'create' | 'change' | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  // Backup / restore (S7): which password sheet is up, the picked file while
+  // its password is asked for, and the decrypted backup awaiting "replace?".
+  const [backupSheet, setBackupSheet] = useState<'create' | 'enter' | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupError, setBackupError] = useState<string | null>(null);
+  const [pickedBackup, setPickedBackup] = useState<string | null>(null);
+  const [restoreCandidate, setRestoreCandidate] = useState<BackupContents | null>(null);
+  const [backupNotice, setBackupNotice] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [noMailApp, setNoMailApp] = useState(false);
   const [unopenedLink, setUnopenedLink] = useState<string | null>(null);
@@ -67,6 +80,7 @@ export default function SettingsScreen() {
     setFailed(false);
     setNoMailApp(false);
     setUnopenedLink(null);
+    setBackupNotice(null);
   }, []);
 
   async function openDoc(doc: LegalDoc) {
@@ -86,7 +100,8 @@ export default function SettingsScreen() {
     return async (...args: A) => {
       try {
         await fn(...args);
-      } catch {
+      } catch (e) {
+        if (__DEV__) console.error('[settings]', e);
         setFailed(true);
       }
     };
@@ -160,6 +175,70 @@ export default function SettingsScreen() {
       settings: data.settings,
     };
     await exportDataToFile(payload, `orbit-export-${today()}.json`);
+  }
+
+  function restoreBody(contents: BackupContents): string {
+    const s = backupSummary(contents);
+    return t('backup.restoreConfirm.body', {
+      day: dayLabel(s.createdDay, i18n.language),
+      people: t('backup.people', { count: s.people }),
+      dates: t('backup.dates', { count: s.dates }),
+    });
+  }
+
+  function backupErrorText(e: unknown): string {
+    const code = e instanceof BackupError ? e.code : 'damaged';
+    return t(`backup.error.${code}`);
+  }
+
+  function openBackupSheet(mode: 'create' | 'enter') {
+    setBackupError(null);
+    setBackupBusy(false);
+    setBackupSheet(mode);
+  }
+
+  async function handleCreateBackup(password: string) {
+    setBackupBusy(true);
+    try {
+      const text = await sealBackup(data.backupContents(), password);
+      // Closed first: the share sheet must not open underneath it.
+      setBackupSheet(null);
+      await shareTextFile(text, `orbit-backup-${today()}.orbit`, 'application/octet-stream');
+    } catch {
+      setBackupSheet(null);
+      setFailed(true);
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+
+  async function handlePickBackup() {
+    const text = await pickTextFile();
+    if (text === null) return;
+    try {
+      checkBackupFile(text);
+    } catch (e) {
+      setBackupNotice(backupErrorText(e));
+      return;
+    }
+    setPickedBackup(text);
+    openBackupSheet('enter');
+  }
+
+  async function handleOpenBackup(password: string) {
+    if (pickedBackup === null) return;
+    setBackupBusy(true);
+    setBackupError(null);
+    try {
+      const contents = await openBackup(pickedBackup, password);
+      setBackupSheet(null);
+      setPickedBackup(null);
+      setRestoreCandidate(contents);
+    } catch (e) {
+      setBackupError(backupErrorText(e));
+    } finally {
+      setBackupBusy(false);
+    }
   }
 
   // Local calendar day — toISOString() is UTC and names the file after tomorrow late in the evening.
@@ -261,6 +340,14 @@ export default function SettingsScreen() {
 
         <Text style={styles.sectionLabel}>{t('settings.data')}</Text>
         <Card style={{ marginBottom: space.xl, gap: 0 }}>
+          <Pressable onPress={() => openBackupSheet('create')} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.backup')}</Text>
+            <Text style={styles.itemSub}>{t('settings.backupSub')}</Text>
+          </Pressable>
+          <Pressable onPress={guarded(handlePickBackup)} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
+            <Text style={styles.itemLabel}>{t('settings.restore')}</Text>
+            <Text style={styles.itemSub}>{t('settings.restoreSub')}</Text>
+          </Pressable>
           <Pressable onPress={guarded(handleExport)} accessibilityRole="button" style={[styles.linkItem, styles.divider]}>
             <Text style={styles.itemLabel}>{t('settings.exportData')}</Text>
             <Text style={styles.itemSub}>{t('settings.exportDataSub')}</Text>
@@ -286,6 +373,31 @@ export default function SettingsScreen() {
             guarded(data.resetToEmpty)();
           }}
           onCancel={() => setResetConfirmOpen(false)}
+        />
+
+        <BackupPasswordSheet
+          visible={backupSheet !== null}
+          mode={backupSheet ?? 'create'}
+          busy={backupBusy}
+          error={backupError}
+          onSubmit={backupSheet === 'enter' ? handleOpenBackup : handleCreateBackup}
+          onCancel={() => {
+            setBackupSheet(null);
+            setPickedBackup(null);
+          }}
+        />
+
+        <ConfirmSheet
+          visible={restoreCandidate !== null}
+          title={t('backup.restoreConfirm.title')}
+          body={restoreCandidate ? restoreBody(restoreCandidate) : ''}
+          cta={t('backup.restoreConfirm.cta')}
+          onConfirm={() => {
+            const contents = restoreCandidate;
+            setRestoreCandidate(null);
+            if (contents) guarded(data.restoreBackup)(contents);
+          }}
+          onCancel={() => setRestoreCandidate(null)}
         />
 
         <Text style={styles.sectionLabel}>{t('settings.about')}</Text>
@@ -318,13 +430,15 @@ export default function SettingsScreen() {
       {/* Outside the scroll view, so it shows wherever the user has scrolled to. */}
       <ErrorToast
         message={
-          noMailApp
-            ? t('common.noMailApp', { email: SUPPORT_EMAIL })
-            : unopenedLink
-              ? t('common.noBrowser', { url: unopenedLink })
-              : failed
-                ? t('common.actionFailed')
-                : null
+          backupNotice
+            ? backupNotice
+            : noMailApp
+              ? t('common.noMailApp', { email: SUPPORT_EMAIL })
+              : unopenedLink
+                ? t('common.noBrowser', { url: unopenedLink })
+                : failed
+                  ? t('common.actionFailed')
+                  : null
         }
         onDismiss={dismissFailed}
       />

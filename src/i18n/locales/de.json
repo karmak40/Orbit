@@ -320,6 +320,36 @@
     "postDateNudge": { "title": "Wie war der gestrige Abend?", "body": "Falls du ein Date hattest: halte es fest, solange es frisch ist." },
     "weeklyReflection": { "title": "Deine Dating-Woche", "body": "Wirf einen Blick zurück, bevor alles verschwimmt." }
   },
+  "backup": {
+    "createTitle": "Sicherung schützen",
+    "createBody": "Wähle ein Passwort für diese Datei. Orbit speichert es nicht und kann es nicht wiederherstellen: Ohne Passwort lässt sich die Sicherung nicht öffnen.",
+    "enterTitle": "Sicherung öffnen",
+    "enterBody": "Gib das Passwort ein, das du beim Erstellen dieser Sicherung gewählt hast.",
+    "passwordPlaceholder": "Passwort",
+    "repeatPlaceholder": "Passwort wiederholen",
+    "tooShort_one": "Mindestens {{count}} Zeichen",
+    "tooShort_other": "Mindestens {{count}} Zeichen",
+    "mismatch": "Die Passwörter stimmen nicht überein",
+    "sealing": "Wird verschlüsselt…",
+    "opening": "Passwort wird geprüft…",
+    "createCta": "Verschlüsseln und speichern",
+    "enterCta": "Sicherung öffnen",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "dates_one": "{{count}} Date",
+    "dates_other": "{{count}} Dates",
+    "restoreConfirm": {
+      "title": "Dieses Tagebuch ersetzen?",
+      "body": "Die Sicherung vom {{day}} enthält {{people}} und {{dates}}. Alles, was jetzt auf diesem Handy ist, wird dadurch ersetzt. Das lässt sich nicht rückgängig machen.",
+      "cta": "Durch Sicherung ersetzen"
+    },
+    "error": {
+      "notBackup": "Diese Datei ist keine Orbit-Sicherung.",
+      "wrongPassword": "Mit diesem Passwort lässt sich die Sicherung nicht öffnen.",
+      "tooNew": "Diese Sicherung stammt aus einer neueren Orbit-Version. Aktualisiere die App und versuch es noch einmal.",
+      "damaged": "Diese Sicherung ist beschädigt und kann nicht wiederhergestellt werden."
+    }
+  },
   "settings": {
     "privacyPolicy": "Datenschutzerklärung",
     "privacyPolicySub": "Was Orbit speichert – und was es nie sendet",
@@ -351,6 +381,10 @@
     },
     "exportData": "Meine Daten exportieren",
     "exportDataSub": "Speichere eine unverschlüsselte Kopie als Datei, die du selbst kontrollierst",
+    "backup": "In Datei sichern",
+    "backupSub": "Mit einem Passwort deiner Wahl verschlüsselt. Leg sie in Drive, in eine Mail oder wohin du willst",
+    "restore": "Aus Sicherung wiederherstellen",
+    "restoreSub": "Ersetzt alles auf diesem Handy durch eine Sicherungsdatei",
     "about": "Über",
     "version": "Version {{version}}",
     "sendFeedback": "Feedback senden",

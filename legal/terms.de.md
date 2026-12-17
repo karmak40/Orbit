@@ -35,9 +35,10 @@ dir selbst wünschst.
 
 Weil bei uns nichts gespeichert wird, können wir ein Tagebuch nicht
 wiederherstellen, das verloren, gelöscht oder hinter einem vergessenen Code
-gesperrt ist. Erstelle mit „Meine Daten exportieren“ eine eigene Sicherung,
-wenn es dir wichtig ist. Die exportierte Datei ist nicht verschlüsselt –
-bewahre sie sorgfältig auf.
+gesperrt ist. Erstelle mit „In Datei sichern“ eine eigene Sicherung, wenn es
+dir wichtig ist, und bewahre das Passwort gut auf: Wir können es nicht
+wiederherstellen. „Meine Daten exportieren“ erstellt eine unverschlüsselte
+Kopie – bewahre sie sorgfältig auf.
 
 ## Die App wird bereitgestellt, wie sie ist
 

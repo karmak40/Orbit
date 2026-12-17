@@ -320,6 +320,36 @@
     "postDateNudge": { "title": "How was last night?", "body": "If you had a date, log it while it's still fresh." },
     "weeklyReflection": { "title": "Your week in dating", "body": "Take a moment to look back before it blurs together." }
   },
+  "backup": {
+    "createTitle": "Protect your backup",
+    "createBody": "Choose a password for this file. Orbit doesn't keep it and can't recover it: without it, the backup can't be opened.",
+    "enterTitle": "Open backup",
+    "enterBody": "Enter the password you chose when you made this backup.",
+    "passwordPlaceholder": "Password",
+    "repeatPlaceholder": "Repeat password",
+    "tooShort_one": "At least {{count}} character",
+    "tooShort_other": "At least {{count}} characters",
+    "mismatch": "Passwords don't match",
+    "sealing": "Encrypting…",
+    "opening": "Checking the password…",
+    "createCta": "Encrypt and save",
+    "enterCta": "Open backup",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "dates_one": "{{count}} date",
+    "dates_other": "{{count}} dates",
+    "restoreConfirm": {
+      "title": "Replace this journal?",
+      "body": "The backup from {{day}} has {{people}} and {{dates}}. Everything on this phone now will be replaced with it. This can't be undone.",
+      "cta": "Replace with backup"
+    },
+    "error": {
+      "notBackup": "That file isn't an Orbit backup.",
+      "wrongPassword": "That password doesn't open this backup.",
+      "tooNew": "This backup was made by a newer Orbit. Update the app, then try again.",
+      "damaged": "This backup is damaged and can't be restored."
+    }
+  },
   "settings": {
     "privacyPolicy": "Privacy policy",
     "privacyPolicySub": "What Orbit stores, and what it never sends",
@@ -351,6 +381,10 @@
     },
     "exportData": "Export my data",
     "exportDataSub": "Save an unencrypted copy as a file you control",
+    "backup": "Back up to a file",
+    "backupSub": "Encrypted with a password you choose. Keep it in Drive, email or anywhere",
+    "restore": "Restore from backup",
+    "restoreSub": "Replaces everything on this phone with a backup file",
     "about": "About",
     "version": "Version {{version}}",
     "sendFeedback": "Send feedback",

@@ -53,8 +53,7 @@ verlässt das Gerät nie.
   Bedingungen; wir haben keinen Zugriff darauf.
 
 Orbit hat keine eigene Cloud-Kopie. Verlierst du dein Telefon ohne Backup,
-ist auch das Tagebuch weg – nutze „Meine Daten exportieren“, wenn du eine
-Kopie willst.
+ist auch das Tagebuch weg – erstelle eine Kopie mit „In Datei sichern“.
 
 ## Kalender (optional)
 
@@ -88,6 +87,19 @@ Erinnerungen („Nach-Date-Erinnerung“ und „Wochenrückblick“) sind lokale
 Benachrichtigungen, die auf deinem Gerät geplant werden. Es sind keine
 Push-Benachrichtigungen: Es wird kein Token erzeugt, nichts läuft über einen
 Server. Ihr Text enthält nie Namen oder Notizen.
+
+## Sicherungen
+
+„In Datei sichern“ in den Einstellungen erstellt eine Datei mit deinem ganzen
+Tagebuch, **verschlüsselt mit einem Passwort deiner Wahl** (scrypt und
+AES-256-GCM), und öffnet das Teilen-Menü, damit du sie aufbewahren kannst, wo
+du willst: Drive, E-Mail, Computer. Das Passwort wird nie gespeichert und
+verlässt dein Telefon nie; wir können es nicht wiederherstellen, und ohne es
+lässt sich die Sicherung nicht öffnen.
+
+„Aus Sicherung wiederherstellen“ liest eine solche Datei auf deinem Telefon und
+ersetzt das Tagebuch dort durch sie. Code, biometrische Entsperrung und
+Erinnerungen bleiben auf dem Telefon, auf dem du wiederherstellst, wie sie sind.
 
 ## Deine Daten exportieren
 

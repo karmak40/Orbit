@@ -39,6 +39,14 @@ jobs:
             APP_VARIANT=$v npx expo config --type public --json > /dev/null
           done
 
+      # Known vulnerabilities in what ships (S9). Fails on critical only: the
+      # remaining highs are in Expo's own tooling or need an SDK upgrade (C8),
+      # and `npm audit fix` must not be run blindly here — it once nested
+      # react-native 0.89 inside 0.81 and broke the bundle. Fix with targeted
+      # `npm update <pkg>`, then re-run the bundle check.
+      - name: npm audit (critical)
+        run: npm audit --omit=dev --audit-level=critical
+
       # Bundle check from AGENTS.md: catches Metro/import problems tsc misses.
       - name: Bundle (Android, iOS)
         run: npx expo export --platform android --platform ios --output-dir "$RUNNER_TEMP/orbit-export"

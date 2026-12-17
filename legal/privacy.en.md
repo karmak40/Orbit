@@ -48,7 +48,7 @@ Keystore / iOS Keychain) and never leaves the device.
   handled by Apple under Apple's terms; we have no access to it.
 
 Orbit has no cloud copy of its own. If you lose your phone without a backup,
-the journal is lost with it — use “Export my data” if you want a copy.
+the journal is lost with it — make a copy with “Back up to a file”.
 
 ## Calendar (optional)
 
@@ -81,6 +81,18 @@ Reminders (the post-date nudge and the weekly reflection) are local
 notifications scheduled on your device. They are not push notifications: no
 token is created and nothing passes through a server. Their text never
 includes names or notes.
+
+## Backups
+
+“Back up to a file” in Settings creates a file with your whole journal,
+**encrypted with a password you choose** (scrypt and AES-256-GCM), and opens
+your phone's share sheet so you can keep it where you like: Drive, email, a
+computer. The password is never stored and never leaves your phone; we can't
+recover it, and without it the backup can't be opened.
+
+“Restore from backup” reads such a file on your phone and replaces the journal
+there with it. Your passcode, biometric unlock and reminders stay as they are
+on the phone you restore to.
 
 ## Exporting your data
 

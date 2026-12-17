@@ -37,6 +37,7 @@ import {
   type StatusId,
 } from '../core/model';
 import { isDemoPersonId, SEED_DATES, SEED_PEOPLE, seedScore, withoutDemo } from '../core/seed';
+import { type BackupContents, buildBackupContents } from '../core/backup';
 import { shouldNudgeToLog, toDay } from '../core/progress';
 import {
   createDateLog,
@@ -55,6 +56,7 @@ import {
   updateSettings as updateSettingsRepo,
 } from './index';
 import { CorruptDataError } from './crypto';
+import { replaceAllWithBackup } from './restore';
 
 /**
  * Deliberately not `Crypto.randomUUID()` — on web that delegates to the
@@ -159,6 +161,11 @@ export type OrbitData = {
   /** Removes sample people and every date logged with them; the user's own entries are untouched. */
   clearDemo: () => Promise<void>;
   resetToEmpty: () => Promise<void>;
+
+  /** The journal as a backup holds it (S7): raw names, no sample data. */
+  backupContents: () => BackupContents;
+  /** Replaces everything on this device with a backup's contents (see src/data/restore.ts). */
+  restoreBackup: (contents: BackupContents) => Promise<void>;
 
   /**
    * Set if the initial load couldn't decrypt something on disk — the
@@ -440,6 +447,24 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     await reload();
   }, [reload]);
 
+  const backupContents: OrbitData['backupContents'] = () => {
+    const own = peopleRaw.filter((p) => !isDemoPersonId(p.id));
+    const ownIds = new Set(own.map((p) => p.id));
+    return buildBackupContents(
+      { people: own, dates: datesRaw.filter((d) => ownIds.has(d.personId)), questions, settings },
+      new Date()
+    );
+  };
+
+  const restoreBackup: OrbitData['restoreBackup'] = useCallback(
+    async (contents) => {
+      await replaceAllWithBackup(contents);
+      setNudgeDismissed(false);
+      await reload();
+    },
+    [reload]
+  );
+
   const value: OrbitData = {
     ready,
     corrupted,
@@ -473,6 +498,8 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     fillDemo,
     clearDemo,
     resetToEmpty,
+    backupContents,
+    restoreBackup,
     freshLogDraft,
   };
 
