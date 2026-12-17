@@ -73,6 +73,8 @@
     "continue": "Weiter",
     "pickOneToContinue": "Wähl eins aus, um weiterzumachen",
     "startTracking": "Los geht's",
+    "restore": "Ich habe eine Sicherung",
+    "restored": "Dein Tagebuch ist zurück: {{people}} und {{dates}}. Ein Code ist nicht Teil der Sicherung – richte ihn für dieses Telefon ein.",
     "slide1": {
       "kicker": "Warum überhaupt",
       "title": "Dating ist Datenmaterial, das du nie aufschreibst.",
@@ -332,6 +334,7 @@
     "mismatch": "Die Passwörter stimmen nicht überein",
     "sealing": "Wird verschlüsselt…",
     "opening": "Passwort wird geprüft…",
+    "slowHint": "Das kann bis zu einer halben Minute dauern. Lass Orbit geöffnet.",
     "createCta": "Verschlüsseln und speichern",
     "enterCta": "Sicherung öffnen",
     "people_one": "{{count}} Person",

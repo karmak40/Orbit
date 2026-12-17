@@ -185,7 +185,7 @@ function RootNavigator() {
     return (
       <>
         <StatusBar style="dark" />
-        <Onboarding onComplete={finishOnboarding} />
+        <Onboarding onComplete={finishOnboarding} onRestore={data.restoreBackup} />
       </>
     );
   }

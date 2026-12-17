@@ -157,6 +157,8 @@ export function parseBackupContents(json: string): BackupContents {
  * passcode behind it, or switch off one the user set here. Reminders are
  * scheduled per device and need this device's permission. Hiding names stays
  * on if either side had it: a restore never makes the app less private.
+ * Onboarding is per device too: restoring on a fresh install still leads
+ * through its last step, where the lock for this phone is set up (U11).
  */
 export function mergeRestoredSettings(current: Settings, restored: Partial<Settings>): Settings {
   const pick = <K extends keyof Settings>(key: K): Settings[K] => (restored[key] ?? current[key]) as Settings[K];
@@ -174,7 +176,7 @@ export function mergeRestoredSettings(current: Settings, restored: Partial<Setti
     },
     reminders: current.reminders,
     remindersOfferedAt: current.remindersOfferedAt,
-    onboardedAt: current.onboardedAt ?? restored.onboardedAt ?? null,
+    onboardedAt: current.onboardedAt,
     tourDoneAt: current.tourDoneAt ?? restored.tourDoneAt ?? null,
   };
 }

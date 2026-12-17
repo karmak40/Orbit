@@ -100,8 +100,12 @@ export function BackupPasswordSheet({ visible, mode, busy, error, onSubmit, onCa
 
           {busy ? (
             <View style={styles.busy} accessibilityLiveRegion="polite">
-              <ActivityIndicator color={color.ink} />
-              <Text style={styles.busyLabel}>{mode === 'create' ? t('backup.sealing') : t('backup.opening')}</Text>
+              <View style={styles.busyRow}>
+                <ActivityIndicator color={color.ink} />
+                <Text style={styles.busyLabel}>{mode === 'create' ? t('backup.sealing') : t('backup.opening')}</Text>
+              </View>
+              {/* scrypt in JS on Hermes: seconds on a fast phone, more on a budget one (U11). */}
+              <Text style={styles.busyHint}>{t('backup.slowHint')}</Text>
             </View>
           ) : (
             <View style={{ gap: space.sm }}>
@@ -143,6 +147,8 @@ const styles = StyleSheet.create({
   },
   hint: { ...type.metaSm, color: color.textSoft, minHeight: 20, marginBottom: space.md },
   hintError: { color: color.red },
-  busy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingVertical: 18 },
+  busy: { alignItems: 'center', gap: space.xs, paddingVertical: 14 },
+  busyRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   busyLabel: { ...type.bodySm, color: color.textSoft },
+  busyHint: { ...type.bodySm, color: color.faint, textAlign: 'center' },
 });

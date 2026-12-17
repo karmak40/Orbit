@@ -92,6 +92,14 @@ describe('settings after a restore', () => {
     expect(s.privacy.biometric).toBe(false);
   });
 
+  test('onboarding is per device: a fresh install still asks about the lock after a restore (U11)', () => {
+    const fresh = { ...DEFAULT_SETTINGS, onboardedAt: null };
+    const s = mergeRestoredSettings(fresh, { ...backup, onboardedAt: '2026-01-01T00:00:00.000Z', tourDoneAt: '2026-01-01T00:00:00.000Z' });
+    expect(s.onboardedAt).toBeNull();
+    expect(s.tourDoneAt).toBe('2026-01-01T00:00:00.000Z'); // they know the app; no tour again
+    expect(s.userName).toBe('Kim');
+  });
+
   test('hiding names survives from either side — a restore never makes things less private', () => {
     expect(mergeRestoredSettings(here, backup).privacy.hideNames).toBe(true);
     const hidden = { ...here, privacy: { ...here.privacy, hideNames: true } };

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
+  KeyboardAvoidingView,
   PanResponder,
   Pressable,
   ScrollView,
@@ -110,7 +111,12 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
         sheet paints over the backdrop in the region it occupies, so nothing
         underneath it ever receives the tap.
       */}
-      <View style={styles.root}>
+      {/* 'padding' on both platforms: the app is edge-to-edge (SDK 54), so on
+          Android the modal's window no longer shrinks for the keyboard, and
+          ScrollView's automaticallyAdjustKeyboardInsets is iOS-only. Without
+          this the note field and "Add person" sat under the keyboard and
+          couldn't be scrolled out from under it. */}
+      <KeyboardAvoidingView style={styles.root} behavior="padding">
         <Pressable
           style={StyleSheet.absoluteFillObject}
           onPress={onCancel}
@@ -124,8 +130,7 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
           <View style={styles.scrollWrap}>
             <ScrollView
               showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets>
+              keyboardShouldPersistTaps="handled">
               <View style={styles.header}>
               <TextAction label={t('common.cancel')} onPress={onCancel} color={color.faint} />
               <Text style={styles.kicker}>{initial ? t('personSheet.editPerson') : t('personSheet.newPerson')}</Text>
@@ -204,7 +209,7 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
             </ScrollView>
           </View>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </PrivateModal>
   );
 }

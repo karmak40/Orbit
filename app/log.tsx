@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PrivateModal } from '../src/ui/PrivateModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -309,15 +309,19 @@ export default function LogScreen() {
     );
   }
 
+  // KeyboardAvoidingView, not ScrollView's automaticallyAdjustKeyboardInsets:
+  // that one is iOS-only, and with edge-to-edge (SDK 54) Android no longer
+  // resizes the window for the keyboard — the note field sat under it and
+  // people typed blind. The scroll view shrinks, and Android scrolls the
+  // focused field into what's left.
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space.sm }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { paddingTop: insets.top + space.sm }]}>
       <ScrollView
         {...tourScroll}
         style={{ flex: 1 }}
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets>
+        keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <TextAction label={t('log.cancel')} onPress={cancel} color={color.faint} />
           <Text style={styles.kicker}>{editing ? t('log.editing') : t('log.newEntry')}</Text>
@@ -542,7 +546,7 @@ export default function LogScreen() {
           </View>
         </View>
       </PrivateModal>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

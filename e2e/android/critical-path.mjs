@@ -102,12 +102,17 @@ step('log: add a new person from the log form', async () => {
   await d.tap('+ New person');
   await d.tap('Their name');
   await d.type(PERSON);
-  // A tap outside the field closes the keyboard. Swiping over an open
-  // keyboard would glide-type into the name instead of scrolling.
-  await d.tap('NEW PERSON');
-  await d.tap('Hinge');
+  // With the keyboard still open, as a person would: scrollTo keeps its
+  // swipes and targets above the keyboard.
+  await d.scrollAndTap('Hinge');
+  // A private note too: on a fresh install the name and the note are the
+  // first two fields ever encrypted, in parallel — the case that once
+  // sealed them under two different keys (see src/platform/secureKey.ts).
+  await d.scrollAndTap('Anything you want to remember about them...');
+  await d.type('Met at the climbing gym');
   await d.scrollAndTap('Add person');
-  await d.waitFor('NEW PERSON', { gone: true });
+  await d.waitFor('Add person', { gone: true });
+  await d.waitFor('How was it?');
   await d.waitFor(PERSON);
 });
 
@@ -116,6 +121,18 @@ step('log: answer the questions and reveal the result', async () => {
   for (const [q, v] of [['Chemistry', 4], ['Conversation', 4], ['Comfort & safety', 5], ['Fun', 4]]) {
     await d.scrollAndTap(`${q}: ${v} of 5`);
   }
+  // A note, and it must stay visible while typing: edge-to-edge Android
+  // doesn't resize the window for the keyboard, so the field once sat under it.
+  await d.scrollAndTap('A moment you want to remember, a thought, an ick...');
+  await d.type('Great talk about books');
+  await d.sleep(800);
+  const top = d.keyboardTop();
+  const field = d.find('Great talk about books');
+  if (top !== null && (!field || field.bounds[1] + 40 > top)) {
+    throw new d.StepError(`the note field is under the keyboard (keyboard at ${top}, field at ${field?.bounds})`, d.screen());
+  }
+  // The pinned footer stays under the keyboard while typing; close it first.
+  await d.hideKeyboard('Anything else?', 'Red flags ⚑');
   await d.scrollAndTap('Reveal my result →');
 });
 
@@ -159,9 +176,8 @@ step('settings: encrypted backup reaches the share sheet', async () => {
   await d.type(BACKUP_PASSWORD);
   await d.tap('Repeat password');
   await d.type(BACKUP_PASSWORD);
-  // First tap closes the keyboard, second presses the button.
-  await d.tap('Encrypt and save');
-  if (d.isVisible('Encrypt and save')) await d.tap('Encrypt and save');
+  // Enter on the second field submits, as a person would.
+  d.key('KEYCODE_ENTER');
   // scrypt runs in JS on Hermes: allow it time (S7/U11).
   await expectShareSheet(90000);
   await d.waitFor('Encrypt and save', { gone: true });
@@ -174,7 +190,7 @@ step('settings: plain export reaches the share sheet', async () => {
 
 // ── Runner ───────────────────────────────────────────────────────────────
 
-const serial = d.deviceReady();
+d.deviceReady();
 const restore = [];
 if (largeText) {
   const was = d.shell('settings', 'get', 'system', 'font_scale').trim();
@@ -190,19 +206,4 @@ const putBack = () => restore.forEach((f) => f());
 process.on('exit', putBack);
 process.on('SIGINT', () => process.exit(130));
 const mode = [largeText && 'font 200%', dark && 'dark theme'].filter(Boolean).join(', ');
-console.log(`Orbit e2e · critical path · ${serial}${mode ? ` · ${mode}` : ''}\n`);
-const t0 = Date.now();
-for (const [i, s] of steps.entries()) {
-  const ts = Date.now();
-  try {
-    await s.fn();
-    console.log(`  ✓ ${s.name}  (${((Date.now() - ts) / 1000).toFixed(1)} s)`);
-  } catch (e) {
-    const name = `fail-${String(i + 1).padStart(2, '0')}`;
-    d.snapshot(OUT, name, e.nodes?.length ? e.nodes : undefined);
-    console.log(`  ✗ ${s.name}\n\n    ${e.message}\n    screen: ${join(OUT, name)}.png / .txt`);
-    console.log(`\n${i} of ${steps.length} steps passed.`);
-    process.exit(1);
-  }
-}
-console.log(`\nAll ${steps.length} steps passed in ${((Date.now() - t0) / 1000).toFixed(0)} s.`);
+await d.runSteps(`critical path${mode ? ` · ${mode}` : ''}`, steps, OUT);

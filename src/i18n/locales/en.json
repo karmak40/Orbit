@@ -73,6 +73,8 @@
     "continue": "Continue",
     "pickOneToContinue": "Pick one to continue",
     "startTracking": "Start tracking",
+    "restore": "I have a backup",
+    "restored": "Your journal is back: {{people}} and {{dates}}. A passcode isn't part of a backup — set one up for this phone.",
     "slide1": {
       "kicker": "Why bother",
       "title": "Dating is data you never write down.",
@@ -332,6 +334,7 @@
     "mismatch": "Passwords don't match",
     "sealing": "Encrypting…",
     "opening": "Checking the password…",
+    "slowHint": "This can take up to half a minute. Keep Orbit open.",
     "createCta": "Encrypt and save",
     "enterCta": "Open backup",
     "people_one": "{{count}} person",

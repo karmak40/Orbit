@@ -11,6 +11,7 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "e2e:android": "node e2e/android/critical-path.mjs",
+    "e2e:android:restore": "node e2e/android/restore-new-phone.mjs",
     "build_android_local": "eas build --platform android --local",
     "build_android": "eas build --platform android"
   },

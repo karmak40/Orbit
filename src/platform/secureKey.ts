@@ -42,11 +42,28 @@ async function writeWeb(value: string): Promise<void> {
 }
 
 let cached: string | null = null;
+let pending: Promise<string> | null = null;
 
-/** Returns the device's 256-bit data-encryption key as a 64-char hex string, creating it on first run. */
-export async function getDataKey(): Promise<string> {
-  if (cached) return cached;
+/**
+ * Returns the device's 256-bit data-encryption key as a 64-char hex string,
+ * creating it on first run.
+ *
+ * Single-flight: every caller waits on the same lookup. Fields are encrypted
+ * in parallel (a person's name and note in one `Promise.all`), and on a
+ * fresh install two concurrent first calls used to both find no key and
+ * each create one — the name sealed under one key, the note under the
+ * other, only one of them kept. The journal then failed its integrity check
+ * on the next read. Found by the restore's read-back check (U11).
+ */
+export function getDataKey(): Promise<string> {
+  if (cached) return Promise.resolve(cached);
+  pending ??= loadOrCreate().finally(() => {
+    pending = null;
+  });
+  return pending;
+}
 
+async function loadOrCreate(): Promise<string> {
   const existing =
     Platform.OS === 'web' ? await readWeb() : await SecureStore.getItemAsync(KEY_NAME);
   if (existing) {

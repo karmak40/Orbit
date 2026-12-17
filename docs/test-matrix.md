@@ -12,7 +12,7 @@ row. Write the date and the result in the "Last run" column.
 
 | # | Device / condition | Catches | How | Last run |
 |---|---|---|---|---|
-| 1 | Pixel emulator, Android 16 (API 36), default settings | The whole critical path on the newest OS | `npm run e2e:android` | 2026-12-17: 13/13 ✓ |
+| 1 | Pixel emulator, Android 16 (API 36), default settings | The whole critical path on the newest OS, and setting up a new phone from a backup | `npm run e2e:android`, `npm run e2e:android:restore` | 2026-12-17: 13/13 ✓, 9/9 ✓ |
 | 2 | Same emulator, **font 200 %**, **dark system theme** | Clipped or overlapping text, buttons pushed off screen, a theme the app doesn't expect | `npm run e2e:android -- --large-text --dark`, then look through onboarding, home, log, Settings and the backup sheet by hand | 2026-12-17: 13/13 ✓, screens looked at by hand: text wraps, nothing cut off |
 | 3 | **Your own Android phone** | Real fingerprint/face unlock, real share targets (Drive, Gmail), notification timing, speed on real hardware | By hand: the steps in [e2e/README.md](../e2e/README.md), plus biometric unlock, a reminder actually arriving, a backup saved to Drive and restored | — |
 | 4 | **Budget Android, 2–3 GB RAM**, Android 10–12 | Slow start, the backup taking much longer than 10 s (scrypt in JS, U11), the app being killed in the background mid-entry | Borrowed phone, or Play Console's pre-launch report (it runs on real budget devices automatically after the closed-test upload, R3) | — |
@@ -35,9 +35,20 @@ screenshots and accessibility warnings. Read it before promoting a build.
 
 ## What was found while setting this up
 
+- **A data-loss bug.** On a fresh install the first two fields ever
+  encrypted (a new person's name and private note, encrypted in parallel)
+  each created their own key, and the journal stopped opening. Fixed in
+  `src/platform/secureKey.ts` (U11). The critical path now adds a person
+  with a note, so it would catch this again.
+
 - Under the lock screen the journal stays mounted (so an entry in progress
   survives locking), but it is hidden from accessibility: TalkBack can't
   read it. The e2e run checks this on every lock.
+- **On Android the note fields sat under the keyboard** (the log form's
+  "Anything else?", a new person's private note and its "Add person"):
+  edge-to-edge means the window no longer shrinks for the keyboard, and the
+  scroll views relied on an iOS-only prop. Fixed (U12); the critical path
+  now checks the note stays visible while typing.
 - At 200 % the log form's "Reveal my result" footer covers the last rating
   row until you scroll. Expected for a pinned footer, and it scrolls clear.
 - In Settings, scrolled content passes under the transparent status bar
