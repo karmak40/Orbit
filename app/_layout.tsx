@@ -27,14 +27,13 @@ import { DataRecovery } from '../src/ui/DataRecovery';
 import { Lock } from '../src/ui/Lock';
 import { useStoreShotsSetup } from '../src/dev/storeShots';
 import { Onboarding, type OnboardingResult } from '../src/ui/Onboarding';
+import { splashRemainingMs } from '../src/core/launch';
 import { Splash } from '../src/ui/Splash';
 import { color } from '../src/ui/theme';
 import { TourProvider, useTour } from '../src/ui/Tour';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-/** How long the design's splash (design/Dating Tracker.dc.html:37-53) holds before advancing. */
-const SPLASH_HOLD_MS = 2100;
 
 /**
  * A quick trip out of the app — answering a message mid-entry, the share
@@ -64,10 +63,16 @@ function RootNavigator() {
   const [covered, setCovered] = useState(false);
   const leftAtRef = useRef<number | null>(null);
 
+  // The full splash only on first launch; afterwards just until data is ready
+  // (see src/core/launch.ts). Measured from mount, so loading time counts.
+  const splashShownAt = useRef(Date.now());
   useEffect(() => {
-    const timer = setTimeout(() => setHoldElapsed(true), SPLASH_HOLD_MS);
+    if (!data.ready) return;
+    const wait = splashRemainingMs(!!data.settings.onboardedAt, splashShownAt.current, Date.now());
+    const timer = setTimeout(() => setHoldElapsed(true), wait);
     return () => clearTimeout(timer);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.ready]);
 
   // Keeps i18next in sync with Settings.language, whichever changed it —
   // onboarding, the Settings picker, or (on 'system') a fresh OS-locale read.
