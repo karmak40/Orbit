@@ -22,3 +22,23 @@ jobs:
       - run: npm run typecheck
 
       - run: npm test
+
+      # Project health: config plugins, native-folder drift, duplicate native
+      # modules, peer deps. The SDK-version check is skipped here so CI doesn't
+      # turn red every time Expo ships a patch; align versions on purpose with
+      # `npx expo install --fix` (see AGENTS.md).
+      - name: expo-doctor
+        run: npx expo-doctor
+        env:
+          EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK: 1
+
+      # The app config must evaluate for every build variant (app.config.ts, R5).
+      - name: App config, all variants
+        run: |
+          for v in production preview development; do
+            APP_VARIANT=$v npx expo config --type public --json > /dev/null
+          done
+
+      # Bundle check from AGENTS.md: catches Metro/import problems tsc misses.
+      - name: Bundle (Android, iOS)
+        run: npx expo export --platform android --platform ios --output-dir "$RUNNER_TEMP/orbit-export"

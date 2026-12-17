@@ -45,3 +45,6 @@ local.properties
 # Built legal pages (scripts/build-legal.mjs)
 legal/site/
 store/listing/out/
+
+# Play Console service-account key for eas submit (R6) - never commit
+/secrets/
