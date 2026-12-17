@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { color, radius, shadow, space, type } from './theme';
+import { color, fontScaleCap, radius, shadow, space, type } from './theme';
 
 /** Icon paths transcribed from the design's inline SVGs. */
 function HomeIcon({ tint }: { tint: string }) {
@@ -130,7 +130,14 @@ function Tab({ item, active }: { item: Item; active: boolean }) {
       accessibilityLabel={item.label}
       style={styles.tab}>
       <Icon tint={tint} />
-      <Text style={[styles.tabLabel, { color: active ? color.coralText : color.faint }]}>{item.label}</Text>
+      <Text
+        style={[styles.tabLabel, { color: active ? color.coralText : color.faint }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        maxFontSizeMultiplier={fontScaleCap.compact}>
+        {item.label}
+      </Text>
     </Pressable>
   );
 }

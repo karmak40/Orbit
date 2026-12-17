@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
   word: { fontFamily: font.serif, fontSize: 40, lineHeight: 46, color: color.onInk, letterSpacing: 0.4 },
   tagline: {
     fontFamily: font.sansSemi,
-    fontSize: 11,
-    letterSpacing: 2.4,
+    fontSize: 12,
+    letterSpacing: 2.2,
     textTransform: 'uppercase',
     color: color.onInkSoft,
     marginTop: 10,

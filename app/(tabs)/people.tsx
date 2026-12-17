@@ -9,7 +9,7 @@ import { Card } from '../../src/ui/Card';
 import { translateEnum } from '../../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../../src/ui/PersonSheet';
 import { Screen } from '../../src/ui/Screen';
-import { color, radius, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
+import { color, fontScaleCap, radius, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
 
 export default function PeopleScreen() {
   const router = useRouter();
@@ -20,7 +20,7 @@ export default function PeopleScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerText}>
           <Text style={styles.title}>{t('people.title')}</Text>
           <Text style={styles.sub}>{t('people.sub')}</Text>
         </View>
@@ -30,7 +30,7 @@ export default function PeopleScreen() {
           accessibilityLabel={t('common.addPerson')}
           hitSlop={6}
           style={styles.addButton}>
-          <Text style={styles.addButtonText}>+</Text>
+          <Text style={styles.addButtonText} maxFontSizeMultiplier={fontScaleCap.fixed}>+</Text>
         </Pressable>
       </View>
 
@@ -103,6 +103,7 @@ export default function PeopleScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: space.xl },
+  headerText: { flex: 1, marginRight: space.md },
   title: { ...type.screenTitle, color: color.ink, marginBottom: 4 },
   sub: { ...type.meta, color: color.faint },
   addButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },

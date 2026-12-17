@@ -131,8 +131,8 @@ export const type = {
   /** All-caps section label / kicker. */
   kicker: {
     fontFamily: font.sansSemi,
-    fontSize: 11,
-    letterSpacing: 1.8,
+    fontSize: 12,
+    letterSpacing: 1.6,
     textTransform: 'uppercase' as const,
   },
   sectionLabel: {
@@ -152,13 +152,23 @@ export const type = {
   /** Supporting / meta text. */
   meta: { fontFamily: font.sansMedium, fontSize: 13 },
   metaSm: { fontFamily: font.sansMedium, fontSize: 12 },
-  metaXs: { fontFamily: font.sansMedium, fontSize: 11 },
+  /** 12px is the floor for any text in the app (A3) — smaller stops being readable once someone needs large type. */
+  metaXs: { fontFamily: font.sansMedium, fontSize: 12 },
   /** Interactive text. */
   action: { fontFamily: font.sansSemi, fontSize: 13 },
   button: { fontFamily: font.sansBold, fontSize: 16 },
   buttonSm: { fontFamily: font.sansBold, fontSize: 14 },
-  navLabel: { fontFamily: font.sansSemi, fontSize: 10 },
+  navLabel: { fontFamily: font.sansSemi, fontSize: 12 },
 } as const;
+
+/**
+ * Caps on the system font size (A3). Body text scales freely — that's the
+ * point of the setting — but some text lives inside a shape that can't grow:
+ * - `fixed`: a fixed-size circle or ring (score ring, level dial, keypad digit, avatar initial).
+ * - `compact`: one-line chrome sharing a row with siblings (tab bar, segmented
+ *   tabs, stat-tile labels). Pair it with numberOfLines={1} and adjustsFontSizeToFit.
+ */
+export const fontScaleCap = { fixed: 1.2, compact: 1.3 } as const;
 
 /** Score band thresholds — used for every score colour in the app. */
 export const SCORE_BAND = { good: 80, fair: 62 } as const;

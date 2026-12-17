@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.xxl },
   badgeTile: { width: '31%', alignItems: 'center', padding: 12 },
   badgeIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
-  badgeName: { ...type.rowTitle, fontSize: 11, color: color.ink, textAlign: 'center' },
+  badgeName: { ...type.rowTitle, fontSize: 12, color: color.ink, textAlign: 'center' },
   badgeSub: { ...type.metaXs, color: color.faint, marginTop: 2, textAlign: 'center' },
 
   weekRow: { flexDirection: 'row', gap: 6, justifyContent: 'space-between', marginBottom: space.md },

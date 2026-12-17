@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { color, font } from './theme';
+import { color, font, fontScaleCap } from './theme';
 
 const DIGIT_ROWS = [
   ['1', '2', '3'],
@@ -93,7 +93,7 @@ export function PinKeypad({ filled, max = 4, error, onDigit, onDelete, onBiometr
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !!disabled }}
                 style={[styles.key, disabled && styles.keyDisabled]}>
-                <Text style={styles.keyLabel}>{d}</Text>
+                <Text style={styles.keyLabel} maxFontSizeMultiplier={fontScaleCap.fixed}>{d}</Text>
               </Pressable>
             ))}
           </View>
@@ -110,7 +110,7 @@ export function PinKeypad({ filled, max = 4, error, onDigit, onDelete, onBiometr
             {onBiometric ? biometricGlyph === 'fingerprint' ? <FingerprintIcon /> : <FaceIcon /> : null}
           </Pressable>
           <Pressable onPress={() => onDigit('0')} accessibilityRole="button" style={styles.key}>
-            <Text style={styles.keyLabel}>0</Text>
+            <Text style={styles.keyLabel} maxFontSizeMultiplier={fontScaleCap.fixed}>0</Text>
           </Pressable>
           <Pressable
             onPress={onDelete}

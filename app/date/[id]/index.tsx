@@ -84,7 +84,9 @@ export default function DateDetailScreen() {
             return (
               <View key={key} style={styles.ratingRow}>
                 <Text style={styles.ratingLabel}>{t(`question.${key}.label`)}</Text>
-                <DotScaleReadOnly value={value} />
+                <View style={styles.ratingDots}>
+                  <DotScaleReadOnly value={value} />
+                </View>
               </View>
             );
           })}
@@ -164,8 +166,11 @@ const styles = StyleSheet.create({
   viewResultRow: { alignSelf: 'flex-start', marginBottom: space.xl },
   viewResultText: { ...type.action, color: color.red },
   sectionLabel: { ...type.metaXs, letterSpacing: 0.8, textTransform: 'uppercase', color: color.faint, marginBottom: space.md },
-  ratingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  // With large type the label keeps its natural width and the dots drop to the
+  // next line, right-aligned, instead of squeezing the label into breaking mid-word.
+  ratingRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md },
   ratingLabel: { ...type.label, color: color.ink },
+  ratingDots: { marginLeft: 'auto' },
   tileRow: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
   tileKicker: { ...type.metaXs, letterSpacing: 0.6, color: color.faint },
   tileValue: { ...type.rowTitleLg, color: color.ink, marginTop: 4 },

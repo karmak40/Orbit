@@ -13,7 +13,7 @@ import { ConfirmSheet } from '../../src/ui/ConfirmSheet';
 import { tActivity, translateEnum } from '../../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../../src/ui/PersonSheet';
 import { Screen } from '../../src/ui/Screen';
-import { alpha, color, radius, scoreColor, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
+import { alpha, color, fontScaleCap, radius, scoreColor, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
 
 export default function PersonProfileScreen() {
   const router = useRouter();
@@ -56,9 +56,9 @@ export default function PersonProfileScreen() {
 
       <View style={styles.identity}>
         <View style={[styles.avatar, { backgroundColor: avBg }]}>
-          <Text style={[styles.avatarText, { color: avFg }]}>{person.name[0]?.toUpperCase()}</Text>
+          <Text style={[styles.avatarText, { color: avFg }]} maxFontSizeMultiplier={fontScaleCap.fixed}>{person.name[0]?.toUpperCase()}</Text>
         </View>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.name}>{person.name}</Text>
           <Text style={[styles.status, { color: statusDef?.color ?? color.muted }]}>
             {statusDef ? t(`status.${statusDef.id}.label`) : person.status} ·{' '}
@@ -74,17 +74,17 @@ export default function PersonProfileScreen() {
       <View style={styles.statRow}>
         <Card style={styles.statCard}>
           <Text style={styles.statValue}>{person.dateCount}</Text>
-          <Text style={styles.statLabel}>{t('personProfile.dates')}</Text>
+          <Text style={styles.statLabel} {...STAT_LABEL}>{t('personProfile.dates')}</Text>
         </Card>
         <Card style={styles.statCard}>
           <Text style={[styles.statValue, { color: fresh ? color.faint : scoreTextColor(person.avgScore ?? 0) }]}>
             {fresh ? t('common.dash') : person.avgScore}
           </Text>
-          <Text style={styles.statLabel}>{t('personProfile.avg')}</Text>
+          <Text style={styles.statLabel} {...STAT_LABEL}>{t('personProfile.avg')}</Text>
         </Card>
         <Card style={styles.statCard}>
           <Text style={styles.statValue}>{trendGlyph}</Text>
-          <Text style={styles.statLabel}>{t('personProfile.trend')}</Text>
+          <Text style={styles.statLabel} {...STAT_LABEL}>{t('personProfile.trend')}</Text>
         </Card>
       </View>
 
@@ -135,6 +135,9 @@ export default function PersonProfileScreen() {
     </Screen>
   );
 }
+
+/** Tile labels stay on one line, shrinking to fit, rather than breaking mid-word at large type sizes. */
+const STAT_LABEL = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7, maxFontSizeMultiplier: fontScaleCap.compact } as const;
 
 const styles = StyleSheet.create({
   notFound: { ...type.body, color: color.muted, marginTop: space.xl },

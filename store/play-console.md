@@ -139,6 +139,9 @@ SDK не инициализирован, сетевого разрешения �
 - `READ_CALENDAR`: подстановка из календаря, только если пользователь включил её
 - `USE_BIOMETRIC`: разблокировка отпечатком или лицом
 - `VIBRATE`
+- `DETECT_SCREEN_CAPTURE` (Android 14+): системное, без запроса и без доступа к
+  данным. `expo-screen-capture` при запуске подписывается на событие
+  «сделан скриншот» и без этого разрешения роняет приложение. Не удалять.
 - `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`: локальные
   напоминания (после перезагрузки их нужно перепланировать)
 - разрешения бейджей лаунчеров (ShortcutBadger из `expo-notifications`): только
@@ -147,7 +150,7 @@ SDK не инициализирован, сетевого разрешения �
 Удалены (`tools:node="remove"`): `INTERNET`, `ACCESS_NETWORK_STATE`,
 `c2dm.permission.RECEIVE`, `BIND_GET_INSTALL_REFERRER_SERVICE`,
 `READ/WRITE_EXTERNAL_STORAGE`, `READ_MEDIA_IMAGES`, `WRITE_CALENDAR`,
-`SYSTEM_ALERT_WINDOW`, `USE_FINGERPRINT`, `DETECT_SCREEN_CAPTURE`.
+`SYSTEM_ALERT_WINDOW`, `USE_FINGERPRINT`.
 
 **Проверь на настоящей сборке.** Скачай AAB/APK production-сборки из EAS и
 посмотри итоговый список, например в Play Console → *App bundle explorer* →

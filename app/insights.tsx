@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   dimGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   dimTile: { width: '45%' },
   dimValue: { ...type.metricSm },
-  dimLabel: { ...type.rowTitle, fontSize: 11, color: color.faint, marginTop: 3 },
+  dimLabel: { ...type.rowTitle, fontSize: 12, color: color.faint, marginTop: 3 },
 
   flagRow: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
   flagCard: { flex: 1 },

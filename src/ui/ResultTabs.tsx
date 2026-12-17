@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { RadarChart } from './RadarChart';
 import { ScoreRing } from './ScoreRing';
-import { color, radius, scoreTextColor, space, type } from './theme';
+import { color, fontScaleCap, radius, scoreTextColor, space, type } from './theme';
 
 export type ResultTab = 'score' | 'grade' | 'verdict' | 'radar';
 
@@ -61,7 +61,14 @@ export function ResultTabs({
             accessibilityRole="button"
             accessibilityState={{ selected: tab === rt.key }}
             style={[styles.tab, tab === rt.key && styles.tabActive]}>
-            <Text style={[styles.tabLabel, tab === rt.key && styles.tabLabelActive]}>{t(rt.labelKey)}</Text>
+            <Text
+              style={[styles.tabLabel, tab === rt.key && styles.tabLabelActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              maxFontSizeMultiplier={fontScaleCap.compact}>
+              {t(rt.labelKey)}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -69,7 +76,7 @@ export function ResultTabs({
       {tab === 'score' && <ScoreRing score={score} displayScore={displayScore} ringColor={ringColor} />}
       {tab === 'grade' && (
         <View style={{ alignItems: 'center', paddingVertical: space.md }}>
-          <Text style={[styles.gradeHuge, { color: scoreTextColor(score) }]}>{gradeLetter}</Text>
+          <Text style={[styles.gradeHuge, { color: scoreTextColor(score) }]} maxFontSizeMultiplier={fontScaleCap.fixed}>{gradeLetter}</Text>
           <Text style={styles.gradeSub}>
             {score} / 100 · {gradeWord}
           </Text>

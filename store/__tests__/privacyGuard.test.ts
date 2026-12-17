@@ -90,3 +90,12 @@ describe('store-screenshot hook', () => {
     expect(src).toMatch(/if \(!__DEV__ \|\| Platform\.OS !== 'web'/);
   });
 });
+
+describe('permissions the app cannot start without', () => {
+  it('keeps DETECT_SCREEN_CAPTURE: expo-screen-capture registers a screenshot callback at launch and Android 14+ crashes without it', () => {
+    for (const profile of ['development', 'preview', 'production']) {
+      const blocked = blockedFor(profile);
+      expect(blocked).not.toContain('android.permission.DETECT_SCREEN_CAPTURE');
+    }
+  });
+});

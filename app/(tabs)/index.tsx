@@ -14,7 +14,7 @@ import { Card, InkCard } from '../../src/ui/Card';
 import { tActivity, translateEnum, tReflectionText } from '../../src/ui/i18nHelpers';
 import { Screen } from '../../src/ui/Screen';
 import { TourTarget } from '../../src/ui/Tour';
-import { alpha, color, radius, scoreColor, scoreTextColor, space, type } from '../../src/ui/theme';
+import { alpha, color, fontScaleCap, radius, scoreColor, scoreTextColor, space, type } from '../../src/ui/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -30,13 +30,13 @@ export default function HomeScreen() {
   return (
     <Screen>
       <View style={styles.headerRow}>
-        <View>
+        <View style={styles.headerText}>
           <Text style={styles.dateLabel}>{dateHeading}</Text>
           <Text style={styles.greeting}>{greeting}</Text>
         </View>
         <TourTarget id="home.settings" style={{ borderRadius: 999 }}>
           <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={t('nav.settings')} style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
+            <Text style={styles.avatarText} maxFontSizeMultiplier={fontScaleCap.fixed}>{initial}</Text>
           </Pressable>
         </TourTarget>
       </View>
@@ -86,7 +86,7 @@ function EmptyHome({ onLog, onDemo }: { onLog: () => void; onDemo: () => void })
     <View>
       <InkCard style={{ alignItems: 'center', marginBottom: space.lg }}>
         <View style={styles.levelBadgeDashed}>
-          <Text style={styles.levelBadgeDashedText}>1</Text>
+          <Text style={styles.levelBadgeDashedText} maxFontSizeMultiplier={fontScaleCap.fixed}>1</Text>
         </View>
         <Text style={styles.emptyTitle}>{t('home.empty.title')}</Text>
         <Text style={styles.emptyBody}>{t('home.empty.body')}</Text>
@@ -143,12 +143,12 @@ function PopulatedHome() {
       <TourTarget id="home.progress">
         <InkCard style={{ marginBottom: space.md }}>
           <View style={styles.levelRow}>
-            <View>
+            <View style={styles.headerText}>
               <Text style={styles.levelKicker}>{t('home.levelKicker', { level: data.level.level })}</Text>
               <Text style={styles.levelName}>{t(`level.${data.level.level}.name`)}</Text>
             </View>
             <View style={styles.levelDial}>
-              <Text style={styles.levelDialText}>{data.level.level}</Text>
+              <Text style={styles.levelDialText} maxFontSizeMultiplier={fontScaleCap.fixed}>{data.level.level}</Text>
             </View>
           </View>
           <View style={{ marginTop: space.lg }}>
@@ -270,6 +270,8 @@ function PopulatedHome() {
 
 const styles = StyleSheet.create({
   loading: { ...type.body, color: color.muted, textAlign: 'center', marginTop: 40 },
+  /** Text beside a fixed-size circle: shrinks and wraps instead of running under it. */
+  headerText: { flex: 1, marginRight: space.md },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: space.xl },
   dateLabel: { ...type.meta, color: color.faint },
   greeting: { ...type.screenTitle, color: color.ink, marginTop: 3 },
@@ -307,7 +309,8 @@ const styles = StyleSheet.create({
   levelName: { ...type.titleSm, color: color.onInk, marginTop: 2 },
   levelDial: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(200,145,47,.16)', borderWidth: 1.5, borderColor: 'rgba(200,145,47,.5)', alignItems: 'center', justifyContent: 'center' },
   levelDialText: { ...type.rowTitleLg, fontSize: 20, color: color.goldLight },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7 },
+  // Wraps instead of colliding when large type makes the two labels wider than the card.
+  rowBetween: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space.md, marginBottom: 7 },
   levelXp: { ...type.metaSm, color: color.onInkSoft },
   track: { height: 8, backgroundColor: color.onInkTrack, borderRadius: 99, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: color.gold, borderRadius: 99 },
