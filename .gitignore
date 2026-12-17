@@ -48,3 +48,6 @@ store/listing/out/
 
 # Play Console service-account key for eas submit (R6) - never commit
 /secrets/
+
+# e2e failure screenshots (e2e/android)
+e2e/android/out/

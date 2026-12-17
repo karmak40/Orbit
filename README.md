@@ -62,6 +62,17 @@ eas submit --profile production --platform android   # → internal track, draft
 does not accept the very first upload through the API: upload the first AAB by
 hand in Play Console, after that `eas submit` works.
 
+**Before every upload to Play**, run the end-to-end check on an emulator
+against a release build (it erases Orbit's data on that device):
+
+```bash
+npm run e2e:android                          # ~4 min
+npm run e2e:android -- --large-text --dark   # font 200 %, dark system theme
+```
+
+See [e2e/README.md](e2e/README.md) and the device matrix in
+[docs/test-matrix.md](docs/test-matrix.md).
+
 ## Checks
 
 ```bash

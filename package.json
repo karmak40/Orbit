@@ -10,6 +10,7 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
+    "e2e:android": "node e2e/android/critical-path.mjs",
     "build_android_local": "eas build --platform android --local",
     "build_android": "eas build --platform android"
   },
