@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
-  Modal,
   PanResponder,
   Pressable,
   ScrollView,
@@ -11,6 +10,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
+
+import { PrivateModal } from './PrivateModal';
 
 import { SOURCES, STATUSES, type StatusId } from '../core/model';
 import { DarkButton, GhostButton, TextAction } from './Button';
@@ -96,7 +97,7 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
   const canSave = draft.name.trim().length > 0;
 
   return (
-    <Modal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
+    <PrivateModal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
       {/*
         The backdrop and the sheet are siblings, not parent/child — a tap
         inside the sheet (including on a TextInput) must never be able to
@@ -204,7 +205,7 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
           </View>
         </Animated.View>
       </View>
-    </Modal>
+    </PrivateModal>
   );
 }
 

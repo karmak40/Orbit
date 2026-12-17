@@ -28,6 +28,7 @@ import { Lock } from '../src/ui/Lock';
 import { useStoreShotsSetup } from '../src/dev/storeShots';
 import { Onboarding, type OnboardingResult } from '../src/ui/Onboarding';
 import { splashRemainingMs } from '../src/core/launch';
+import { AppLockedContext } from '../src/ui/PrivateModal';
 import { Splash } from '../src/ui/Splash';
 import { color } from '../src/ui/theme';
 import { TourProvider, useTour } from '../src/ui/Tour';
@@ -208,7 +209,7 @@ function RootNavigator() {
   };
 
   return (
-    <>
+    <AppLockedContext.Provider value={showLock}>
       <StatusBar style={hidden ? 'light' : 'dark'} />
       <View
         style={styles.fill}
@@ -236,7 +237,7 @@ function RootNavigator() {
       ) : covered ? (
         <View style={[StyleSheet.absoluteFill, styles.cover]} />
       ) : null}
-    </>
+    </AppLockedContext.Provider>
   );
 }
 

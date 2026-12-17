@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { PrivateModal } from './PrivateModal';
 
 import { GhostButton } from './Button';
 import { color, radius, space, type } from './theme';
@@ -20,7 +22,7 @@ export function ConfirmSheet({ visible, title, body, cta, onConfirm, onCancel }:
   // native `animationend` event, which doesn't always fire — leaving the sheet
   // stuck open or never appearing. Instant show/hide is reliable everywhere.
   return (
-    <Modal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
+    <PrivateModal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.grabber} />
@@ -34,7 +36,7 @@ export function ConfirmSheet({ visible, title, body, cta, onConfirm, onCancel }:
           </View>
         </View>
       </View>
-    </Modal>
+    </PrivateModal>
   );
 }
 

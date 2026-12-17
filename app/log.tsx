@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { PrivateModal } from '../src/ui/PrivateModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -501,7 +503,7 @@ export default function LogScreen() {
       {/* animationType="none": see the PersonSheet/ConfirmSheet fix — RN Web's
           fade/slide transitions depend on a native animationend event that
           doesn't always fire, leaving a sheet stuck open or never appearing. */}
-      <Modal
+      <PrivateModal
         visible={calendarSheetOpen}
         animationType="none"
         transparent
@@ -539,7 +541,7 @@ export default function LogScreen() {
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </PrivateModal>
     </View>
   );
 }

@@ -2,7 +2,9 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { PrivateModal } from '../src/ui/PrivateModal';
 
 import { GOALS, type Settings } from '../src/core/model';
 import { GOAL_WEIGHT_BLURB } from '../src/core/scoring';
@@ -237,9 +239,9 @@ export default function SettingsScreen() {
           ) : null}
         </Card>
 
-        <Modal visible={passcodeModal !== null} animationType="none" onRequestClose={() => setPasscodeModal(null)}>
+        <PrivateModal visible={passcodeModal !== null} animationType="none" onRequestClose={() => setPasscodeModal(null)}>
           <PasscodeSetup onDone={guarded(handlePasscodeSetupDone)} onCancel={() => setPasscodeModal(null)} />
-        </Modal>
+        </PrivateModal>
 
         <Text style={styles.sectionLabel}>{t('settings.yourIntention')}</Text>
         <Card style={{ marginBottom: space.xl }}>

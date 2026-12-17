@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { PrivateModal } from './PrivateModal';
 import Svg, { Path } from 'react-native-svg';
 
 import { color, radius, space, type } from './theme';
@@ -43,7 +45,7 @@ export function SelectField<T extends string>({ value, options, onChange, sheetT
       {/* animationType="none": RN Web's fade/slide transitions only complete via a
           native `animationend` event, which doesn't always fire — leaving the sheet
           stuck open or never appearing. Instant show/hide is reliable everywhere. */}
-      <Modal visible={open} animationType="none" transparent onRequestClose={() => setOpen(false)}>
+      <PrivateModal visible={open} animationType="none" transparent onRequestClose={() => setOpen(false)}>
         {/* The tap-to-close layer is a sibling behind the sheet, not its parent:
             a labelled button wrapping the options would nest buttons (invalid on
             web) and make VoiceOver read the whole sheet as one element. */}
@@ -78,7 +80,7 @@ export function SelectField<T extends string>({ value, options, onChange, sheetT
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </PrivateModal>
     </>
   );
 }
