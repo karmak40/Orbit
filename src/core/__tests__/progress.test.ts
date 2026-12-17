@@ -8,6 +8,7 @@ import {
   earnedBadgeIds,
   levelFor,
   newlyEarned,
+  shouldNudgeToLog,
   streakWeeks,
   totalXp,
   weekIndex,
@@ -186,5 +187,23 @@ describe('badges', () => {
 
   it('has a rule for every badge in the design', () => {
     expect(BADGES).toHaveLength(9);
+  });
+});
+
+describe('shouldNudgeToLog (U10)', () => {
+  const now = new Date(2026, 11, 17, 10, 0); // Thursday 17 Dec 2026, local time
+
+  it('no card right after logging last night or today', () => {
+    expect(shouldNudgeToLog('2026-12-17', now)).toBe(false);
+    expect(shouldNudgeToLog('2026-12-16', now)).toBe(false);
+  });
+
+  it('asks once the newest entry is older than yesterday', () => {
+    expect(shouldNudgeToLog('2026-12-15', now)).toBe(true);
+    expect(shouldNudgeToLog('2026-11-30', now)).toBe(true);
+  });
+
+  it('nothing logged, nothing to ask about', () => {
+    expect(shouldNudgeToLog(undefined, now)).toBe(false);
   });
 });

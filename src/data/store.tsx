@@ -37,7 +37,7 @@ import {
   type StatusId,
 } from '../core/model';
 import { isDemoPersonId, SEED_DATES, SEED_PEOPLE, seedScore, withoutDemo } from '../core/seed';
-import { toDay } from '../core/progress';
+import { shouldNudgeToLog, toDay } from '../core/progress';
 import {
   createDateLog,
   createPerson,
@@ -451,7 +451,7 @@ export function OrbitDataProvider({ children }: { children: ReactNode }) {
     questions,
     settings,
     hasData,
-    nudgeVisible: hasData && !nudgeDismissed,
+    nudgeVisible: hasData && !nudgeDismissed && shouldNudgeToLog(dates[0]?.day, new Date()),
     history,
     level,
     xp,

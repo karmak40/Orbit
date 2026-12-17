@@ -183,7 +183,7 @@ function PopulatedHome() {
             <Text style={styles.statKicker}>{t('home.streak')}</Text>
             <View style={styles.rowBaseline}>
               <Text style={styles.statValue}>{data.streakWeeks}</Text>
-              <Text style={[styles.statDelta, { color: color.red }]}>{t('home.weeks')}</Text>
+              <Text style={[styles.statDelta, { color: color.red }]}>{t('home.weeks', { count: data.streakWeeks })}</Text>
             </View>
             <Text style={styles.statSub}>{data.streakWeeks > 0 ? t('home.streakActiveSub') : t('home.streakInactiveSub')}</Text>
           </Card>

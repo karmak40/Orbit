@@ -73,6 +73,19 @@ export function parseDay(day: string): Date {
   return new Date(Date.UTC(y, m - 1, d, 12));
 }
 
+/**
+ * Whether Home's "Last night with …?" card makes sense (U10): only when the
+ * newest entry is older than yesterday. A date logged today or yesterday
+ * already covers last night — asking again right after saving it reads as
+ * Orbit not having noticed.
+ */
+export function shouldNudgeToLog(latestDay: string | null | undefined, now: Date): boolean {
+  if (!latestDay) return false;
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  return latestDay < toDay(yesterday);
+}
+
 export function toDay(date: Date): string {
   const y = date.getFullYear();
   const m = `${date.getMonth() + 1}`.padStart(2, '0');
