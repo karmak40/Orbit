@@ -104,6 +104,7 @@
     }
   },
   "home": {
+    "reminderOffer": { "title": "Want a nudge after your next date?", "body": "Saturday and Sunday mornings, a reminder to log it while it's fresh; Sunday evening, a short look back. You can change this in Settings.", "yes": "Yes, remind me", "no": "Not now" },
     "greeting": "Hey there",
     "greetingNamed": "Hey, {{name}}",
     "nudge": {

@@ -104,6 +104,7 @@
     }
   },
   "home": {
+    "reminderOffer": { "title": "Nach dem nächsten Date erinnern?", "body": "Samstag- und Sonntagmorgen eine Erinnerung, es festzuhalten, solange es frisch ist; Sonntagabend ein kurzer Rückblick. Du kannst das in den Einstellungen ändern.", "yes": "Ja, erinnere mich", "no": "Jetzt nicht" },
     "greeting": "Hey du",
     "greetingNamed": "Hey, {{name}}",
     "nudge": {

@@ -219,7 +219,8 @@ const styles = StyleSheet.create({
     paddingBottom: space.gutter,
   },
   dragZone: { paddingVertical: space.md, alignItems: 'center' },
-  scrollWrap: { flex: 1 },
+  // flexShrink, not flex: 1 — the sheet has only a maxHeight, so flex: 1 collapses this to zero height on Android (the sheet showed nothing but its grabber).
+  scrollWrap: { flexShrink: 1 },
   grabber: { width: 38, height: 4, borderRadius: radius.pill, backgroundColor: color.cardBorderStrong },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.lg },
   kicker: { ...type.sectionLabel, color: color.goldText },

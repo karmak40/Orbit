@@ -49,3 +49,18 @@ describe('post-date nudge (U3)', () => {
     expect(n.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });
+
+describe('re-arming at launch (U9)', () => {
+  test('ask: false never shows the system prompt', async () => {
+    n.getPermissionsAsync.mockResolvedValueOnce({ granted: false } as never);
+    expect(await schedulePostDateNudge(content, { ask: false })).toBe(false);
+    expect(n.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(n.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  test('ask: false still re-arms when permission was granted before', async () => {
+    expect(await schedulePostDateNudge(content, { ask: false })).toBe(true);
+    expect(n.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(n.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
+  });
+});

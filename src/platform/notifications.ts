@@ -40,10 +40,17 @@ export async function isNotificationPermissionGranted(): Promise<boolean> {
   return status.granted;
 }
 
-async function requestNotificationPermission(): Promise<boolean> {
+/**
+ * `ask: false` never shows the system prompt — for re-arming at launch, where a
+ * prompt out of nowhere would be the first thing a new user sees (U9).
+ */
+export type ScheduleOptions = { ask?: boolean };
+
+async function requestNotificationPermission({ ask = true }: ScheduleOptions = {}): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   const existing = await Notifications.getPermissionsAsync();
   if (existing.granted) return true;
+  if (!ask) return false;
   const requested = await Notifications.requestPermissionsAsync();
   return requested.granted;
 }
@@ -56,10 +63,10 @@ export type NotificationContent = { title: string; body: string };
  * design — so it asks on the two mornings most likely to follow one, rather
  * than every night (U3).
  */
-export async function schedulePostDateNudge(content: NotificationContent): Promise<boolean> {
+export async function schedulePostDateNudge(content: NotificationContent, options?: ScheduleOptions): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   await cancelPostDateNudge();
-  const granted = await requestNotificationPermission();
+  const granted = await requestNotificationPermission(options);
   if (!granted) return false;
   for (const { id, weekday, hour, minute } of POST_DATE_NUDGES) {
     await Notifications.scheduleNotificationAsync({
@@ -77,10 +84,10 @@ export async function cancelPostDateNudge(): Promise<void> {
 }
 
 /** Sunday evening, matching Settings' own "Sunday summary of your week" copy. */
-export async function scheduleWeeklyReflection(content: NotificationContent): Promise<boolean> {
+export async function scheduleWeeklyReflection(content: NotificationContent, options?: ScheduleOptions): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   await Notifications.cancelScheduledNotificationAsync(WEEKLY_REFLECTION_ID).catch(() => {});
-  const granted = await requestNotificationPermission();
+  const granted = await requestNotificationPermission(options);
   if (!granted) return false;
   await Notifications.scheduleNotificationAsync({
     identifier: WEEKLY_REFLECTION_ID,

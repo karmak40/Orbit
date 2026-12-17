@@ -271,7 +271,7 @@ export type Settings = {
     biometric: boolean;
   };
   reminders: {
-    /** Nudge ~2h after an evening out. */
+    /** Saturday and Sunday morning nudge to log the night before. */
     postDate: boolean;
     /** Sunday summary. */
     weekly: boolean;
@@ -283,11 +283,27 @@ export type Settings = {
   /** Tone of the verdict copy. */
   verdictTone: VerdictTone;
   onboardedAt: string | null;
+  /**
+   * When Orbit offered reminders (Home, after the first real date) — answered
+   * either way. Until then nothing asks for notification permission on its own.
+   */
+  remindersOfferedAt: string | null;
   /** When the guided tour was finished or skipped; null until then (see `src/core/tour.ts`). */
   tourDoneAt: string | null;
   /** `'system'` follows the OS locale (falling back to English); anything else pins it. */
   language: 'system' | SupportedLocale;
 };
+
+/**
+ * Whether Home should offer reminders now (U9): once, after the first date the
+ * user logged themselves — when a nudge "after your next date" makes sense —
+ * and never during onboarding, over sample data, or if they already chose.
+ */
+export function shouldOfferReminders(settings: Settings, ownDateCount: number, demoActive: boolean): boolean {
+  if (!settings.onboardedAt || settings.remindersOfferedAt) return false;
+  if (settings.reminders.postDate || settings.reminders.weekly) return false;
+  return ownDateCount > 0 && !demoActive;
+}
 
 /** The languages Orbit ships translations for — see `src/i18n/`. */
 export const SUPPORTED_LOCALES = ['en', 'de', 'ru', 'uk'] as const;
@@ -303,10 +319,13 @@ export const DEFAULT_SETTINGS: Settings = {
   userName: '',
   goal: 'open',
   privacy: { lock: true, hideNames: false, biometric: false },
-  reminders: { postDate: true, weekly: true, calendar: false },
+  // Off until the user says yes — to the Home offer or a Settings toggle — and
+  // the OS grants permission. "On" never means "on, but silently not allowed".
+  reminders: { postDate: false, weekly: false, calendar: false },
   resultStyle: 'score',
   verdictTone: 'Playful',
   onboardedAt: null,
+  remindersOfferedAt: null,
   tourDoneAt: null,
   language: 'system',
 };

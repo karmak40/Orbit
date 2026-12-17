@@ -109,14 +109,22 @@ function RootNavigator() {
   // process needs to bring the OS back in sync with what's already been
   // chosen rather than waiting for the user to re-toggle it in Settings.
   // Skipped while `corrupted`, when `settings` is just the in-memory default
-  // rather than the user's real, unreadable choice.
+  // rather than the user's real, unreadable choice. Never asks for permission
+  // (`ask: false`): a system prompt at launch, before onboarding and with no
+  // context, is the one most people refuse — and Android won't ask twice (U9).
   useEffect(() => {
-    if (!data.ready || data.corrupted || data.loadError) return;
+    if (!data.ready || data.corrupted || data.loadError || !data.settings.onboardedAt) return;
     if (data.settings.reminders.postDate) {
-      schedulePostDateNudge({ title: t('notifications.postDateNudge.title'), body: t('notifications.postDateNudge.body') });
+      schedulePostDateNudge(
+        { title: t('notifications.postDateNudge.title'), body: t('notifications.postDateNudge.body') },
+        { ask: false }
+      );
     }
     if (data.settings.reminders.weekly) {
-      scheduleWeeklyReflection({ title: t('notifications.weeklyReflection.title'), body: t('notifications.weeklyReflection.body') });
+      scheduleWeeklyReflection(
+        { title: t('notifications.weeklyReflection.title'), body: t('notifications.weeklyReflection.body') },
+        { ask: false }
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.ready, data.corrupted, data.loadError]);

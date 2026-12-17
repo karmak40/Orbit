@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MIN_DATES_FOR_PATTERNS } from '../../src/core/features';
+import { shouldOfferReminders } from '../../src/core/model';
 import { localReflect } from '../../src/core/insightHeuristics';
 import { buildReflectionInput } from '../../src/core/insights';
 import { BADGES } from '../../src/core/progress';
 import { dayLabel } from '../../src/core/selectors';
 import { useOrbitData } from '../../src/data/store';
+import { scheduleWeeklyReflection, schedulePostDateNudge } from '../../src/platform/notifications';
 import { PrimaryButton } from '../../src/ui/Button';
 import { Card, InkCard } from '../../src/ui/Card';
 import { tActivity, translateEnum, tReflectionText } from '../../src/ui/i18nHelpers';
@@ -68,6 +70,8 @@ export default function HomeScreen() {
           </View>
         </Card>
       ) : null}
+
+      {shouldOfferReminders(data.settings, data.dates.length, data.demoActive) ? <ReminderOffer /> : null}
 
       {!data.hasData ? (
         <EmptyHome onLog={() => router.push('/log')} onDemo={data.fillDemo} />
@@ -268,6 +272,46 @@ function PopulatedHome() {
   );
 }
 
+/**
+ * Asks about reminders once, after the first date the user logged (U9). The
+ * system permission prompt only appears after "Yes" — so it arrives with an
+ * explanation, at a moment the answer is obvious, instead of at first launch.
+ */
+function ReminderOffer() {
+  const data = useOrbitData();
+  const { t } = useTranslation();
+
+  async function accept() {
+    const postDate = await schedulePostDateNudge({ title: t('notifications.postDateNudge.title'), body: t('notifications.postDateNudge.body') });
+    const weekly =
+      postDate &&
+      (await scheduleWeeklyReflection({ title: t('notifications.weeklyReflection.title'), body: t('notifications.weeklyReflection.body') }));
+    await data.saveSettings({
+      remindersOfferedAt: new Date().toISOString(),
+      reminders: { ...data.settings.reminders, postDate, weekly },
+    });
+  }
+
+  function decline() {
+    void data.saveSettings({ remindersOfferedAt: new Date().toISOString() });
+  }
+
+  return (
+    <Card style={styles.nudge}>
+      <Text style={styles.nudgeTitle}>{t('home.reminderOffer.title')}</Text>
+      <Text style={styles.nudgeBody}>{t('home.reminderOffer.body')}</Text>
+      <View style={styles.nudgeButtons}>
+        <Pressable onPress={accept} accessibilityRole="button" style={styles.nudgeCta}>
+          <Text style={styles.nudgeCtaText}>{t('home.reminderOffer.yes')}</Text>
+        </Pressable>
+        <Pressable onPress={decline} accessibilityRole="button" style={styles.nudgeDismiss}>
+          <Text style={styles.nudgeDismissText}>{t('home.reminderOffer.no')}</Text>
+        </Pressable>
+      </View>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   loading: { ...type.body, color: color.muted, textAlign: 'center', marginTop: 40 },
   /** Text beside a fixed-size circle: shrinks and wraps instead of running under it. */
@@ -282,7 +326,7 @@ const styles = StyleSheet.create({
   demo: { borderStyle: 'dashed', borderColor: color.cardBorderDashed, marginBottom: space.md },
   nudgeTitle: { ...type.rowTitleLg, color: color.ink },
   nudgeBody: { ...type.meta, color: color.muted, marginTop: 2 },
-  nudgeButtons: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
+  nudgeButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
   nudgeCta: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: color.gold },
   nudgeCtaText: { ...type.buttonSm, color: '#fff' },
   nudgeDismiss: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1.5, borderColor: color.cardBorderStrong },
