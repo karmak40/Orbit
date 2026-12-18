@@ -93,6 +93,8 @@ npx expo export --platform ios --output-dir ../orbit-export-check
 | [AGENTS.md](AGENTS.md) | Conventions, file map, and the gotchas actually hit while building this — read before making changes |
 | [docs/01-analysis.md](docs/01-analysis.md) | Why this stack, what the original design prototype got wrong, how the deferred features (AI reflections, friends leaderboard, custom questions) are prepared without being built |
 | [docs/02-architecture.md](docs/02-architecture.md) | How it's built: the four layers, the launch sequence, the schema-driven question system, encryption, navigation |
+| [docs/release-handoff.md](docs/release-handoff.md) | Release prep status: what's done, what's left (yours and the code's), how to verify and resume |
+| [docs/release-audit.html](docs/release-audit.html) | The full release audit table behind it |
 | [design/Dating Tracker.dc.html](design/Dating%20Tracker.dc.html) | The visual and copy source of truth — a design prototype, not runnable app code |
 
 ## Project layout
