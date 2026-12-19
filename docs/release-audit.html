@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit release audit</title>
+<meta name="claude:search" content="Аудит готовности мобильного приложения-дневника к публикации в Google Play и App Store. Интерактивная таблица находок с приоритетами P0–P2, критичностью, оценкой трудозатрат и отметками выполнения, roadmap, чек-листы для Android и iOS и примеры исправлений кода. Тёплая бумажная палитра, серифные заголовки, похоже на ledger или release checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2ece3,#1c1815);--card:light-dark(#fffdf9,#27221e);--ink:light-dark(#241f1b,#f2ece3);--soft:light-dark(#4f473f,#cfc4b7);
+--line:light-dark(rgba(36,31,27,.13),rgba(242,236,227,.14));--chip:light-dark(#e9e0d3,#3a332c);
+--coral:#d85a4a;--red:light-dark(#a53a2c,#f2a597);--gold:light-dark(#8a5f12,#e8bf6a);--olive:light-dark(#4d6a36,#a9c58f);
+--p0:light-dark(#f7d8d1,#5b2a22);--p1:light-dark(#f4e3c2,#4f3d1c);--p2:light-dark(#e6e1d8,#37312b);--ok:light-dark(#dde7d2,#2f3d25);
+--dark:light-dark(#241f1b,#120f0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+h3{font-size:22px}
+p{margin:0 0 12px}
+.lede{font-size:17px;max-width:68ch;color:var(--soft);margin-top:16px}
+.lede b{color:var(--ink)}
+.meta{font-size:14px;color:var(--soft);margin-bottom:18px}
+.hero{background:var(--dark);color:#f2ece3}
+.hero code{background:rgba(242,236,227,.14);color:#f2ece3}
+.hero .lede{color:rgba(242,236,227,.78)}.hero .lede b{color:#f2ece3}.hero .meta{color:rgba(242,236,227,.7)}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.gauge{display:grid;gap:14px}
+.big{display:flex;align-items:baseline;gap:12px}
+.big b{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(72px,11vw,120px);line-height:.9;color:#f2ece3}
+.big span{font-size:15px;color:rgba(242,236,227,.75)}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;color:rgba(242,236,227,.85)}
+.bar i{display:block;height:10px;border-radius:99px;background:rgba(242,236,227,.14);overflow:hidden}
+.bar i u{display:block;height:100%;border-radius:99px;background:#e0b25a}
+.bar i u.lo{background:var(--coral)}
+.bar em{font-style:normal;text-align:right}
+.top5{margin:22px 0 0;padding:0;list-style:none;counter-reset:t;display:grid;gap:8px}
+.top5 li{counter-increment:t;display:grid;grid-template-columns:2em minmax(0,1fr);font-size:15.5px;color:rgba(242,236,227,.88)}
+.top5 li::before{content:counter(t);font-family:"Instrument Serif",serif;font-size:22px;line-height:1.1;color:#e0b25a}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:8px}
+@media(max-width:640px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.strip div{padding:16px 14px;border-left:1px solid var(--line)}.strip div:first-child{border-left:0}
+.strip b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:42px;line-height:1}
+.strip span{font-size:14px;color:var(--soft)}
+.s0 b{color:var(--red)}.s1 b{color:var(--gold)}.s3 b{color:var(--olive)}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px;margin-top:18px}
+.nav a{color:var(--ink);text-underline-offset:3px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 14px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span{font-size:14px;color:var(--soft);margin-right:4px}
+button.f{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.f[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+thead th{font-size:13px;font-weight:600;color:var(--soft);background:var(--bg)}
+tr.g th{background:var(--chip);font-family:"Instrument Serif",serif;font-weight:400;font-size:22px;padding:10px 14px}
+tr.g th small{font-family:"Hanken Grotesk",sans-serif;font-size:13px;color:var(--soft);margin-left:8px}
+td.ck{width:44px}td.id{width:52px;font-weight:700;font-size:14px;white-space:nowrap}
+td.sv{width:118px;font-size:14px}td.ow{width:96px;font-size:14px}
+td.pr b{display:block;font-weight:600;font-size:15.5px;line-height:1.35;margin-bottom:4px}
+td.pr p,td.fx p{font-size:14.5px;color:var(--soft);margin:0}
+td.fx{width:36%}
+td.fx p{color:var(--ink)}
+tr.done td.pr b{text-decoration:line-through;text-decoration-color:var(--soft)}
+tr.done{opacity:.72}
+td.fx p.dn{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ok);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--olive);cursor:pointer;margin:2px 0 0}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:99px;margin-bottom:4px}
+.P0{background:var(--p0)}.P1{background:var(--p1)}.P2{background:var(--p2)}
+.ef{display:block;color:var(--soft);font-size:13px}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--chip);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--red);min-height:32px;display:flex;align-items:center}
+pre{overflow-x:auto;background:var(--dark);color:#efe6d8;border-radius:12px;padding:12px 14px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;margin:6px 0 0}
+.empty{padding:28px;text-align:center;color:var(--soft)}
+.good{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}
+.good div{background:var(--ok);border-radius:16px;padding:14px 16px;font-size:15px}
+.good b{display:block;margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:980px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.road{grid-template-columns:minmax(0,1fr)}}
+.road>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.road h3{margin-bottom:4px}
+.road .when{font-size:14px;color:var(--soft);margin-bottom:10px}
+.road ul{margin:0;padding-left:18px;font-size:14.5px}
+.road li{margin-bottom:4px}
+.road a{color:var(--ink);font-weight:700}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:820px){.lists{grid-template-columns:minmax(0,1fr)}}
+.lists>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.lists h3{margin-bottom:10px}
+.cl{list-style:none;margin:0;padding:0}
+.cl li{border-bottom:1px solid var(--line)}
+.cl label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;padding:9px 0;font-size:15px;cursor:pointer;min-height:44px;align-items:start}
+.cl .n{font-size:13px;color:var(--soft)}
+.fix{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px}
+.fix h3{margin-bottom:6px}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(max-width:900px){.ba{grid-template-columns:minmax(0,1fr)}}
+.ba h4{margin:0;font-size:13px;font-weight:700;color:var(--soft)}
+.mon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:860px){.mon{grid-template-columns:minmax(0,1fr)}}
+.mon>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.mon ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.src{font-size:14.5px;color:var(--soft)}
+.src a{color:var(--ink)}
+.src li{margin-bottom:4px}
+footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:760px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr.g{padding:0}.stack tr.g th{display:block}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.8em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap top">
+  <div>
+   <p class="meta">Orbit · аудит готовности к релизу · 15 декабря 2026 · Expo SDK 54 / RN 0.81 · сначала Android, затем iOS</p>
+   <h1>Код почти готов. Для релиза не хватает иконки, тестового прогона в Play и выполнения обещания приватности</h1>
+   <p class="lede">Ядро сделано хорошо: чистый слой <code>src/core</code> с 70 проходящими тестами, шифрование полей с ключом в Keystore, схема вопросов как данные. Typecheck чистый. <b>Блокируют релиз в основном не архитектура, а упаковка и приватность.</b> Иконка и сплэш взяты из шаблона Expo. Закрытый тест в Google Play ещё не начат. <code>expo-updates</code> обращается к серверу на каждом запуске, что противоречит словам «Nothing is uploaded, ever». Есть два сценария, в которых пользователь теряет дневник целиком.</p>
+  </div>
+  <div class="gauge">
+   <div class="big"><b>≈55%</b><span>готовности к публикации в Google Play (экспертная оценка)</span></div>
+   <div class="bar"><span>Архитектура и код</span><i><u style="width:80%"></u></i><em>80%</em></div>
+   <div class="bar"><span>Производительность</span><i><u style="width:75%"></u></i><em>75%</em></div>
+   <div class="bar"><span>UX и доступность</span><i><u style="width:60%"></u></i><em>60%</em></div>
+   <div class="bar"><span>Безопасность и приватность</span><i><u class="lo" style="width:50%"></u></i><em>50%</em></div>
+   <div class="bar"><span>Стор-готовность</span><i><u class="lo" style="width:20%"></u></i><em>20%</em></div>
+   <ol class="top5">
+    <li><span>Иконка, adaptive icon и сплэш взяты из шаблона Expo (<code>assets/icon.png</code>: синяя «A» на сетке).</span></li>
+    <li><span>Закрытый тест 12 тестировщиков × 14 дней обязателен для личного аккаунта Play и ещё не начат. Это самый длинный путь до релиза.</span></li>
+    <li><span><code>expo-updates</code> ходит на <code>u.expo.dev</code>, а <code>PRIVACY.md</code> утверждает, что сервера нет. Политика не опубликована, контакт — личный gmail.</span></li>
+    <li><span>Риск потери данных: Android-бэкап восстанавливает БД без ключа, а любая ошибка при запуске ведёт на экран, где можно только стереть дневник.</span></li>
+    <li><span>При блокировке размонтируется весь стек экранов, и черновик свидания теряется. Нет защиты экрана в переключателе приложений и лимита попыток PIN.</span></li>
+   </ol>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="findings">
+ <div class="wrap">
+  <h2>Таблица находок</h2>
+  <p class="meta">Каждая строка — отдельная задача: ID, доказательство из кода, решение и трудозатраты (S ≈ до полудня, M ≈ 1–2 дня, L ≈ 3+ дня). Галочки сохраняются только в этом браузере. Чтобы я взял задачу в работу, напишите её ID, например «сделай S1, S2, S3».</p>
+  <div class="strip" id="strip"></div>
+  <nav class="nav" aria-label="Разделы"><a href="#findings">Находки</a><a href="#good">Что сделано хорошо</a><a href="#roadmap">Roadmap</a><a href="#checklists">Чек-листы</a><a href="#fixes">Было → стало</a><a href="#money">Монетизация</a><a href="#sources">Источники</a></nav>
+  <div class="filters">
+   <div class="grp" role="group" aria-label="Приоритет"><span>Приоритет</span>
+    <button class="f" data-k="p" data-v="all" aria-pressed="true">все</button>
+    <button class="f" data-k="p" data-v="P0" aria-pressed="false">P0 — до релиза</button>
+    <button class="f" data-k="p" data-v="P1" aria-pressed="false">P1 — до production / iOS</button>
+    <button class="f" data-k="p" data-v="P2" aria-pressed="false">P2 — после</button>
+   </div>
+   <div class="grp" role="group" aria-label="Кто делает"><span>Кто</span>
+    <button class="f" data-k="o" data-v="all" aria-pressed="true">все</button>
+    <button class="f" data-k="o" data-v="c" aria-pressed="false">Claude может сделать</button>
+    <button class="f" data-k="o" data-v="b" aria-pressed="false">вместе</button>
+    <button class="f" data-k="o" data-v="y" aria-pressed="false">только вы</button>
+   </div>
+   <div class="grp" role="group" aria-label="Статус"><span>Статус</span>
+    <button class="f" data-k="st" data-v="all" aria-pressed="true">все</button>
+    <button class="f" data-k="st" data-v="open" aria-pressed="false">открытые</button>
+    <button class="f" data-k="st" data-v="done" aria-pressed="false">готово</button>
+   </div>
+  </div>
+  <div class="tbl"><table class="stack" id="t">
+   <thead><tr><th>Готово</th><th>ID</th><th>Проблема и доказательство</th><th>Критичность</th><th>Кто</th><th>Решение</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band" id="good" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Что уже сделано хорошо</h2>
+  <p class="meta">Это стоит сохранить при любых исправлениях.</p>
+  <div class="good">
+   <div><b>Чистое доменное ядро</b><code>src/core</code> не зависит от React и RN, 7 тест-сьютов и 70 тестов проходят, <code>tsc --noEmit</code> чистый.</div>
+   <div><b>Вопросы как данные</b>Лог-флоу и скоринг строятся по схеме <code>Question</code>, ответы хранятся по id. Пользовательские вопросы включаются флагом, без миграции.</div>
+   <div><b>Шифрование полей</b>Имена, заметки и ответы хранятся в виде AES-256 с тегом целостности, ключ лежит в Keychain/Keystore (<code>WHEN_UNLOCKED</code>).</div>
+   <div><b>Офлайн по-настоящему</b>Нет бэкенда, аналитики, рекламы и push-токенов. Уведомления локальные, календарь только читается. Кеш и retry не нужны.</div>
+   <div><b>Сбои не остаются молчаливыми</b>Есть <code>ErrorBoundary</code> → <code>AppErrorScreen</code> и <code>DataRecovery</code> вместо вечного белого экрана при битых данных.</div>
+   <div><b>Порт для AI без утечек</b><code>ReflectionInput</code> несёт только агрегаты и никогда не передаёт имена и заметки. Это правильная граница на будущее.</div>
+   <div><b>Актуальные платформенные требования</b>targetSdk 36 (Android 16), что выполняет требование Play с 31.08.2026. New Architecture и edge-to-edge включены, Hermes работает.</div>
+   <div><b>Шрифты подключены экономно</b>Шрифты импортируются по отдельным весам, а не все 18 из корня пакета. Это экономит около 900 КБ бандла.</div>
+   <div><b>Инфраструктура</b>Настроены CI на GitHub Actions (Node 22), EAS-профили и i18n на 4 языка (en/de/ru/uk). Политика конфиденциальности уже написана, её нужно только поправить.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="roadmap">
+ <div class="wrap">
+  <h2>Roadmap до релиза</h2>
+  <p class="meta">Главная идея — <b>запустить 14-дневный отсчёт закрытого теста как можно раньше</b>. Сборки в закрытом треке можно обновлять, отсчёт от этого не сбрасывается. Поэтому P0-задачи по конфигурации делаем до первой загрузки, а остальные — во время теста.</p>
+  <div class="road">
+   <div><h3>Шаг 1. P0 до первой сборки</h3><p class="when">1–3 дня</p><ul>
+    <li><a href="#r-R1">R1</a> иконка и сплэш</li><li><a href="#r-S1">S1</a> убрать expo-updates</li><li><a href="#r-S2">S2</a> лишние разрешения</li><li><a href="#r-S3">S3</a> Android-бэкап</li><li><a href="#r-U1">U1</a> демо-данные</li><li><a href="#r-R11">R11</a> email поддержки</li><li><a href="#r-R8">R8</a> закоммитить</li>
+    <li>→ internal track → closed track, приглашение 15–20 тестировщиков</li></ul></div>
+   <div><h3>Шаг 2. P0 во время 14 дней</h3><p class="when">дни 1–14 теста</p><ul>
+    <li><a href="#r-U2">U2</a>, <a href="#r-S4">S4</a>, <a href="#r-S5">S5</a> блокировка и экран</li><li><a href="#r-C3">C3</a> ошибки запуска без стирания</li><li><a href="#r-A1">A1</a> контраст</li><li><a href="#r-R4">R4</a> политика на onyxsystems.ch</li><li><a href="#r-R2">R2</a>, <a href="#r-R10">R10</a> скриншоты и тексты ×4</li><li><a href="#r-R9">R9</a> анкеты Play Console</li></ul></div>
+   <div><h3>Шаг 3. P1 перед production</h3><p class="when">параллельно, затем заявка</p><ul>
+    <li><a href="#r-C1">C1</a>, <a href="#r-C2">C2</a> ошибки и дубли</li><li><a href="#r-U3">U3</a>, <a href="#r-U4">U4</a>, <a href="#r-U5">U5</a> UX-правки</li><li><a href="#r-A2">A2</a>, <a href="#r-A3">A3</a> screen reader, крупный шрифт</li><li><a href="#r-P1">P1</a>–<a href="#r-P3">P3</a> скорость и R8</li><li><a href="#r-T1">T1</a> Maestro e2e</li><li>→ заявка на production, staged rollout 20% → 100%</li></ul></div>
+   <div><h3>Шаг 4. P1 iOS и P2 после релиза</h3><p class="when">после выхода на Android</p><ul>
+    <li><a href="#r-I1">I1</a>–<a href="#r-I3">I3</a> Apple Developer, анкеты, скриншоты</li><li><a href="#r-S7">S7</a> бэкап и импорт</li><li><a href="#r-M2">M2</a> Orbit Plus</li><li><a href="#r-C8">C8</a> обновление Expo SDK</li><li><a href="#r-S8">S8</a> AEAD или SQLCipher</li><li><a href="#r-U6">U6</a> тёмная тема</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="checklists" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Чек-листы публикации</h2>
+  <p class="meta">Отметки сохраняются в этом браузере. Пункты, которые уже выполнены, отмечены заранее.</p>
+  <div class="lists">
+   <div><h3>Google Play (первым)</h3><ul class="cl" id="clA"></ul></div>
+   <div><h3>App Store (вторым)</h3><ul class="cl" id="clI"></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="fixes">
+ <div class="wrap">
+  <h2>Было → стало: пять самых критичных исправлений</h2>
+  <p class="meta">Это фрагменты, а не готовые патчи. Перед коммитом каждый прогоняется через <code>npm run typecheck && npm test</code> и проверяется на release-сборке.</p>
+  <div id="fx"></div>
+ </div>
+</section>
+
+<section class="band" id="money" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Монетизация: v1 бесплатно, в v1.1 разовая покупка Orbit Plus</h2>
+  <p class="lede" style="color:var(--soft)">Подписка плохо сочетается с офлайн-дневником без серверных расходов: пользователи воспринимают её как налог на собственные записи, и это бьёт по рейтингу. Реклама противоречит позиционированию приватного приложения. Предлагаю <b>разовую покупку</b> через Play Billing или StoreKit напрямую, без RevenueCat и других посредников с собственными серверами. Восстановление покупки делает сам стор.</p>
+  <div class="mon">
+   <div><h3>Бесплатно навсегда</h3><ul><li>Полный цикл: запись свидания, оценка, вердикт</li><li>Люди, таймлайн, награды и базовые инсайты</li><li>PIN, биометрия, скрытие имён</li><li><b>Экспорт, бэкап и импорт.</b> Безопасность данных не продаём</li></ul></div>
+   <div><h3>Orbit Plus, разовая покупка</h3><ul><li>Свои вопросы: флаг <code>customQuestions</code> и схема уже готовы</li><li>Расширенные инсайты: годовые тренды, «год в свиданиях», сравнение людей</li><li>Виджет на домашний экран с поддержкой <code>hideNames</code></li><li>Тёмная тема и дополнительные тоны вердикта</li><li>PDF-экспорт дневника</li></ul></div>
+   <div><h3>Метрики без SDK аналитики</h3><ul><li>Google Play Console: установки, удаления, конверсия листинга, рейтинг</li><li>Android vitals: crash rate &lt; 1,09% и user-perceived ANR &lt; 0,47%. Это пороги «плохого поведения» Play; цель — crash-free ≥ 99,5%</li><li>App Store Connect: Analytics и Crashes (только от пользователей, давших согласие)</li><li>Цену проверить A/B-экспериментом в листинге Play</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Источники и версии требований</h2>
+  <ul class="src">
+   <li><a href="https://support.google.com/googleplay/android-developer/answer/14151465">Google Play: требования к тестированию для новых личных аккаунтов</a>: 12 тестировщиков, 14 дней непрерывно, для аккаунтов, созданных после 13.11.2023. Проверено 15.12.2026.</li>
+   <li><a href="https://support.google.com/googleplay/android-developer/answer/11926878">Google Play: target API level</a>: новые приложения и обновления с 31.08.2026 должны целиться в Android 16 (API 36).</li>
+   <li><a href="https://developer.android.com/developer-verification/guides">Android developer verification</a>: аккаунты Play проходят верификацию автоматически после проверки в Play Console.</li>
+   <li><a href="https://developer.apple.com/news/upcoming-requirements/">Apple: SDK minimum requirements</a>: с 28.04.2026 сборки должны собираться в Xcode 26 с iOS 26 SDK.</li>
+   <li><a href="https://developer.apple.com/support/upcoming-requirements/requirement-20260131a">Apple: Age Rating Updates</a>: новые категории 13+, 16+, 18+ и новая анкета (срок был 31.01.2026).</li>
+   <li><a href="https://expo.dev/changelog/sdk-55">Expo SDK 55 changelog</a> и <a href="https://expo.dev/sdk">список SDK</a>: на момент аудита актуален SDK 57 (30.06.2026).</li>
+   <li>Скриншоты Google Play: каждая сторона от 320 до 3840 px, длинная сторона не больше двух коротких. Взято из сводок ASO-сервисов (<a href="https://www.apptweak.com/en/aso-blog/app-screenshot-icon-video-guidelines-ios-gp">AppTweak</a>), перед загрузкой сверьте с Play Console.</li>
+  </ul>
+ </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">Составлено по коду репозитория Orbit (коммит ee1da07 и незакоммиченные изменения <code>package.json</code>), сгенерированному <code>android/</code>, запускам <code>npm run typecheck</code>, <code>jest</code> и <code>npm audit --omit=dev</code>, а также по требованиям сторов на 15.12.2026. Контраст рассчитан по формуле WCAG и является приближённым. Пункты о политике конфиденциальности, DSA и экспортном контроле шифрования — не юридическая консультация.</div></footer>
+
+<script type="text/plain" id="f1b">// app.json
+"android": {
+  "package": "app.orbit.tracker",
+  "versionCode": 1,
+  ...
+},
+"runtimeVersion": { "policy": "appVersion" },
+"updates": { "url": "https://u.expo.dev/0c0ce03e-…" }
+
+// eas.json
+"production": { "autoIncrement": true, "channel": "production" }
+
+// Сгенерированный AndroidManifest:
+// INTERNET, READ/WRITE_EXTERNAL_STORAGE, SYSTEM_ALERT_WINDOW,
+// WRITE_CALENDAR, USE_FINGERPRINT, allowBackup="true"</script>
+<script type="text/plain" id="f1a">// npm uninstall expo-updates
+// app.json: убрать "updates" и "runtimeVersion"
+"android": {
+  "package": "app.orbit.tracker",
+  "versionCode": 1,
+  "allowBackup": false,
+  "blockedPermissions": [
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.WRITE_CALENDAR",
+    "android.permission.USE_FINGERPRINT"
+  ],
+  ...
+}
+
+// eas.json: без channel, версия на стороне EAS
+"cli": { "appVersionSource": "remote" },
+"production": { "autoIncrement": true }
+
+// Дополнительно: app.config.ts убирает INTERNET только из production,
+// чтобы dev-client оставался рабочим (проверить release-сборкой):
+// ...(process.env.EAS_BUILD_PROFILE === 'production'
+//      ? ['android.permission.INTERNET'] : [])</script>
+
+<script type="text/plain" id="f2b">// app/_layout.tsx
+AppState.addEventListener('change', (next) => {
+  if (next === 'background' && lockEnabledRef.current) setSessionUnlocked(false);
+});
+...
+if (showLock) {
+  return <Lock ... />;   // ← весь <Stack> размонтирован:
+}                         //   черновик в log.tsx, позиция навигации — потеряны
+return <Stack ... />;
+// Нет FLAG_SECURE: превью в «Недавних» показывает заметки</script>
+<script type="text/plain" id="f2a">import * as ScreenCapture from 'expo-screen-capture';
+
+const GRACE_MS = 30_000;
+const [covered, setCovered] = useState(false);   // шторка для app switcher
+const leftAt = useRef<number | null>(null);
+
+useEffect(() => {
+  const sub = AppState.addEventListener('change', (next) => {
+    setCovered(next !== 'active' && lockEnabledRef.current);
+    if (next === 'background') leftAt.current = Date.now();
+    if (next === 'active' && leftAt.current != null) {
+      if (lockEnabledRef.current && Date.now() - leftAt.current > GRACE_MS) {
+        setSessionUnlocked(false);
+      }
+      leftAt.current = null;
+    }
+  });
+  return () => sub.remove();
+}, []);
+
+useEffect(() => {   // Android: скрывает превью в «Недавних» и запрещает скриншоты
+  if (lockEnabled) ScreenCapture.preventScreenCaptureAsync('orbit-lock');
+  else ScreenCapture.allowScreenCaptureAsync('orbit-lock');
+}, [lockEnabled]);
+
+const locked = lockEnabled && !sessionUnlocked;
+return (
+  <>
+    <View style={{ flex: 1 }}
+          importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}
+          accessibilityElementsHidden={locked}>
+      <Stack ... />              {/* остаётся смонтированным */}
+    </View>
+    {locked ? (
+      <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+        <Lock ... />
+      </View>
+    ) : covered ? (
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: color.ink }]} />
+    ) : null}
+  </>
+);</script>
+
+<script type="text/plain" id="f3b">// src/ui/Lock.tsx — попыток сколько угодно
+const ok = await verifyPasscode(next);
+if (ok) {
+  setTimeout(onUnlock, 200);
+} else {
+  setError(true);
+  setTimeout(() => { setPin(''); setError(false); }, 500);
+}</script>
+<script type="text/plain" id="f3a">// src/platform/passcode.ts
+const ATTEMPTS_KEY = 'orbit.passcode.attempts.v1';
+type Attempts = { fails: number; lockedUntil: number };
+
+export async function verifyPasscodeThrottled(pin: string): Promise<{ ok: boolean; retryAt?: number }> {
+  const s: Attempts = JSON.parse((await readKey(ATTEMPTS_KEY)) ?? '{"fails":0,"lockedUntil":0}');
+  if (Date.now() < s.lockedUntil) return { ok: false, retryAt: s.lockedUntil };
+
+  const ok = await verifyPasscode(pin);
+  if (ok) {
+    await writeKey(ATTEMPTS_KEY, JSON.stringify({ fails: 0, lockedUntil: 0 }));
+    return { ok: true };
+  }
+  const fails = s.fails + 1;
+  // 5 бесплатных попыток, затем 30 с, 1 мин, 2 мин … максимум 1 час
+  const delay = fails < 5 ? 0 : Math.min(30_000 * 2 ** (fails - 5), 3_600_000);
+  const lockedUntil = Date.now() + delay;
+  await writeKey(ATTEMPTS_KEY, JSON.stringify({ fails, lockedUntil }));  // переживает перезапуск
+  return { ok: false, retryAt: delay ? lockedUntil : undefined };
+}
+
+// Lock.tsx: при retryAt — блокировать клавиатуру и показывать обратный отсчёт
+// t('lock.tryAgainIn', { seconds })</script>
+
+<script type="text/plain" id="f4b">// src/data/store.tsx
+try {
+  await seedQuestionsIfEmpty();
+  await reload();
+  setReady(true);
+} catch {
+  setCorrupted(true);   // любая ошибка → экран, где можно только стереть всё
+  setReady(true);
+}</script>
+<script type="text/plain" id="f4a">// src/data/crypto.ts
+export class DecryptError extends Error {}
+// ...в decryptField: throw new DecryptError('integrity check failed');
+
+// src/data/store.tsx
+const [loadError, setLoadError] = useState<Error | null>(null);
+
+const boot = useCallback(async () => {
+  setLoadError(null);
+  try {
+    await seedQuestionsIfEmpty();
+    await reload();
+  } catch (e) {
+    if (e instanceof DecryptError) setCorrupted(true);   // ключ и данные не совпадают
+    else setLoadError(e as Error);                       // SQLite busy, диск, миграция
+  } finally {
+    setReady(true);
+  }
+}, [reload]);
+
+// app/_layout.tsx
+if (data.loadError) return <AppErrorScreen error={data.loadError} retry={data.retryBoot} />;
+// DataRecovery: стирание — только после второго подтверждения (ConfirmSheet)</script>
+
+<script type="text/plain" id="f5b">// app/log.tsx
+async function finish() {
+  await data.saveDateLog(draft, { note, day: logDay ?? editing?.day, editingId: editing?.id });
+  router.replace(editing ? { pathname: '/date/[id]', params: { id: editing.id } } : '/');
+}
+...
+<DarkButton label={t('result.saveToJournal')} onPress={finish} />
+<TextAction label={t('result.done')} onPress={finish} color={color.faint} />
+// двойной тап = две записи; ошибка = тишина</script>
+<script type="text/plain" id="f5a">const savingRef = useRef(false);
+const [saving, setSaving] = useState(false);
+const [saveFailed, setSaveFailed] = useState(false);
+
+async function finish() {
+  if (savingRef.current) return;          // ref, а не state: защищает от тапа в том же кадре
+  savingRef.current = true;
+  setSaving(true);
+  setSaveFailed(false);
+  try {
+    await data.saveDateLog(draft, { note, day: logDay ?? editing?.day, editingId: editing?.id });
+    router.replace(editing ? { pathname: '/date/[id]', params: { id: editing.id } } : '/');
+  } catch {
+    setSaveFailed(true);                    // черновик остаётся на экране
+  } finally {
+    savingRef.current = false;
+    setSaving(false);
+  }
+}
+...
+<DarkButton label={t('result.saveToJournal')} onPress={finish} disabled={saving} />
+{saveFailed ? <Text style={styles.error}>{t('result.saveFailed')}</Text> : null}
+<TextAction label={t('result.discard')} onPress={confirmDiscard} color={color.textSoft} /></script>
+
+<script>
+{
+const BL={arch:'Архитектура и код',perf:'Производительность',ux:'UX/UI и доступность',sec:'Безопасность и приватность',rel:'Готовность к публикации',mon:'Монетизация и метрики'};
+const SEV={c:'🔴 Critical',h:'🟠 High',m:'🟡 Medium',l:'🟢 Low'};
+const OWN={c:'Claude',b:'Вместе',y:'Только вы'};
+const F=[
+// ---------- arch
+{id:'C3',d:'Ошибка загрузки и повреждённые данные теперь разделены. Только CorruptDataError (ключ не подходит к базе или не сходится контрольная сумма) ведёт на экран восстановления, а стирание требует второго подтверждения в ConfirmSheet. Любая другая ошибка (база занята, диск полон, сбой миграции) показывает AppErrorScreen с кнопкой «Повторить» (loadError и retryLoad в store.tsx). Коммит fc58a66.',b:'arch',p:'P0',s:'h',e:'M',o:'c',t:'Любая ошибка при запуске считается «повреждением», и единственный выход — стереть дневник',
+ ev:'src/data/store.tsx: блок catch { setCorrupted(true) } ловит всё подряд: занятую SQLite, ошибку миграции, нехватку места. src/ui/DataRecovery.tsx предлагает одну кнопку — сбросить всё. Временный сбой превращается в безвозвратную потерю дневника.',
+ fx:'Выделить DecryptError в crypto.ts и только для него показывать DataRecovery. Для остальных ошибок — экран «Повторить» без стирания. Стирать только после второго подтверждения.',ex:'Фикс 4 ниже'},
+{id:'C2',d:'В finish() стоит savingRef-guard и disabled на кнопке. Дублирующая кнопка «Done», которая тоже сохраняла, заменена на «Изменить ответы». Тест: двойное нажатие вызывает saveDateLog ровно один раз. Коммит fc58a66.',b:'arch',p:'P1',s:'m',e:'S',o:'c',t:'Двойное сохранение свидания',
+ ev:'app/log.tsx:231 и :234: «Save to journal» и «Done» обе вызывают finish(), защиты от повторного нажатия нет. Каждый вызов createDateLog генерирует новый id, поэтому двойной тап создаёт дубль записи и двойной XP.',
+ fx:'Флаг savingRef и disabled на кнопке. «Done» переименовать в «Не сохранять» с подтверждением.',ex:'Фикс 5 ниже'},
+{id:'C1',d:'Сохранение свидания показывает ошибку и оставляет черновик на экране (тест). Ошибки добавления человека и действий в Settings (переключатели, код, экспорт, сброс) показываются новым ErrorToast вместо тихого сбоя. Импорт из календаря при ошибке отдаёт пустой список. Коммит fc58a66.',b:'arch',p:'P1',s:'m',e:'M',o:'c',t:'Асинхронные действия UI без обработки ошибок',
+ ev:'app/log.tsx finish(), app/settings.tsx handleExport и все обработчики переключателей не содержат try/catch. При сбое возникает unhandled rejection, а пользователь уверен, что всё сохранилось.',
+ fx:'Общий хук useAsyncAction() с состояниями pending и error плюс строка ошибки у кнопки. Черновик при ошибке не терять.',ex:'Фикс 5 ниже'},
+{id:'C4',b:'arch',p:'P2',s:'l',e:'M',o:'c',t:'OrbitDataProvider как «бог-контекст» без мемоизации',
+ ev:'src/data/store.tsx: 424 строки и около 35 полей. Объект value пересоздаётся при каждом рендере, поэтому любой setState перерисовывает все экраны. reload() после каждой записи перечитывает и расшифровывает всю базу.',
+ fx:'Обернуть value в useMemo и разделить на DataContext и ActionsContext. При 500+ записях перейти на точечные обновления вместо полного reload.'},
+{id:'C5',b:'arch',p:'P2',s:'l',e:'S',o:'c',t:'В коде есть eslint-disable, но линтера в проекте нет',
+ ev:'В _layout.tsx и Lock.tsx стоит «// eslint-disable-next-line react-hooks/exhaustive-deps», а в package.json нет ни eslint, ни скрипта lint.',
+ fx:'Подключить npx expo lint (eslint-config-expo) и добавить шаг в .github/workflows/ci.yml.'},
+{id:'C6',b:'arch',p:'P2',s:'l',e:'S',o:'c',t:'Сырые hex-цвета в компонентах нарушают AGENTS.md',
+ ev:'15 вхождений в 8 файлах: Lock.tsx (градиент «#d85a4a → #c8912f», фон «#241f1b»), Toggle.tsx (thumbColor «#fffdf9»), Splash.tsx, ConfirmSheet.tsx, PasscodeSetup.tsx, SelectField.tsx, Button.tsx, (tabs)/index.tsx, log.tsx.',
+ fx:'Заменить на color.* из src/ui/theme.ts. Недостающие значения (например, lockGradient) добавить токенами под именами из дизайна.'},
+{id:'C7',d:'Пустое занятие больше не сохраняется как английское \'A date\'. Новый tActivity() показывает локализованное «Свидание» на всех экранах, в том числе для старых записей. Имя файла экспорта строится по локальной дате (toDay), а не по UTC. Коммит fc58a66.',b:'arch',p:'P2',s:'l',e:'S',o:'c',t:'Непереведённый fallback «A date» и дата экспорта в UTC',
+ ev:'store.tsx: draft.activity ?? \'A date\' записывается в БД по-английски. В settings.tsx today() = toISOString().slice(0,10), поэтому вечером по местному времени имя файла экспорта получает завтрашнюю дату.',
+ fx:'Хранить null и переводить при отображении. Для даты использовать toDay(new Date()) из src/core/progress.'},
+{id:'C8',b:'arch',p:'P2',s:'m',e:'L',o:'c',t:'Expo SDK 54 отстаёт на 3 мажорные версии',
+ ev:'package.json: expo 54.0.36, актуальная версия — SDK 57 (30.06.2026). Требования сторов сейчас выполнены (targetSdk 36, сборка в Xcode 26). Но SDK 54 — последний с Legacy Architecture, и следующее годовое повышение target API в Play его не застанет.',
+ fx:'После релиза обновлять по одной версии: 55 → 56 → 57. На каждом шаге npx expo install --fix и чистый node_modules (см. AGENTS.md), затем npm run e2e:android (T1).'},
+// ---------- perf
+{id:'P1',d:'Подключи выводятся один раз на мастер-ключ (subkeyCache в src/data/crypto.ts). Неудачный вывод не кешируется, новый ключ после сброса даёт новые подключи. Нативных вызовов SHA-256 стало 1 на поле вместо 3: тест в src/data/__tests__/crypto.test.ts считает 102 вызова на 100 полей. По пути найдена и исправлена ошибка: aes-js декодировал UTF-8 только до 3 байт, поэтому любой эмодзи в заметке или имени после сохранения превращался в мусор («😊» → «ߘꀀ»). Теперь есть свой utf8Decode. Уже сохранённые данные читаются правильно, потому что запись всегда была корректной. Тесты на эмодзи, кириллицу и повреждённые данные.',b:'perf',p:'P1',s:'m',e:'S',o:'c',t:'Подключи шифрования пересчитываются для каждого поля',
+ ev:'src/data/crypto.ts: subkeys() на каждый encrypt и decrypt делает два SHA-256 через expo-crypto, плюс ещё один для тега, то есть 3 асинхронных нативных вызова на поле. reload() после каждой записи расшифровывает имена и заметки всех людей и заметки с ответами всех свиданий. При 300 свиданиях это порядка 2 000 вызовов на каждое сохранение и на каждый холодный старт.',
+ fx:'Кешировать подключи для текущего мастер-ключа. Замерить холодный старт на 500 демо-записях до и после на бюджетном Android.',
+ ex:"let sub: { master: string; keys: Promise<Subkeys> } | null = null;\nfunction cachedSubkeys(master: string) {\n  if (sub?.master !== master) sub = { master, keys: subkeys(master) };\n  return sub.keys;\n}"},
+{id:'P2',d:'Полная анимация 2,1 с только до онбординга. Дальше сплэш держится, пока не готовы данные, минимум 600 мс, отсчёт с момента появления (src/core/launch.ts, 2 теста). Отдельный флаг в settings не нужен: признак — settings.onboardedAt.',b:'perf',p:'P1',s:'m',e:'S',o:'c',t:'Сплэш держится минимум 2,1 с на каждом запуске',
+ ev:'app/_layout.tsx: SPLASH_HOLD_MS = 2100. Холодный старт всегда занимает не меньше 2,1 с, даже если база открылась за 200 мс. Для «записать за 2 минуты по дороге домой» это заметно.',
+ fx:'Полную анимацию показывать только при первом запуске, дальше ждать готовности данных, максимум около 600 мс. Флаг «сплэш уже показан» хранить в settings.'},
+{id:'P3',d:'expo-build-properties ~1.0.10 с enableProguardInReleaseBuilds и enableShrinkResourcesInReleaseBuilds, prebuild выставляет оба свойства в gradle.properties. Release-APK x86_64: 47,8 → 37,5 МБ (−22%). На эмуляторе после чистой установки проверено: онбординг, создание PIN и разблокировка (SecureStore, expo-crypto), запись свидания с заметкой, заметка расшифровывается после холодного старта (SQLite), предложение напоминаний. Ошибок в logcat нет. Биометрию на эмуляторе не проверял: перед релизом пройти её на твоём Android-устройстве.',b:'perf',p:'P1',s:'m',e:'S',o:'c',t:'R8 и shrinkResources выключены',
+ ev:'В сгенерированном android/app/build.gradle minifyEnabled и shrinkResources зависят от свойств, которые не заданы, поэтому выключены. Release-AAB выходит крупнее, Java-код не обфусцирован.',
+ fx:'Добавить плагин expo-build-properties с android.enableProguardInReleaseBuilds и enableShrinkResourcesInReleaseBuilds. Проверить release-сборку на устройстве (SQLite, SecureStore, биометрия) и сравнить размер AAB до и после.',
+ ex:'["expo-build-properties", { "android": {\n  "enableProguardInReleaseBuilds": true,\n  "enableShrinkResourcesInReleaseBuilds": true } }]'},
+{id:'P4',b:'perf',p:'P2',s:'l',e:'S',o:'c',t:'Списки рендерятся через ScrollView и map',
+ ev:'app/(tabs)/timeline.tsx, people.tsx и index.tsx отрисовывают все элементы сразу. На десятках записей это нормально, на 300+ свиданиях таймлайн начнёт подтормаживать.',
+ fx:'Когда записей больше 100, перевести таймлайн на SectionList (секции по месяцам уже есть в historyByMonth).'},
+// ---------- ux
+{id:'U1',d:'Примеры теперь предлагаются только на пустой главной (fillDemo ничего не делает, если в дневнике уже есть записи), а из Settings этот пункт убран. Демо распознаётся по фиксированным id (isDemoPersonId и withoutDemo в src/core/seed.ts, 3 новых теста). На главной показывается баннер «Это примеры» с кнопкой «Убрать примеры». Первая настоящая запись удаляет примеры автоматически, а XP, серия и бейджи этой записи считаются только по реальным данным. Строки добавлены на 4 языка. В веб-сборке проверено: примеры, баннер, ручное удаление, запись с новым человеком и автоочистка (появился бейдж First Date, Level 1).',b:'ux',p:'P0',s:'h',e:'S',o:'c',t:'«Посмотреть с примерами» подмешивает демо-данные в настоящий дневник',
+ ev:'app/settings.tsx: Pressable onPress={data.fillDemo} доступна всегда. store.tsx fillDemo() пишет SEED_PEOPLE и SEED_DATES в те же таблицы. Убрать примеры можно только через «Сбросить всё», которое стирает и реальные записи. Демо-свидания к тому же дают XP и бейджи.',
+ fx:'Показывать демо только при пустом дневнике (кнопка в EmptyHome) и удалить пункт из Settings. Демо-записи помечать флагом is_demo и дать кнопку «Убрать примеры». При первой реальной записи удалять их автоматически.'},
+{id:'U2',d:'Lock рисуется поверх смонтированного Stack, поэтому черновик и открытый экран переживают блокировку. Повторная блокировка срабатывает только после 30 секунд вне приложения. Пока приложение неактивно, его закрывает заглушка (снимок в переключателе задач iOS), а при включённой блокировке на Android стоит FLAG_SECURE через expo-screen-capture (его лишние разрешения заблокированы в app.json). Коммит fc58a66. На устройстве ещё не проверено.',b:'ux',p:'P0',s:'h',e:'M',o:'c',t:'Блокировка размонтирует навигацию, и черновик свидания теряется',
+ ev:'app/_layout.tsx: при AppState «background» выполняется setSessionUnlocked(false), и вместо <Stack> рендерится <Lock>. Весь стек размонтируется вместе с локальным состоянием log.tsx: черновиком, заметкой, выбранным человеком. Пользователь переключился в мессенджер посреди записи — запись пропала. Отдельно проверить, не уводит ли в background Android-шторка «Поделиться» при экспорте.',
+ fx:'Рендерить Lock оверлеем поверх смонтированного Stack и добавить грейс-период около 30 с.',ex:'Фикс 2 ниже'},
+{id:'A1',d:'Цвета текста затемнены в том же тоне до WCAG AA (не меньше 4,5:1 на карточке, фоне и чипе): muted #695f53, faint #726659, red #a84032, olive #53693f. Добавлены coralText и goldText для текста и подписей выбранных чипов, а также scoreTextColor() для баллов: золото среднего диапазона как текст не читалось. Коралл кнопки изменён на #d34331, подпись на нём — полностью белая (onAccent), раньше было 80 % и 3,4:1. Статусы людей в core/model.ts переведены на те же оттенки, на тёмных карточках используется goldLight или onInkSoft. Новый src/ui/__tests__/contrast.test.ts (47 проверок) роняет сборку, если какая-то пара снова опустится ниже AA. Автоматический DOM-аудит по 11 экранам с демо-данными нарушений не нашёл; звёзды значков и стрелка › — это графика, для неё порог 3:1.',b:'ux',p:'P0',s:'h',e:'S',o:'b',t:'Контраст вторичного текста ниже WCAG AA',
+ ev:'theme.ts: faint #a89c8f на карточке #fffdf9 даёт ≈ 2,6:1, muted #8a7d6d — ≈ 3,9:1, а для текста меньше 18 px нужно 4,5:1. faint используется для подписей переключателей, заголовков секций, itemSub и «Done». Светлый текст на коралловой кнопке #d85a4a — ≈ 3,8:1. Об этом уже предупреждал docs/01-analysis.md §7.13.',
+ fx:'Затемнить faint примерно до #75695c, muted — до #6f6356 (≈ 4,6–5:1), сохранив тёплый тон. Для текста кнопки использовать ink или более тёмный коралл. Финальные оттенки утверждаете вы, я пересчитаю контраст.'},
+{id:'U3',d:'Напоминание после свидания приходит в субботу и воскресенье в 10:30, наутро после пятницы и субботы. Раньше оно приходило каждый день в 21:00, то есть посреди возможного свидания. Текст честный: «Как прошёл вчерашний вечер? Если было свидание — запиши, пока не забылось». В Settings написано точное время. Старый ежедневный триггер отменяется при обновлении. Вариант «через 2 ч после события в календаре» не делали: для него нужно читать будущие события, а политика обещает только вчера и сегодня. Тексты листинга на 4 языках поправлены: «напоминания утром в выходные». 4 теста в src/platform/__tests__/notifications.test.ts.',b:'ux',p:'P1',s:'m',e:'S',o:'c',t:'Каждый вечер в 21:00 приходит «How was last night?»',
+ ev:'src/platform/notifications.ts: триггер DAILY на 21:00, текст в en.json — «How was last night?». Уведомление приходит каждый день, в тот же вечер, а не наутро. При этом Settings обещает «два часа после вечера вне дома». Ежедневные нерелевантные пинги — частая причина отключить уведомления или удалить приложение.',
+ fx:'Если доступ к календарю включён, ставить разовое уведомление через 2 ч после окончания события. Если нет — только в пятницу и субботу, с честным текстом («Был сегодня вечер, который стоит записать?»).'},
+{id:'U4',d:'Название берётся из supportedAuthenticationTypesAsync() (src/platform/biometrics.ts). На iOS: Face ID, Touch ID или Optic ID. На Android: «Отпечаток пальца», «Распознавание лица» или «Сканер радужки»; если методов несколько — нейтральное «Биометрия». Слова Face ID на Android больше нет. Название подставляется в переключатели в онбординге и настройках, подсказку на экране блокировки и подпись кнопки клавиатуры. На отпечаток кнопка показывает значок отпечатка. Системный диалог называется «Разблокировать Orbit». Ключи добавлены во все 4 локали без перезаписи переводов. Тесты в src/platform/__tests__/biometrics.test.ts и a11y.test.tsx.',b:'ux',p:'P1',s:'m',e:'S',o:'c',t:'На Android в интерфейсе написано «Face ID»',
+ ev:'en.json lock.hintWithBiometric = «Face ID or enter your code», settings.faceId — то же во всех четырёх локалях. На Android это обычно отпечаток пальца, поэтому текст выглядит как портированный с iOS.',
+ fx:'Подбирать подпись по LocalAuthentication.supportedAuthenticationTypesAsync(): «Отпечаток», «Распознавание лица», «Биометрия». Добавить ключи во все 4 локали, не перезаписывая существующие переводы.'},
+{id:'U5',d:'Выход из незаполненной записи проходит без вопросов. Если что-то введено, Cancel, системная кнопка «Назад» и свайп спрашивают «Выйти без сохранения?» (navigation beforeRemove). Коммит fc58a66.',b:'ux',p:'P1',s:'m',e:'S',o:'c',t:'Выход из записи без подтверждения',
+ ev:'app/log.tsx: cancel() сразу вызывает router.back(). Системный «назад» на Android делает то же самое. Проверки на несохранённые изменения нет.',
+ fx:'Если черновик изменён, перехватывать уход через usePreventRemove или beforeRemove и показывать ConfirmSheet «Выйти без сохранения?».'},
+{id:'A2',d:'Скрипт прошёл по всем Pressable и Switch в app/ и src/ui. У каждого переключателя теперь accessibilityLabel из видимого названия и hint из подписи, а сами тексты скрыты от скринридера, чтобы он не читал их дважды. Явную role у Switch убрал: на web она создавала лишний безымянный фокусируемый элемент. Строки «Хроники» читаются как «Alex, Cooked dinner in, Jul 20, score 99», строки «Людей» как «Maya, Seeing again, 3 dates logged, average score 85». На PIN-клавиатуре подписаны клавиши Face ID и «Стереть», точки озвучивают «2 из 4», пустая клавиша без Face ID больше не фокусируется. У фонов шторок есть метка «Закрыть». Фон SelectField раньше оборачивал варианты, получалась кнопка в кнопке (на web это невалидный HTML, VoiceOver читал шторку одним элементом); теперь это отдельный слой под шторкой. Цвета шторок вынесены в токены backdrop/sheet. 3 теста, в браузере: 14 переключателей с именами, ни одного безымянного фокусируемого элемента. С TalkBack на устройстве ещё не проверено.',b:'ux',p:'P1',s:'m',e:'S',o:'c',t:'Переключатели и строки списков без доступных имён',
+ ev:'src/ui/Toggle.tsx: у <Switch> нет accessibilityLabel, поэтому TalkBack читает «Переключатель, выкл.» без названия. app/(tabs)/timeline.tsx: 4 Pressable и ни одной метки. Также AppErrorScreen и date/[id]/result.tsx.',
+ fx:'Для Switch задать accessibilityLabel={label} и accessibilityHint={sub}. Строкам свиданий давать метку «имя, активность, дата, оценка». Пройти весь флоу с TalkBack.',
+ ex:'<Switch value={value} onValueChange={onChange}\n  accessibilityLabel={label} accessibilityHint={sub} />'},
+{id:'A3',d:'Проверено на эмуляторе Android 16 (API 36) на release-сборке: шрифт 200% и увеличенный размер экрана (плотность 504). Было сломано и исправлено: (1) подписи нижней навигации рвались посреди слова («Hom e», «Time line»); (2) дата на главной заезжала под аватар; (3) «546 XP» и «750 XP to Level 6» сливались в одну строку; (4) кнопка «+» на экране People уезжала за край; (5) статус в профиле обрезался, плитки показывали «DATE S» и «TREN D»; (6) точки оценки наезжали на «Comfort & safety»; (7) вкладки результата («Scor e») и «OUT OF 100» в кольце не помещались. В theme.ts появился fontScaleCap: fixed 1.2 для текста внутри кругов и кольца (балл, уровень, цифры клавиатуры, инициал), compact 1.3 с numberOfLines=1 и adjustsFontSizeToFit для однострочных элементов (навигация, вкладки, подписи плиток). Тексты рядом с кругами получили flex:1, строки — перенос. Мелкие шрифты 10–11 px подняты до 12 px. Основной текст по-прежнему масштабируется без ограничений. При 100% после холодного старта вид совпадает с дизайном. Тесты в a11y.test.tsx: однострочная навигация, ограничения в кольце и на клавиатуре, нет стилей темы мельче 12 px. Попутно найден краш, он исправлен (см. S2), и проблема U9. Не проверено: экран блокировки при 200% (там цифры ограничены 1.2), iOS Dynamic Type.',b:'ux',p:'P1',s:'m',e:'M',o:'b',t:'Крупный системный шрифт не проверялся',
+ ev:'Нигде в коде нет maxFontSizeMultiplier. В теме есть размеры 10 px (navLabel) и 11 px (metaXs, badgeName, dimLabel). При масштабе шрифта 200% нижняя навигация и плитки, скорее всего, сломаются.',
+ fx:'Проверить на Android при шрифте «Максимальный» и размере экрана «Крупный». Нижней навигации поставить maxFontSizeMultiplier 1.3, минимальный размер текста — 12 px.'},
+{id:'U9',d:'При запуске разрешение больше не запрашивается: напоминания перепланируются только после онбординга и только если разрешение уже выдано (schedule*(…, { ask: false })). По умолчанию напоминания выключены, поэтому переключатель «вкл.» больше не означает «вкл., но без разрешения». После первой записанной даты на главной один раз появляется карточка «Напомнить после следующего свидания?» с объяснением, когда придут напоминания. Системный диалог появляется только после «Да»; «Не сейчас» больше не спрашивает. Правило в src/core/model.ts shouldOfferReminders(): не во время онбординга, не на демо-данных, не после ответа, не если уже включено в Settings. Тексты на 4 языках. Проверено на эмуляторе с чистой установкой: первый экран — онбординг без диалога; после первой даты карточка, «Да» → диалог → «Разрешить» → оба напоминания включены в Settings и запланированы в системе. Попутно исправлено: шторка «Новый человек» на Android показывала только ручку, потому что блок прокрутки с flex: 1 в шторке, у которой задан только maxHeight, схлопывался в ноль. Тесты: reminderOffer.test.ts (4) и 2 теста в notifications.test.ts.',b:'ux',p:'P1',s:'m',e:'S',o:'c',t:'Запрос уведомлений при первом запуске, до онбординга',
+ ev:'На эмуляторе первое, что видит новый пользователь, — системный диалог «Allow Orbit to send you notifications?», ещё до первого экрана онбординга и без объяснения. Причина: app/_layout.tsx планирует напоминания при запуске, а reminders.postDate и weekly по умолчанию true, и schedulePostDateNudge запрашивает разрешение. Если пользователь откажет, Android 13+ больше не покажет диалог, и напоминания будут выключены навсегда.',
+ fx:'Не планировать напоминания до onboardedAt. Спрашивать разрешение в момент, когда пользователь его ждёт: после первой записанной даты («Напомнить утром после следующего свидания?») или при включении переключателя в Settings.'},
+{id:'U10',d:'«1 weeks» исправлено: home.weeks получил формы множественного числа на всех языках (en week/weeks; de Woche/Wochen; ru неделя/недели/недель; uk тиждень/тижні/тижнів). Тест src/i18n/__tests__/plurals.test.ts проверяет 0, 1, 2, 5 и 21. Карточка «Last night with …?» показывается только если последняя запись старше вчерашнего дня (shouldNudgeToLog в src/core/progress.ts, 3 теста). Сразу после записи её больше нет. Проверено в браузере на чистом профиле: после первой даты «1 week», карточки «Last night» нет, есть только предложение напоминаний из U9.',b:'ux',p:'P2',s:'l',e:'S',o:'c',t:'Главная: «1 weeks» и «Last night with Robin?» сразу после записи',
+ ev:'На эмуляторе после первой записанной даты: (1) в плитке серии написано «1 weeks», ключ home.weeks без форм множественного числа; (2) сразу появляется карточка «Last night with Robin? Log it», хотя свидание с Robin только что записано. nudgeVisible = hasData && !nudgeDismissed, то есть карточка висит всегда, пока её не закрыть, и спрашивает про человека из последней записи.',
+ fx:'Сделать home.weeks с _one/_other (и _few/_many для ru/uk). Показывать карточку только если последняя запись старше суток или вообще не показывать её, когда есть системные напоминания.'},
+{id:'U11',d:'Восстановление на новом телефоне: на первом слайде онбординга есть ссылка «I have a backup». Дальше выбор файла, пароль, журнал возвращается, и онбординг сразу переходит к «Lock it down?» с плашкой «Дневник восстановлен: N человек и M дат. Код в копию не входит — задай его для этого телефона». Онбординг, как и PIN, считается настройкой устройства; тур после восстановления не запускается, он остаётся в настройках. Логика выбора файла и пароля вынесена в общий хук для настроек и онбординга. Проверено в браузере, на Android и новым e2e-сценарием npm run e2e:android:restore (9/9). Он и вскрыл гонку ключа шифрования, см. S12. Скорость: на эмуляторе по-прежнему ~11 с на открытие копии. Под спиннером теперь написано «может занять до полуминуты, не закрывайте Orbit», а спиннер успевает отрисоваться до начала расчёта. Нативный scrypt (react-native-quick-crypto: OpenSSL, несколько МБ на каждую архитектуру, новый нативный модуль перед релизом) я сознательно не добавил: копию делают редко, а параметры записаны в файле, так что ускорить можно позже, не ломая старые копии. Сначала замерьте на своём телефоне (T2, строка 3).',b:'ux',p:'P2',s:'m',e:'M',o:'c',t:'Восстановление из копии на новом телефоне и скорость шифрования',
+ ev:'После S7. Сейчас восстановить копию можно только из настроек, то есть после онбординга. На новом телефоне человеку сначала придётся пройти знакомство. scrypt в чистом JS на Hermes: 9 с на создание копии и 11 с на открытие (эмулятор x86_64), на дешёвом телефоне может быть дольше.',
+ fx:'Ссылка «Восстановить из копии» на первом экране онбординга, после восстановления онбординг считается пройденным. Для скорости — нативный scrypt (react-native-quick-crypto) или параметры на основе замера на целевом устройстве. Старые копии откроются в любом случае: параметры хранятся в файле.'},
+{id:'S12',b:'sec',p:'P0',s:'h',e:'S',o:'c',t:'Гонка при создании ключа шифрования портила дневник на свежей установке',
+ ev:'src/platform/secureKey.ts: getDataKey() без защиты от одновременных вызовов; src/data/personsRepo.ts шифрует имя и заметку через Promise.all. Воспроизведено на эмуляторе при восстановлении из онбординга (U11).',
+ fx:'Загружать или создавать ключ один раз, а одновременные вызовы должны ждать один и тот же результат. Тест на гонку, человек с заметкой в e2e.',
+ d:'Найдено и исправлено 17.12.2026. На свежей установке ключа ещё нет. Имя и личная заметка человека шифруются параллельно, и каждый из двух одновременных вызовов getDataKey() создавал свой ключ: имя шифровалось одним, заметка другим, а сохранялся только один из них. Итог — CorruptDataError и экран «Something went wrong opening your journal». Сценарий для пользователя: первым делом добавить человека с заметкой. Отсюда же «необъяснённая» порча при первом восстановлении в S7. Исправление: ключ загружается или создаётся ровно один раз, все одновременные вызовы ждут один результат. Тест воспроизводит гонку и валится на старом коде. В e2e критического пути добавлен человек с заметкой. Нашла ошибку проверка восстановления, которая перечитывает данные перед коммитом: она откатила транзакцию, и журнал не пострадал. Остаётся риск, связанный с этим: если хранилище ключей когда-нибудь вернёт пустоту при уже существующих данных, будет создан новый ключ. Тогда экран восстановления данных покажет ошибку вместо молчаливой порчи, но старые данные станут недоступны. Это часть S8.'},
+{id:'U12',b:'ux',p:'P1',s:'m',e:'S',o:'c',t:'Android: поля заметок оказывались под клавиатурой',
+ ev:'Приложение edge-to-edge (SDK 54), и Android больше не сжимает окно под клавиатуру. Экран записи и лист нового человека полагались на automaticallyAdjustKeyboardInsets, а это свойство работает только на iOS. В итоге поле «Anything else?», личная заметка о человеке и кнопка «Add person» оставались под клавиатурой: заметку печатали вслепую, а до кнопки нельзя было долистать.',
+ fx:'KeyboardAvoidingView behavior="padding" на обеих платформах, как уже сделано в листе пароля копии.',
+ d:'Исправлено 17.12.2026 в app/log.tsx и src/ui/PersonSheet.tsx. Проверено на эмуляторе: поле с текстом над клавиатурой. В e2e критического пути добавлена проверка, что поле заметки при вводе выше клавиатуры. Нашлось, когда e2e-тест начал добавлять человека с заметкой при шрифте 200%.'},
+{id:'U6',b:'ux',p:'P2',s:'l',e:'L',o:'c',t:'Нет тёмной темы',
+ ev:'app.json: userInterfaceStyle = «light». С тёмной системной темой приложение остаётся светлым. Для v1 это допустимо, если системные панели выглядят нормально.',
+ fx:'Сделать тёмную палитру в theme.ts (у дизайна уже есть «ночные» токены). Хороший кандидат в Orbit Plus.'},
+{id:'U8',b:'ux',p:'P1',s:'m',e:'M',o:'c',d:'Пошаговый тур из 10 шагов с подсветкой элементов: кнопка записи, «с кем», «где», оценки 1–5, «узнать результат», прогресс, навигация, настройки. Запускается один раз после онбординга, его можно пропустить, повторить можно в Settings → «Как работает Orbit». Тексты на en, de, ru и uk. Шаги и позиционирование описаны данными в src/core/tour.ts (17 тестов). Проверено в браузере на 375×812. Коммит 59fdcbd.',t:'Нет обучения: новому пользователю никто не объясняет, что и как делать',
+ ev:'После онбординга пользователь попадает на главную без подсказок. Что значат шкалы 1–5, какие поля обязательны, откуда берутся XP, серия и Dating Score, нигде не объяснено.',
+ fx:'Пошаговый тур по первой записи с подсветкой элементов, повтор из настроек.'},
+{id:'U7',b:'ux',p:'P2',s:'l',e:'S',o:'c',t:'Растягивание на Android-планшетах',
+ ev:'На iOS стоит supportsTablet: false, но на Android-планшеты приложение установится и растянется на всю ширину в портретной ориентации.',
+ fx:'Ограничить ширину контента в Screen.tsx (maxWidth около 560, по центру).'},
+// ---------- sec
+{id:'S1',d:'Пакет expo-updates удалён; runtimeVersion, updates.url и каналы EAS убраны. Новый app.config.ts в профиле production блокирует INTERNET. Проверено через expo config --type introspect: в production-манифесте у INTERNET стоит tools:node=remove. Коммит 8e1cbfe в ветке release/p0-privacy-config.',b:'sec',p:'P0',s:'c',e:'S',o:'b',t:'expo-updates выходит в сеть на каждом запуске, хотя обещано «Nothing is uploaded, ever»',
+ ev:'package.json содержит expo-updates ~29, app.json — updates.url = u.expo.dev/… и runtimeVersion, eas.json — channel. Release-сборка при каждом старте запрашивает сервер Expo и передаёт платформу, версию runtime и EAS-Client-ID — случайный идентификатор установки. PRIVACY.md при этом утверждает: «Orbit has no … server», «nothing is ever sent anywhere». Анкета Data Safety с ответом «данные не собираются» станет неправдой.',
+ fx:'Рекомендую для v1 удалить expo-updates, channels, updates.url и runtimeVersion. Тогда в production-сборке можно убрать и разрешение INTERNET — проверяемое доказательство приватности. OTA можно вернуть позже, честно описав его в политике. Решение за вами, правку делаю я.',ex:'Фикс 1 ниже'},
+{id:'S2',d:'Исправлено 17.12.2026: DETECT_SCREEN_CAPTURE снова разрешён. Он был в blockedPermissions, а expo-screen-capture при запуске регистрирует колбэк скриншотов, поэтому на Android 14+ приложение падало сразу при открытии. Это нашлось на эмуляторе при проверке A3. Разрешение системное, без запроса и без доступа к данным. privacyGuard.test.ts теперь требует, чтобы оно не блокировалось. В app.json добавлен android.blockedPermissions для READ/WRITE_EXTERNAL_STORAGE, SYSTEM_ALERT_WINDOW, WRITE_CALENDAR и USE_FINGERPRINT. Introspect подтверждает, что все пять помечены tools:node=remove. Коммит 8e1cbfe.',b:'sec',p:'P0',s:'h',e:'S',o:'c',t:'Лишние разрешения Android',
+ ev:'В сгенерированном AndroidManifest.xml есть READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE и SYSTEM_ALERT_WINDOW (из шаблона), WRITE_CALENDAR (calendar.ts только читает: «never writes to the calendar») и устаревший USE_FINGERPRINT. Для приложения про приватность это видно и проверяющим, и пользователям.',
+ fx:'Перечислить их в android.blockedPermissions в app.json. После S1 — убрать INTERNET из production-профиля.',ex:'Фикс 1 ниже'},
+{id:'S3',d:'android.allowBackup = false, в итоговом манифесте allowBackup="false". Текст онбординга не менялся: он и так говорит «Everything stays on your device». Коммит 8e1cbfe.',b:'sec',p:'P0',s:'h',e:'S',o:'c',t:'Android-бэкап восстанавливает базу без ключа, и пользователь попадает на экран стирания',
+ ev:'В манифесте allowBackup="true". secure_store_backup_rules исключают из бэкапа только SecureStore, а orbit.db остаётся. При восстановлении на новый телефон база есть, ключа нет, decryptField выбрасывает ошибку, срабатывает corrupted и DataRecovery предлагает только «стереть». Пользователь думает, что приложение уничтожило его данные.',
+ fx:'Сейчас — android.allowBackup: false и честная строка в онбординге: «записи живут только на этом телефоне, делайте экспорт». Полноценное решение — S7.',ex:'Фикс 1 ниже'},
+{id:'S4',d:'При включённой блокировке setScreenPrivacy() в новом src/platform/screenPrivacy.ts включает preventScreenCaptureAsync: на Android это FLAG_SECURE, который запрещает скриншоты и запись и делает превью в «Недавних» пустым. На iOS дополнительно включается нативное размытие снимка для app switcher, enableAppSwitcherProtectionAsync(1.0): система применяет его в момент снимка, а React-шторка могла не успеть отрисоваться. JS-шторка на AppState «inactive» оставлена как запасной вариант. Разрешения модуля (READ_MEDIA_IMAGES, DETECT_SCREEN_CAPTURE, READ_EXTERNAL_STORAGE) в production-манифесте получают tools:node=remove, проверено через introspect. 5 unit-тестов. Коммиты fc58a66 и этот. На устройстве ещё не проверено: скриншот при включённом PIN, превью в «Недавних» и в app switcher.',b:'sec',p:'P0',s:'h',e:'S',o:'c',t:'Экран не защищён в переключателе приложений и от скриншотов',
+ ev:'expo-screen-capture не подключён, FLAG_SECURE не ставится. Даже с включённым PIN превью приложения в «Недавних» (Android) и в app switcher (iOS) показывает имена и заметки.',
+ fx:'При включённом PIN вызывать preventScreenCaptureAsync — это FLAG_SECURE на Android, он же скрывает превью. На iOS при AppState «inactive» показывать шторку.',ex:'Фикс 2 ниже'},
+{id:'S5',d:'Первые 4 ошибки бесплатны. После 5-й ошибки пауза 30 с, дальше 1, 5, 15 и 60 минут (потолок). Правила лежат в новом src/core/pinThrottle.ts, 7 тестов. Перебор всех 10 000 кодов теперь занимает больше 300 дней. Счётчик хранится в SecureStore рядом с хешем, поэтому перезапуск его не сбрасывает; в браузере проверено, что после перезагрузки пауза продолжается. attemptPasscode() во время паузы даже не сверяет код. Правильный код, Face ID, новый PIN или отключение блокировки обнуляют счётчик, 9 тестов. На экране: «Осталось 2 попытки» перед паузой, обратный отсчёт и неактивная клавиатура; Face ID во время паузы работает. Попутно исправлен контраст подсказок на тёмных экранах (Lock, создание PIN, Splash, клавиатура), который просел после A1: теперь там onInkSoft 6.6:1, а raw hex заменён токенами.',b:'sec',p:'P0',s:'h',e:'S',o:'c',t:'Нет ограничения попыток ввода PIN',
+ ev:'src/ui/Lock.tsx digit(): попыток неограниченно, сброс через 500 мс. 10 000 комбинаций можно перебрать за несколько часов вручную или скриптом. Хеш — SHA-256 с фиксированным «перцем» (passcode.ts).',
+ fx:'Экспоненциальная задержка после 5 ошибок, счётчик хранится в SecureStore, чтобы перезапуск его не сбрасывал.',ex:'Фикс 3 ниже'},
+{id:'S6',d:'Файл экспорта удаляется в finally после закрытия окна «Поделиться». Коммит fc58a66.',b:'sec',p:'P1',s:'m',e:'S',o:'c',t:'Экспорт оставляет незашифрованный JSON в кеше',
+ ev:'src/platform/exportData.ts пишет все имена и заметки открытым текстом в Paths.cache и не удаляет файл после shareAsync.',
+ fx:'Удалять файл в finally после шаринга. В P2 добавить экспорт с паролем (см. S7).',
+ ex:'try {\n  await Sharing.shareAsync(file.uri, { mimeType: \'application/json\' });\n} finally {\n  if (file.exists) file.delete();\n}'},
+{id:'S7',d:'В настройках два новых пункта: «Back up to a file» и «Restore from backup». Файл копии шифруется паролем пользователя: scrypt (N=2^15, r=8, p=1) → AES-256-GCM через @noble. Параметры записаны в самом файле, заголовок привязан как AAD. Неверный пароль и подмена файла не пропускаются, файл не той программы распознаётся ещё до запроса пароля, копия от более новой версии отклоняется. Восстановление заменяет всё в одной транзакции и перед коммитом читает обратно и расшифровывает каждую запись: если что-то не читается — откат, старый дневник остаётся как был. Два восстановления одновременно не запускаются. Код, биометрия и напоминания остаются как на текущем телефоне; «скрывать имена» остаётся включённым, если было включено с любой стороны. Демо-данные в копию не попадают. 23 новых теста. В браузере: создание копии, неверный пароль, восстановление в пустой дневник. На Android (release, R8): копия → меню «Поделиться», выбор файла из Downloads через системный picker, восстановление, холодный старт — данные на месте, эмодзи целы. Обновление APK поверх данных ключ не теряет. Тексты на 4 языках, политика, условия и ответы Play Console обновлены. Попутно: лист пароля на Android уходил под клавиатуру (приложение edge-to-edge) — исправлено. Один раз на эмуляторе после серии перебивающих друг друга действий дневник оказался нечитаемым; воспроизвести не удалось, но именно этот исход теперь закрыт проверкой перед коммитом. Ограничения: шифрование на Hermes занимает 9–11 с (scrypt в чистом JS, на экране «Encrypting…»); восстановления из онбординга пока нет — см. U11.',b:'sec',p:'P1',s:'h',e:'L',o:'c',t:'Нет импорта и восстановления: потеря телефона означает потерю дневника',
+ ev:'В src/ нет кода импорта. Экспорт есть, но вернуть данные невозможно. Это уже отмечено в docs/01-analysis.md §7.9 и остаётся открытым.',
+ fx:'Файл бэкапа, зашифрованный паролем пользователя (scrypt или PBKDF2 → AES-GCM через @noble/ciphers), и импорт в Settings с проверкой версии схемы. Бесплатно для всех.'},
+{id:'S8',b:'sec',p:'P2',s:'l',e:'L',o:'c',t:'Самописная схема шифрования вместо AEAD или SQLCipher',
+ ev:'crypto.ts сам признаёт: AES-CTR и SHA-256(macKey:iv:ct) — это «hash-then-key», а не HMAC. Метаданные (score, activity, day, settings) хранятся открытым текстом.',
+ fx:'Перейти на AES-GCM через проверенную библиотеку @noble/ciphers с версионированием payload «v2:». Альтернатива — op-sqlite с SQLCipher, тогда шифруется весь файл. Нужна миграция v1 → v2 при запуске.'},
+{id:'S9',d:'Critical — 0 (было 2: cross-spawn, shell-quote), high — 6 (было 13). Обновлены точечно через npm update (ws, tar, xmldom, nanoid, js-yaml и др.). npm audit fix без --force не годится: он вложил react-native 0.89 внутрь 0.81 и сломал jest и бандл — откатил, предупреждение записано в AGENTS.md. Оставшиеся high: query-string и decode-uri-component через expo-router (только DoS при разборе ссылок, лечится обновлением SDK — C8), а также image-size, tar и postcss в инструментах сборки, в приложение они не попадают. В CI добавлен шаг npm audit --omit=dev --audit-level=critical: сейчас проходит и упадёт при новой критической уязвимости. Тесты, бандл Android и iOS, expo-doctor — без ошибок.',b:'sec',p:'P1',s:'l',e:'S',o:'c',t:'npm audit: 60 уязвимостей, почти все в инструментах сборки',
+ ev:'npm audit --omit=dev: 2 critical (cross-spawn, shell-quote), 17 high (ws, tar, xmldom, node-forge, undici…). Практически все относятся к Metro, CLI и dev-middleware и в JS-бандл приложения не попадают. Исключение — query-string через expo-router (парсинг deep link), там только DoS.',
+ fx:'Выполнить npm audit fix (без --force), остальное закроется обновлением SDK (C8). В CI запускать audit как информационный шаг.'},
+{id:'S10',d:'Новая функция nameLabels() в core и маскировка в одном месте: store собирает people и dates уже с подписями. Если два имени начинаются на одну букву, подпись удлиняется до различимой (Maya и Mia: «Ma» и «Mi»), иначе кнопки «кого видел» в форме нельзя было бы отличить. Полное имя осталось только в профиле человека и окне редактирования. Метки скринридера тоже скрывают имя. Уведомления имён не содержат. 6 тестов, в браузере проверены главная, «Люди», «Хроника», карточка свидания и форма записи: имён нет, в профиле имя видно.',b:'sec',p:'P0',s:'h',e:'S',o:'c',t:'Настройка «Скрывать имена» ничего не делала',
+ ev:'Найдено при работе над A2. displayName() в core/model.ts нигде не вызывался: главная, «Люди», «Хроника», карточка свидания и форма записи показывали полные имена при включённой настройке. Это нарушает и обещание в UI («Initials only outside a profile»), и правило AGENTS.md.',
+ fx:'Маскировать имена в read model (selectors), а сырое имя использовать только в профиле.',ex:''},
+{id:'S11',d:'Новый src/ui/PrivateModal.tsx: обёртка над Modal, которая скрывает нативное окно, пока показана блокировка (AppLockedContext из app/_layout.tsx). Все 5 листов переведены на неё: PersonSheet, ConfirmSheet, SelectField, PasscodeSetup в настройках, календарный лист в log.tsx. Компонент листа остаётся смонтированным, поэтому после разблокировки лист возвращается с введённым текстом. Тест-страж не даёт импортировать обычный Modal из react-native где-либо ещё. Проверено на эмуляторе (release с R8): открыл «New person», ввёл «Sasha», ушёл на 35 с. По возвращении видна только блокировка, после PIN лист вернулся с «Sasha». Остаётся для iOS: при «inactive» (переключатель приложений) лист не скрывается. Это закрывает FLAG_SECURE на Android, а на iOS проверить, когда дойдём до I1–I3.',b:'sec',p:'P1',s:'m',e:'S',o:'c',t:'Открытый лист (Modal) остаётся поверх экрана блокировки',
+ ev:'Найдено при проверке P3 на эмуляторе. Экран блокировки в app/_layout.tsx — это View с absoluteFill в главном окне. А PersonSheet, ConfirmSheet, SelectField, PasscodeSetup и календарный лист в log.tsx — это RN Modal, на Android отдельное окно (Dialog), которое всегда выше. Если уйти из приложения с открытым листом дольше чем на 30 с, по возвращении лист остаётся поверх блокировки. На эмуляторе после возврата был виден лист «New person», клавиатура блокировки — только после его закрытия. Утекает немного (имя, которое вводилось, или текст диалога), но с листом можно работать без PIN.',
+ fx:'При блокировке закрывать все листы: общий контекст «locked», и каждый Modal получает visible={open && !locked}. Либо показывать блокировку тоже через Modal, который откроется последним. Проверить на Android: открыть «New person», уйти на 31 с, вернуться.'},
+// ---------- rel
+{id:'R1',d:'Все ассеты сгенерированы из знака сплэша скриптом scripts/generate-icons.py: icon.png 1024 без альфы; adaptive foreground, background и monochrome (знак в безопасной зоне, радиус 0,279 при 0,306); splash-icon, совпадающий с первым кадром Splash.tsx; favicon; store/play-icon-512.png. Проверено на маске круга, скруглённого квадрата и в размерах 29–60 px. Коммит be3e4cd. Feature graphic 1024×500 относится к R2.',b:'rel',p:'P0',s:'c',e:'M',o:'b',t:'Иконка, adaptive icon и сплэш взяты из шаблона Expo',
+ ev:'assets/icon.png 1024×1024 — синяя «A» Expo на чертёжной сетке. android-icon-foreground.png — та же «A». splash-icon.png — серая сетка с кругами из шаблона. Так приложение не выпустить.',
+ fx:'Знак Orbit: кольца орбит из src/ui/Splash.tsx уже нарисованы в SVG. Я сделаю иконку 1024, adaptive foreground (знак в безопасной зоне 66%), monochrome, splash, иконку Play 512×512 и favicon. Вы утверждаете финальный вариант или приносите арт дизайнера.'},
+{id:'R3',b:'rel',p:'P0',s:'c',e:'M',o:'y',t:'Закрытый тест: 12 тестировщиков × 14 дней непрерывно',
+ ev:'Аккаунт Play Console личный. Для аккаунтов, созданных после 13.11.2023, Google требует закрытый тест минимум с 12 тестировщиками, которые остаются в нём 14 дней подряд, и только после этого даёт доступ к production. Это самый длинный путь в плане.',
+ fx:'Загрузить первую сборку в internal, затем в closed track как можно раньше. Пригласить 15–20 человек с запасом (Google Group удобнее списка email) и попросить не выходить из теста. Обновлять сборки во время теста можно.'},
+{id:'R4',b:'rel',p:'P0',s:'c',e:'S',o:'b',t:'Политика конфиденциальности не опубликована и расходится с кодом',
+ ev:'PRIVACY.md лежит только в репозитории, а Play требует публичный URL. Текст противоречит expo-updates (S1). В качестве контакта указан личный konstantin.hordx@gmail.com. Не указан оператор данных — имя и страна, что ожидается по GDPR и швейцарскому DSG. В приложении нет ссылки на политику.',
+ fx:'Код готов (16.12.2026). Тексты лежат в legal/: политика и условия, каждый на en/de/ru/uk. Политика сверена с кодом: добавлены календарь (читаются события за вчера и сегодня, сохраняются только день и название выбранного), бэкапы (Android исключён, на iOS копия может попасть в бэкап), отсутствие INTERNET в Android-сборке, защита скриншотов, оператор и права по GDPR/DSG. Названия кнопок совпадают со строками приложения. scripts/build-legal.mjs собирает 8 автономных страниц: без внешних шрифтов и скриптов, с no-referrer. Пока в legal/operator.json есть TODO, сборка релиза отказывается работать. Ссылки добавлены в Settings → About и на последний шаг онбординга, 7 тестов. Остаётся с вашей стороны: заполнить в legal/operator.json имя, адрес и применимое право, собрать страницы, загрузить legal/site/orbit на onyxsystems.ch и вставить URL в Play Console. Исходный план: Я обновлю текст и добавлю версии на 4 языках и страницу Terms. Вы публикуете их на onyxsystems.ch (например, /orbit/privacy и /orbit/terms). Я добавлю ссылки в Settings → About.'},
+{id:'R9',b:'rel',p:'P0',s:'c',e:'S',o:'b',t:'Анкеты Play Console: Data Safety, рейтинг, аудитория, доступ',
+ ev:'Ни одна анкета не заполнена. Ответы зависят от S1: без expo-updates приложение не собирает и не передаёт данные. Обработка на устройстве (календарь, заметки) по определению Google не считается сбором.',
+ fx:'Код готов (16.12.2026). Ответы на все анкеты App content лежат в store/play-console.md: privacy policy, app access, ads, IARC с ответом по каждому вопросу (упоминание алкоголя — да, тип «Drinks»), аудитория 18+, Data safety «No» с обоснованием по определениям Google (сбор = передача с устройства; экспорт и письмо подпадают под исключение user-initiated action), advertising ID, health, financial, government, news, категория Lifestyle. Найдено: expo-notifications транзитивно тянет firebase-messaging, библиотеки добавляли разрешения push (c2dm) и Install Referrer. Теперь они заблокированы во всех профилях, а в production ещё ACCESS_NETWORK_STATE. store/__tests__/privacyGuard.test.ts (6 проверок) падает, если появится SDK аналитики, рекламы или крэшей, сетевой код, будет снята блокировка INTERNET или включится allowBackup. Остаётся с вашей стороны: внести ответы в консоль и проверить список разрешений в App bundle explorer на первой production-сборке. Исходный план: Я подготовлю ответы, вы вносите их в консоль. Data Safety: «No data collected / shared», шифрование при хранении. Целевая аудитория 18+ (чтобы не попасть под Families). Категория Lifestyle. Реклама: нет. App access: входа нет, PIN опционален. IARC — по анкете.'},
+{id:'R2',b:'rel',p:'P0',s:'h',e:'S',o:'b',t:'Скриншоты не подходят для Google Play, нет feature graphic',
+ ev:'screenshots/*.png имеют размер 1170×2532, соотношение 2,16:1, а Play допускает максимум 2:1. На скриншотах статус-бар iPhone «9:41». Баннера 1024×500 нет.',
+ fx:'Код готов (16.12.2026). store/screenshots/{en,de,ru,uk}/ — по 7 скриншотов 1080×1920 (9:16) на демо-данных: главная, запись свидания, результат, инсайты, таймлайн, награды, экран блокировки. Подписи на языке листинга лежат в store/screenshots/captions.json. store/feature-graphic/{lang}.png — 1024×500. Всё снимается из живого приложения командой node scripts/store-screenshots.mjs при запущенном expo start --web: headless Chrome, для каждого языка свой чистый профиль, состояние задаёт dev-хук ?storeShots= (src/dev/storeShots.ts, работает только в __DEV__ на web, это проверяет тест). Осталось вам: просмотреть картинки и загрузить их в Play Console → Store listing на каждом языке. Перед загрузкой скриншоты можно перегенерировать после изменений UI. Исходный план: снять на Android-эмуляторе (Pixel) 1080×1920 или 1080×2160, от 4 до 8 штук на каждом из 4 языков, на демо-данных. Сделать feature graphic 1024×500. Подписи на скриншотах — на языке листинга.'},
+{id:'R10',d:'Тексты лежат в store/listing/{en,de,ru,uk}.json. Длины: en 29/78/2109, de 27/74/2406, ru 23/78/2218, uk 24/79/2206 при лимитах 30/80/4000. Каждое утверждение сверено с кодом. Три формулировки поправлены, чтобы не обещать лишнего: балл назван «из 100», потому что реально он от 8 до 99; выбор тона вердикта убран, его нет в UI; про напоминание сказано «утром в выходные», как оно теперь и работает (U3). Биометрия названа «отпечаток или лицо», а не Face ID. Названия вердиктов и целей взяты из локалей. store/__tests__/listing.test.ts, 29 проверок: лимиты; запрет best/#1/free/«бесплатно», эмодзи в названии и отзывов; контакт; одинаковая структура на всех языках. node scripts/export-listing.mjs готовит текст для вставки в Play Console. Осталось утвердить тексты.',b:'rel',p:'P0',s:'h',e:'S',o:'c',t:'Тексты листинга на 4 языках',
+ ev:'Для каждого языка нужны название (до 30 символов), краткое описание (до 80) и полное (до 4000). Сейчас их нет.',
+ fx:'Я пишу на en/de/ru/uk в духе копирайта из дизайна, без выдуманных отзывов и цифр. Вы утверждаете.'},
+{id:'R11',b:'rel',p:'P0',s:'h',e:'S',o:'b',t:'Контакты разработчика и статус трейдера (DSA)',
+ ev:'app/settings.tsx: SUPPORT_EMAIL = личный gmail, то же в PRIVACY.md. Play требует объявить статус трейдера для ЕС. Если вы монетизируете приложение, вы, скорее всего, трейдер, и тогда адрес и телефон станут публичными в листинге.',
+ fx:'Код готов (16.12.2026): адрес support@onyxsystems.ch задан одной константой в src/platform/support.ts и используется в Settings → «Отправить отзыв» (адрес теперь виден и текстом) и в «Отправить детали ошибки» на экране сбоя, где раньше получатель был пустым. Если на телефоне нет почтового приложения, показывается адрес. В PRIVACY.md обновлены контакт и добавлен раздел о письмах. Личного gmail в репозитории больше нет. Осталось за вами: создать ящик support@onyxsystems.ch и проверить, что он принимает почту, затем объявить статус трейдера в Play Console. Изначально: завести support@onyxsystems.ch (делаете вы), я заменю адрес в коде и политике. Статус трейдера объявляете вы. Стоит подумать, на кого публиковать: при личном аккаунте в листинге будет ваш личный адрес.'},
+{id:'R8',d:'Скрипты сборки и screenshots/ закоммичены отдельно (6f8e2ad) в ветке release/p0-privacy-config.',b:'rel',p:'P0',s:'l',e:'S',o:'c',t:'Незакоммиченные изменения',
+ ev:'package.json (скрипты build_android*) изменён, но не закоммичен. Папка screenshots/ не отслеживается. EAS собирает из git, поэтому незакоммиченное в облачную сборку не попадёт.',
+ fx:'Закоммитить. Скриншоты для стора лучше держать в store/ вместе с текстами листинга.'},
+{id:'R5',d:'appVersionSource «remote»: versionCode ведёт EAS, увеличивается только в production. Три варианта со своими пакетами в app.config.ts через APP_VARIANT из eas.json: production — app.orbit.tracker «Orbit», preview — .preview «Orbit (Preview)», development — .dev «Orbit (Dev)». У каждого своя схема ссылок (orbit, orbit-preview, orbit-dev), чтобы Android не спрашивал, кем открыть. Локальная сборка без переменной — production, как раньше. Preview собирается как APK для тестировщиков. 7 тестов в store/__tests__/releaseConfig.test.ts, раздел «Release builds» в README. При первом eas build EAS предложит взять стартовый versionCode из app.json — соглашайся.',b:'rel',p:'P1',s:'m',e:'S',o:'c',t:'Версионирование и варианты сборок',
+ ev:'eas.json: appVersionSource «local» вместе с autoIncrement. versionCode увеличивается в локальном app.json и легко рассинхронизируется. preview и production используют один пакет app.orbit.tracker, поэтому preview у тестировщика перезапишет production.',
+ fx:'Переключить appVersionSource на «remote». app.config.ts с APP_VARIANT: пакет app.orbit.tracker.preview и имя «Orbit (Preview)».'},
+{id:'R6',b:'rel',p:'P1',s:'l',e:'S',o:'b',t:'eas submit не настроен',
+ ev:'eas.json: submit.production = {}.',
+ fx:'Код готов (17.12.2026): submit.production.android — serviceAccountKeyPath ./secrets/play-service-account.json, track internal, releaseStatus draft; /secrets/ в .gitignore (тест проверяет). Твоя часть: 1) Google Cloud → сервисный аккаунт → JSON-ключ, положить в secrets/play-service-account.json; 2) Play Console → Пользователи и разрешения → пригласить e-mail аккаунта с правами на релизы; 3) первый AAB загрузить в Play Console вручную — Google не принимает самую первую загрузку через API, дальше работает eas submit. Исходное предложение: Вы создаёте сервисный аккаунт Google Play с JSON-ключом. Я прописываю serviceAccountKeyPath и track «internal»; ключ не коммитить, держать в EAS secrets.'},
+{id:'R7',d:'В .github/workflows/ci.yml добавлены: expo-doctor (с EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK, чтобы CI не краснел на каждом патче Expo; версии выравниваются вручную через expo install --fix), проверка, что конфиг собирается для всех трёх вариантов, и сборка бандла Android + iOS. Всё прогнано локально. Заодно 5 пакетов подтянуты до патч-версий SDK 54 (expo 54.0.37 и др.), expo-doctor 18/18. EAS build по тегу не добавлял: для него нужен EXPO_TOKEN в секретах GitHub, это можно сделать позже.',b:'rel',p:'P1',s:'l',e:'S',o:'c',t:'CI проверяет только типы и тесты',
+ ev:'.github/workflows/ci.yml запускает npm ci, typecheck и test. Проверки бандла из AGENTS.md (expo export) и expo-doctor в CI нет.',
+ fx:'Добавить шаги npx expo-doctor и npx expo export --platform android. Опционально — EAS build при создании тега.'},
+{id:'T1',d:'Готово. npm run e2e:android прогоняет критический путь на release-сборке в эмуляторе, 13 шагов примерно за 4 минуты. Шаги: онбординг (без цели дальше не пускает), создание PIN, новый человек прямо из записи, оценки, результат, сохранение. Затем выход из приложения дольше 30 с: включается блокировка, а за ней TalkBack не может прочитать журнал. Неверный код отклоняется, верный открывает. Холодный старт: блокировка на месте, запись цела. Дальше зашифрованная копия и экспорт, оба доходят до меню «Поделиться». Раннер — ~200 строк на adb и uiautomator, без зависимостей. Maestro не понадобился: ему нужны свой CLI и Java 17. При ошибке раннер сохраняет все подписи на экране. Под блокировкой журнал скрыт от программ чтения с экрана — это проверяется при каждом прогоне. Запускать перед каждой загрузкой в Play; шаги описаны в e2e/README.md. В CI не включён: эмулятор в GitHub Actions медленный и нестабильный. Для iOS шаги один в один переносятся во флоу Maestro (I1).',b:'rel',p:'P1',s:'m',e:'M',o:'c',t:'Нет e2e-тестов критического пути',
+ ev:'Есть 70 тестов: 6 сьютов на src/core и один app/__tests__/log.test.tsx. Онбординг, блокировка, сохранение и экспорт на реальном устройстве никто не проверяет.',
+ fx:'Maestro-флоу: онбординг → PIN → запись → сохранение → блокировка → разблокировка → экспорт. Прогонять на Android-эмуляторе перед каждой загрузкой в Play.'},
+{id:'T2',d:'Матрица описана в docs/test-matrix.md: 7 строк для Android и 3 для iOS. Для каждой строки указано, что она ловит, чем её можно заменить и когда её прогоняли. Эмулятор Android 16 пройден автоматически дважды: в обычном режиме и с шрифтом 200% + тёмной темой (флаги --large-text --dark раннер ставит сам и возвращает обратно). При 200% я просмотрел главную, запись, настройки и лист копии: текст переносится, ничего не обрезано. Найдена мелочь: в прокрученных настройках контент заходит под строку состояния.',fx:'Код готов (17.12.2026). Осталось на ваших устройствах: свой телефон (биометрия, Drive, приход напоминаний), бюджетный Android и Samsung — проще всего через pre-launch report в Play Console после загрузки в закрытый тест (R3), эмулятор Android 8 (образ ~1 ГБ), маленький экран. Для iOS — симулятор и TestFlight после I1. Результаты записывайте в колонку «Last run».',b:'rel',p:'P1',s:'m',e:'S',o:'y',t:'Матрица тестовых устройств',
+ ev:'Сейчас вы тестируете на одном Android и на Windows. minSdk 24 означает поддержку Android 7.0 и выше.',
+ fx:'Минимальный набор: бюджетный Android с 2–3 ГБ RAM, Samsung с One UI (своя биометрия), Pixel-эмулятор с Android 16, шрифт 200%, тёмная системная тема. Для iOS — симулятор на MacBook и TestFlight.'},
+{id:'I1',b:'rel',p:'P1',s:'h',e:'S',o:'y',t:'iOS: нужен Apple Developer Program',
+ ev:'Аккаунта пока нет. Без него нельзя пользоваться TestFlight и публиковать приложение.',
+ fx:'Регистрация на физлицо или организацию ($99 в год). Для организации нужен D-U-N-S, это до нескольких недель. Начните заранее, параллельно с Android.'},
+{id:'I2',b:'rel',p:'P1',s:'m',e:'S',o:'b',t:'iOS: экспортный контроль шифрования и Privacy Manifest',
+ ev:'app.json: ITSAppUsesNonExemptEncryption = false, хотя приложение само шифрует данные через aes-js, а не через крипто ОС. Privacy manifest Expo собирает из подов, но его нужно проверить.',
+ fx:'Ответить на анкету экспорта в App Store Connect по фактам: AES только для данных на устройстве, вероятно попадает под исключение. Сверить с документацией Apple. Проверить сгенерированный PrivacyInfo.xcprivacy и App Privacy «Data Not Collected».'},
+{id:'I3',b:'rel',p:'P1',s:'m',e:'S',o:'b',t:'iOS: скриншоты 6,9″, новая анкета возраста, сборка в Xcode 26',
+ ev:'Текущие скриншоты 1170×2532 — это 6,1″, для App Store нужен набор 6,9″. С 28.04.2026 сборки обязаны собираться в Xcode 26. Анкета возрастного рейтинга новая (4+/9+/13+/16+/18+).',
+ fx:'Снять скриншоты 1320×2868 в симуляторе на MacBook. В EAS выбрать образ с Xcode 26. Анкету возраста заполнить честно; приложение для взрослых.'},
+// ---------- mon
+{id:'M1',b:'mon',p:'P1',s:'l',e:'S',o:'y',t:'Краши: Android vitals вместо Crashlytics',
+ ev:'Вы ответили «может быть». Crashlytics или Sentry по умолчанию ломают обещание «ничего не отправляется» и меняют Data Safety. Play Console и без SDK собирает краши и ANR (от пользователей, согласившихся на диагностику Android).',
+ fx:'Для v1 SDK не подключать, следить за Android vitals и App Store Connect → Crashes. Если не хватит — Sentry только по opt-in, по умолчанию выключен, с удалением PII в beforeSend и с описанием в политике.'},
+{id:'M2',b:'mon',p:'P2',s:'m',e:'L',o:'b',t:'Orbit Plus: разовая покупка в v1.1',
+ ev:'v1 выходит бесплатно. Флаги и порты для платных функций уже есть в src/core/features.ts.',
+ fx:'Подробности в разделе «Монетизация». Покупка через expo-iap или react-native-iap напрямую в Play Billing и StoreKit, без сторонних серверов. Цену и состав определяете вы.'},
+{id:'M3',b:'mon',p:'P2',s:'l',e:'S',o:'y',t:'Ключевые метрики без SDK аналитики',
+ ev:'В приложении нет аналитики, и так и должно остаться.',
+ fx:'Смотреть в Play Console на установки, удаления, retention, конверсию листинга и рейтинги, в Android vitals — на crash rate < 1,09% и ANR < 0,47%. Через неделю после релиза проверить отзывы о блокировке и уведомлениях.'}
+];
+
+const AND=[
+['Аккаунт Play Console верифицирован, телефон подтверждён','Только вы'],
+['Создано приложение: название, язык по умолчанию, «Бесплатное»','Только вы'],
+['targetSdk 36 (Android 16): выполнено в Expo SDK 54','готово',1],
+['Иконка 512×512 (32-bit PNG) и adaptive icon — R1',''],
+['Feature graphic 1024×500 — R2',''],
+['2–8 скриншотов телефона, соотношение ≤ 2:1, на 4 языках — R2',''],
+['Название ≤ 30, краткое описание ≤ 80, полное ≤ 4000 на en/de/ru/uk — R10',''],
+['URL политики конфиденциальности на onyxsystems.ch — R4',''],
+['Email поддержки на домене, сайт, категория Lifestyle — R11',''],
+['Анкеты: App access, Ads = нет, Content rating (IARC), Target audience 18+ — R9',''],
+['Data Safety: «No data collected / shared» после удаления expo-updates — S1, R9',''],
+['Статус трейдера (DSA) для ЕС объявлен — R11',''],
+['Декларации: не госприложение, нет финансовых функций, не health-приложение',''],
+['Release AAB подписан, Play App Signing включён (ключ загрузки в EAS)',''],
+['R8 включён, release-сборка проверена на реальном устройстве — P3',''],
+['Internal track → Closed track, приглашено 15–20 тестировщиков — R3',''],
+['14 дней непрерывного закрытого теста с ≥ 12 участниками — R3',''],
+['Pre-launch report без крашей и проблем доступности',''],
+['Заявка на production с ответами о тестировании',''],
+['Staged rollout 20% → 50% → 100%, Android vitals первые 7 дней','']
+];
+const IOS=[
+['Apple Developer Program оплачен ($99 в год) — I1','Только вы'],
+['Bundle ID app.orbit.tracker, сертификаты и профили через EAS',''],
+['Сборка в Xcode 26 / iOS 26 SDK (обязательно с 28.04.2026) — I3',''],
+['App Privacy: «Data Not Collected», Privacy manifest проверен — I2',''],
+['Экспортный контроль шифрования отвечен по фактам — I2',''],
+['Новая анкета возрастного рейтинга (13+/16+/18+) — I3',''],
+['Скриншоты 6,9″ (1320×2868); iPad не нужен, supportsTablet: false',''],
+['Иконка 1024×1024 без альфа-канала — R1',''],
+['Название ≤ 30, подзаголовок ≤ 30, ключевые слова ≤ 100, описание на 4 языках',''],
+['URL политики и поддержки (onyxsystems.ch)',''],
+['Purpose strings: Face ID и календарь (full access, iOS 17+) — проверить Info.plist',''],
+['Лишние ключи вроде NSRemindersUsageDescription после prebuild удалены',''],
+['Статус трейдера (DSA) в App Store Connect',''],
+['TestFlight internal → external (Beta App Review)',''],
+['Review notes: входа нет, как включить PIN и демо-данные',''],
+['Phased release на 7 дней, App Store Connect → Crashes','']
+];
+const FIX=[
+['Фикс 1. Убрать сеть, лишние разрешения и бэкап (S1, S2, S3)','f1b','f1a'],
+['Фикс 2. Блокировка оверлеем, грейс-период и защита экрана (U2, S4)','f2b','f2a'],
+['Фикс 3. Ограничение попыток ввода PIN (S5)','f3b','f3a'],
+['Фикс 4. Ошибки запуска без стирания дневника (C3)','f4b','f4a'],
+['Фикс 5. Сохранение без дублей и с ошибкой на экране (C2, C1)','f5b','f5a']
+];
+
+const KEY='orbit-release-audit-v1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={p:'all',o:'all',st:'all'};
+const dn=f=>!!(f.d||saved[f.id]);
+const tb=document.getElementById('tb');
+
+function strip(){
+ const open=p=>F.filter(f=>f.p===p&&!dn(f)).length, tot=p=>F.filter(f=>f.p===p).length;
+ const done=F.filter(dn).length;
+ document.getElementById('strip').innerHTML=
+  '<div class="s0"><b>'+open('P0')+'</b><span>P0 блокируют релиз · из '+tot('P0')+'</span></div>'+
+  '<div class="s1"><b>'+open('P1')+'</b><span>P1 до production и iOS · из '+tot('P1')+'</span></div>'+
+  '<div class="s2"><b>'+open('P2')+'</b><span>P2 можно после релиза · из '+tot('P2')+'</span></div>'+
+  '<div class="s3"><b>'+done+' / '+F.length+'</b><span>отмечено готовым</span></div>';
+}
+function render(){
+ const vis=F.filter(f=>(st.p==='all'||f.p===st.p)&&(st.o==='all'||f.o===st.o)&&(st.st==='all'||(st.st==='done')===dn(f)));
+ let h='';
+ for(const b of Object.keys(BL)){
+  const rows=vis.filter(f=>f.b===b).sort((a,c)=>a.p.localeCompare(c.p));
+  if(!rows.length)continue;
+  h+='<tr class="g"><th colspan="6">'+BL[b]+'<small>'+rows.length+'</small></th></tr>';
+  h+=rows.map(f=>{
+   const ex=f.ex?(f.ex.startsWith('Фикс')?'<p style="margin-top:6px"><a href="#fixes">'+esc(f.ex)+'</a></p>':'<details><summary>Пример кода</summary><pre>'+esc(f.ex)+'</pre></details>'):'';
+   return '<tr id="r-'+f.id+'" class="'+(dn(f)?'done':'')+'">'+
+   '<td class="ck"><input type="checkbox" id="ck-'+f.id+'" data-id="'+f.id+'" aria-label="Готово: '+f.id+'"'+(dn(f)?' checked':'')+(f.d?' disabled':'')+'></td>'+
+   '<td class="id">'+f.id+'</td>'+
+   '<td class="pr"><b>'+esc(f.t)+'</b><p>'+esc(f.ev)+'</p></td>'+
+   '<td class="sv"><span class="pill '+f.p+'">'+f.p+'</span><br>'+SEV[f.s]+'<span class="ef">усилие '+f.e+'</span></td>'+
+   '<td class="ow">'+OWN[f.o]+'</td>'+
+   '<td class="fx"><p>'+esc(f.fx)+'</p>'+ex+(f.d?'<p class="dn"><strong>Сделано:</strong> '+esc(f.d)+'</p>':'')+'</td></tr>'}).join('');
+ }
+ tb.innerHTML=h||'<tr><td colspan="6" class="empty">Под эти фильтры ничего не подходит.</td></tr>';
+ strip();
+}
+tb.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)saved[id]=1;else delete saved[id];save();render()});
+document.querySelectorAll('button.f').forEach(b=>b.addEventListener('click',()=>{
+ st[b.dataset.k]=b.dataset.v;
+ document.querySelectorAll('button.f[data-k="'+b.dataset.k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ render();
+}));
+function list(el,arr,pre){
+ el.innerHTML=arr.map((a,i)=>{const k=pre+i,on=a[2]||saved[k];
+  return '<li><label><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+(a[2]?' disabled':'')+'><span>'+esc(a[0])+(a[1]?' <span class="n">· '+esc(a[1])+'</span>':'')+'</span></label></li>'}).join('');
+ el.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)saved[k]=1;else delete saved[k];save()});
+}
+list(document.getElementById('clA'),AND,'a');
+list(document.getElementById('clI'),IOS,'i');
+document.getElementById('fx').innerHTML=FIX.map(f=>'<div class="fix"><h3>'+esc(f[0])+'</h3><div class="ba"><div><h4>Было</h4><pre id="p'+f[1]+'"></pre></div><div><h4>Стало</h4><pre id="p'+f[2]+'"></pre></div></div></div>').join('');
+for(const f of FIX){for(const id of [f[1],f[2]]){document.getElementById('p'+id).textContent=document.getElementById(id).textContent.trim()}}
+render();
+}
+</script>
+</body>
+</html>

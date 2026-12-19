@@ -24,28 +24,47 @@ export const color = {
   text: '#3a332c',
   textSoft: '#5a5148',
   textMuted: '#4a423b',
-  muted: '#8a7d6d',
-  faint: '#a89c8f',
+  // Secondary text. Darkened from the design's #8a7d6d / #a89c8f (≈3.9:1 and
+  // ≈2.6:1 on cards) to the same hue at WCAG AA, 4.5:1 or better on card,
+  // surface and chip backgrounds — see src/ui/__tests__/contrast.test.ts.
+  // Light backgrounds only: on ink they fall under 3:1 — use the onInk* tints there.
+  muted: '#695f53',
+  faint: '#726659',
   fainter: '#b8a99a',
   disabled: '#d8c9bd',
 
-  /** Primary action. */
-  coral: '#d85a4a',
-  /** Links, destructive, low-score band. */
-  red: '#c24a3a',
+  /** Primary action. A shade under the design's #d85a4a so white labels on it reach 4.5:1. */
+  coral: '#d34331',
+  /** Coral for text and selected-chip labels on light backgrounds (the fill is too light to read). */
+  coralText: '#b13626',
+  /** Links, destructive, low-score band. Darkened from #c24a3a for AA as text. */
+  red: '#a84032',
+  /** Gold fills, icons, rings. Never text on a light background — use goldText. */
   gold: '#c8912f',
+  /** Gold for kickers and labels on light backgrounds (4.5:1). On dark cards use goldLight. */
+  goldText: '#7f5c1e',
   goldLight: '#e0b25a',
-  olive: '#6d8a53',
+  /** High-score band, green flags. Darkened from #6d8a53 for AA as text. */
+  olive: '#53693f',
 
   chip: '#efe6d8',
   chipAlt: '#e9e0d3',
   chipDeep: '#e6ddd0',
+
+  /** Labels on coral and red buttons. Full strength: anything lighter drops under 4.5:1. */
+  onAccent: '#ffffff',
 
   /** On-dark text tints. */
   onInk: '#f2ece3',
   onInkSoft: 'rgba(242,236,227,.65)',
   onInkFaint: 'rgba(242,236,227,.45)',
   onInkTrack: 'rgba(242,236,227,.15)',
+  /** Dims the app behind the guided tour's spotlight. */
+  scrim: 'rgba(20,16,13,.62)',
+  /** Dim layer behind bottom sheets (a lighter scrim — the page stays readable). */
+  backdrop: 'rgba(20,16,13,.5)',
+  /** Bottom-sheet surface, a shade warmer than `card`. */
+  sheet: '#f7f2ea',
 } as const;
 
 export const font = {
@@ -112,8 +131,8 @@ export const type = {
   /** All-caps section label / kicker. */
   kicker: {
     fontFamily: font.sansSemi,
-    fontSize: 11,
-    letterSpacing: 1.8,
+    fontSize: 12,
+    letterSpacing: 1.6,
     textTransform: 'uppercase' as const,
   },
   sectionLabel: {
@@ -133,13 +152,23 @@ export const type = {
   /** Supporting / meta text. */
   meta: { fontFamily: font.sansMedium, fontSize: 13 },
   metaSm: { fontFamily: font.sansMedium, fontSize: 12 },
-  metaXs: { fontFamily: font.sansMedium, fontSize: 11 },
+  /** 12px is the floor for any text in the app (A3) — smaller stops being readable once someone needs large type. */
+  metaXs: { fontFamily: font.sansMedium, fontSize: 12 },
   /** Interactive text. */
   action: { fontFamily: font.sansSemi, fontSize: 13 },
   button: { fontFamily: font.sansBold, fontSize: 16 },
   buttonSm: { fontFamily: font.sansBold, fontSize: 14 },
-  navLabel: { fontFamily: font.sansSemi, fontSize: 10 },
+  navLabel: { fontFamily: font.sansSemi, fontSize: 12 },
 } as const;
+
+/**
+ * Caps on the system font size (A3). Body text scales freely — that's the
+ * point of the setting — but some text lives inside a shape that can't grow:
+ * - `fixed`: a fixed-size circle or ring (score ring, level dial, keypad digit, avatar initial).
+ * - `compact`: one-line chrome sharing a row with siblings (tab bar, segmented
+ *   tabs, stat-tile labels). Pair it with numberOfLines={1} and adjustsFontSizeToFit.
+ */
+export const fontScaleCap = { fixed: 1.2, compact: 1.3 } as const;
 
 /** Score band thresholds — used for every score colour in the app. */
 export const SCORE_BAND = { good: 80, fair: 62 } as const;
@@ -149,6 +178,16 @@ export function scoreColor(score: number): string {
   if (score >= SCORE_BAND.good) return color.olive;
   if (score >= SCORE_BAND.fair) return color.gold;
   return color.red;
+}
+
+/**
+ * `scoreColor` for text — numbers, letters and labels in the score's band.
+ * The mid band's gold is too light to read on light backgrounds; the others
+ * already pass, so only that one differs.
+ */
+export function scoreTextColor(score: number): string {
+  const c = scoreColor(score);
+  return c === color.gold ? color.goldText : c;
 }
 
 /** Soft tinted background for a score pill / avatar at a given score. */

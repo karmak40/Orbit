@@ -38,6 +38,41 @@ you're testing on a real device for real:
 npx expo run:android   # or: eas build --platform ios (Windows can't build iOS locally)
 ```
 
+## Release builds
+
+Three EAS profiles, each its own app (`app.config.ts`), so they install side by side:
+
+| Profile | App id | Name | Use |
+|---|---|---|---|
+| `production` | `app.orbit.tracker` | Orbit | Google Play (AAB, no INTERNET permission) |
+| `preview` | `app.orbit.tracker.preview` | Orbit (Preview) | APK for testers |
+| `development` | `app.orbit.tracker.dev` | Orbit (Dev) | dev client |
+
+Version codes live on EAS (`appVersionSource: remote`) and only production bumps
+them — `versionCode` in `app.json` only matters for local `expo run:android`
+builds. The user-facing `version` stays in `app.json`.
+
+```bash
+eas build --profile production --platform android
+eas submit --profile production --platform android   # → internal track, draft
+```
+
+`eas submit` needs a Google Play service-account key at
+`secrets/play-service-account.json` (git-ignored — never commit it). Google
+does not accept the very first upload through the API: upload the first AAB by
+hand in Play Console, after that `eas submit` works.
+
+**Before every upload to Play**, run the end-to-end check on an emulator
+against a release build (it erases Orbit's data on that device):
+
+```bash
+npm run e2e:android                          # ~4 min
+npm run e2e:android -- --large-text --dark   # font 200 %, dark system theme
+```
+
+See [e2e/README.md](e2e/README.md) and the device matrix in
+[docs/test-matrix.md](docs/test-matrix.md).
+
 ## Checks
 
 ```bash
@@ -58,6 +93,8 @@ npx expo export --platform ios --output-dir ../orbit-export-check
 | [AGENTS.md](AGENTS.md) | Conventions, file map, and the gotchas actually hit while building this — read before making changes |
 | [docs/01-analysis.md](docs/01-analysis.md) | Why this stack, what the original design prototype got wrong, how the deferred features (AI reflections, friends leaderboard, custom questions) are prepared without being built |
 | [docs/02-architecture.md](docs/02-architecture.md) | How it's built: the four layers, the launch sequence, the schema-driven question system, encryption, navigation |
+| [docs/release-handoff.md](docs/release-handoff.md) | Release prep status: what's done, what's left (yours and the code's), how to verify and resume |
+| [docs/release-audit.html](docs/release-audit.html) | The full release audit table behind it |
 | [design/Dating Tracker.dc.html](design/Dating%20Tracker.dc.html) | The visual and copy source of truth — a design prototype, not runnable app code |
 
 ## Project layout

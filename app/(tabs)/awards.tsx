@@ -44,7 +44,7 @@ export default function AwardsScreen() {
                   <Text
                     style={[
                       styles.levelDotText,
-                      { color: current ? color.goldLight : done ? 'rgba(224,178,90,.8)' : 'rgba(242,236,227,.45)' },
+                      { color: current || done ? color.goldLight : color.onInkSoft },
                     ]}>
                     {l.level}
                   </Text>
@@ -53,7 +53,7 @@ export default function AwardsScreen() {
                   <Text style={styles.levelName}>{t(`level.${l.level}.name`)}</Text>
                   <Text style={styles.levelReq}>{t(`level.${l.level}.req`)}</Text>
                 </View>
-                <Text style={[styles.levelTag, { color: current ? color.goldLight : 'rgba(242,236,227,.4)' }]}>
+                <Text style={[styles.levelTag, { color: current ? color.goldLight : color.onInkSoft }]}>
                   {current ? t('awards.you') : done ? '✓' : ''}
                 </Text>
               </View>
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   levelDot: { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   levelDotText: { ...type.rowTitle, fontSize: 14 },
   levelName: { ...type.rowTitle, color: color.onInk },
-  levelReq: { ...type.metaXs, color: 'rgba(242,236,227,.5)' },
+  levelReq: { ...type.metaXs, color: color.onInkSoft },
   levelTag: { ...type.metaXs, fontFamily: type.rowTitle.fontFamily },
 
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: space.md },
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.xxl },
   badgeTile: { width: '31%', alignItems: 'center', padding: 12 },
   badgeIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
-  badgeName: { ...type.rowTitle, fontSize: 11, color: color.ink, textAlign: 'center' },
+  badgeName: { ...type.rowTitle, fontSize: 12, color: color.ink, textAlign: 'center' },
   badgeSub: { ...type.metaXs, color: color.faint, marginTop: 2, textAlign: 'center' },
 
   weekRow: { flexDirection: 'row', gap: 6, justifyContent: 'space-between', marginBottom: space.md },

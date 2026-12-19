@@ -1,7 +1,9 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { PrivateModal } from '../src/ui/PrivateModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -19,12 +21,16 @@ import { LogDraft, today, useOrbitData } from '../src/data/store';
 import { recentCalendarEvents, type CalendarEventSummary } from '../src/platform/calendar';
 import { DarkButton, PrimaryButton, TextAction } from '../src/ui/Button';
 import { Card, InkCard } from '../src/ui/Card';
+import { ConfirmSheet } from '../src/ui/ConfirmSheet';
 import { Chip, Segmented } from '../src/ui/Chip';
 import { DotScale } from '../src/ui/DotScale';
+import { ErrorToast } from '../src/ui/ErrorToast';
 import { tGradeWord, tVerdictSub, tVerdictTitle, translateEnum } from '../src/ui/i18nHelpers';
+import { storeShotLogDraft } from '../src/dev/storeShots';
 import { PersonSheet, type PersonSheetInput } from '../src/ui/PersonSheet';
 import { ResultTabs, type ResultTab } from '../src/ui/ResultTabs';
 import { color, font, radius, scoreColor, space, type } from '../src/ui/theme';
+import { TourTarget, useTourScroll } from '../src/ui/Tour';
 
 type Mode = 'form' | 'result';
 
@@ -38,7 +44,7 @@ export default function LogScreen() {
 
   const [draft, setDraft] = useState<LogDraft>(() => {
     const fresh = data.freshLogDraft();
-    if (!editing) return fresh;
+    if (!editing) return storeShotLogDraft(fresh) ?? fresh;
     return { personId: editing.personId, activity: editing.activity, answers: { ...fresh.answers, ...editing.answers } };
   });
   // "Other" is a UI mode, not a stored value — `draft.activity` stays a plain
@@ -60,6 +66,42 @@ export default function LogScreen() {
   const [resultTab, setResultTab] = useState<ResultTab>(data.settings.resultStyle);
   const [preview, setPreview] = useState<ReturnType<typeof data.previewProgress> | null>(null);
   const raf = useRef<number | null>(null);
+
+  // Saving: a ref (not state) guards against a second tap landing in the same
+  // frame, before React re-renders the button as disabled — each save mints a
+  // new id, so a double tap used to create a duplicate entry.
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [actionFailed, setActionFailed] = useState(false);
+  const dismissActionFailed = useCallback(() => setActionFailed(false), []);
+
+  // Leaving with unsaved input asks first — Cancel, Android back and the iOS
+  // swipe all go through navigation's `beforeRemove`. Only a successful save
+  // (or a confirmed leave) lets the screen go without asking.
+  const navigation = useNavigation();
+  const tourScroll = useTourScroll('/log');
+  const initialSnapshot = useRef(JSON.stringify({ draft, note: editing?.note ?? '' }));
+  const dirty = JSON.stringify({ draft, note }) !== initialSnapshot.current;
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const allowLeaveRef = useRef(false);
+  const [pendingLeave, setPendingLeave] = useState<{ action: unknown } | null>(null);
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (allowLeaveRef.current || !dirtyRef.current) return;
+      e.preventDefault();
+      setPendingLeave({ action: e.data.action });
+    });
+  }, [navigation]);
+
+  function confirmLeave() {
+    const leave = pendingLeave;
+    setPendingLeave(null);
+    allowLeaveRef.current = true;
+    if (leave) navigation.dispatch(leave.action as Parameters<typeof navigation.dispatch>[0]);
+  }
 
   // `reveal()`'s count-up animation has no natural end-of-life hook of its
   // own — without this, navigating away mid-count-up (Cancel, a fast tap
@@ -128,8 +170,27 @@ export default function LogScreen() {
   }
 
   async function finish() {
-    await data.saveDateLog(draft, { note, day: logDay ?? editing?.day, editingId: editing?.id });
-    router.replace(editing ? { pathname: '/date/[id]', params: { id: editing.id } } : '/');
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      await data.saveDateLog(draft, { note, day: logDay ?? editing?.day, editingId: editing?.id });
+      allowLeaveRef.current = true;
+      router.replace(editing ? { pathname: '/date/[id]', params: { id: editing.id } } : '/');
+    } catch {
+      // The draft is still on screen — nothing is lost, the user can retry.
+      setSaveFailed(true);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  }
+
+  function backToForm() {
+    if (raf.current !== null) cancelAnimationFrame(raf.current);
+    setSaveFailed(false);
+    setMode('form');
   }
 
   function cancel() {
@@ -137,14 +198,19 @@ export default function LogScreen() {
   }
 
   async function handleNewPerson(input: PersonSheetInput) {
-    const p = await data.addPerson(input);
-    setDraft((d) => ({ ...d, personId: p.id }));
-    setPersonSheetOpen(false);
+    try {
+      const p = await data.addPerson(input);
+      setDraft((d) => ({ ...d, personId: p.id }));
+      setPersonSheetOpen(false);
+    } catch {
+      setPersonSheetOpen(false);
+      setActionFailed(true);
+    }
   }
 
   async function openCalendarImport() {
     setCalendarSheetOpen(true);
-    if (calendarEvents === null) setCalendarEvents(await recentCalendarEvents());
+    if (calendarEvents === null) setCalendarEvents(await recentCalendarEvents().catch(() => []));
   }
 
   function importCalendarEvent(event: CalendarEventSummary) {
@@ -187,7 +253,7 @@ export default function LogScreen() {
           contentContainerStyle={styles.resultScroll}
           showsVerticalScrollIndicator={false}>
           <Text style={styles.resultKicker}>
-            {t('result.dateLogged', { name: person?.name ?? t('result.someoneNew') })}
+            {t('result.dateLogged', { name: person?.label ?? t('result.someoneNew') })}
           </Text>
           <Text style={styles.resultTitle}>{title}</Text>
 
@@ -206,7 +272,7 @@ export default function LogScreen() {
 
           <View style={styles.rewardRow}>
             <Card style={styles.rewardCard}>
-              <Text style={[styles.rewardValue, { color: color.gold }]}>+{preview.xp}</Text>
+              <Text style={[styles.rewardValue, { color: color.goldText }]}>+{preview.xp}</Text>
               <Text style={styles.rewardLabel}>{t('result.xpEarned')}</Text>
             </Card>
             <Card style={styles.rewardCard}>
@@ -228,24 +294,34 @@ export default function LogScreen() {
           ) : null}
 
           <View style={{ marginTop: space.xl }}>
-            <DarkButton label={t('result.saveToJournal')} onPress={finish} />
+            <DarkButton label={t('result.saveToJournal')} onPress={finish} disabled={saving} />
           </View>
+          {saveFailed ? (
+            <Text style={styles.errorText} accessibilityRole="alert">
+              {t('result.saveFailed')}
+            </Text>
+          ) : null}
           <View style={{ alignItems: 'center', marginTop: space.md }}>
-            <TextAction label={t('result.done')} onPress={finish} color={color.faint} />
+            <TextAction label={t('result.backToEdit')} onPress={backToForm} color={color.textSoft} />
           </View>
         </ScrollView>
       </View>
     );
   }
 
+  // KeyboardAvoidingView, not ScrollView's automaticallyAdjustKeyboardInsets:
+  // that one is iOS-only, and with edge-to-edge (SDK 54) Android no longer
+  // resizes the window for the keyboard — the note field sat under it and
+  // people typed blind. The scroll view shrinks, and Android scrolls the
+  // focused field into what's left.
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space.sm }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { paddingTop: insets.top + space.sm }]}>
       <ScrollView
+        {...tourScroll}
         style={{ flex: 1 }}
         contentContainerStyle={styles.formScroll}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets>
+        keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <TextAction label={t('log.cancel')} onPress={cancel} color={color.faint} />
           <Text style={styles.kicker}>{editing ? t('log.editing') : t('log.newEntry')}</Text>
@@ -267,70 +343,76 @@ export default function LogScreen() {
           </View>
         ) : null}
 
-        <Text style={styles.label}>{t('log.whoDidYouSee')}</Text>
-        <View style={styles.wrap}>
-          {data.people.map((p) => (
-            <Chip
-              key={p.id}
-              label={p.name}
-              selected={draft.personId === p.id}
-              onPress={() => setDraft((d) => ({ ...d, personId: p.id }))}
-            />
-          ))}
-          <Chip label={t('log.newPersonChip')} tone="gold" selected={false} onPress={() => setPersonSheetOpen(true)} />
-        </View>
+        <TourTarget id="log.who">
+            <Text style={styles.label}>{t('log.whoDidYouSee')}</Text>
+            <View style={styles.wrap}>
+              {data.people.map((p) => (
+                <Chip
+                  key={p.id}
+                  label={p.label}
+                  selected={draft.personId === p.id}
+                  onPress={() => setDraft((d) => ({ ...d, personId: p.id }))}
+                />
+              ))}
+              <Chip label={t('log.newPersonChip')} tone="gold" selected={false} onPress={() => setPersonSheetOpen(true)} />
+            </View>
+        </TourTarget>
 
-        <Text style={styles.label}>{t('log.whereWhat')}</Text>
-        <View style={styles.wrap}>
-          {ACTIVITIES.map((a) => (
-            <Chip
-              key={a}
-              label={translateEnum(t, 'activity', ACTIVITIES, a)}
-              tone="gold"
-              selected={!otherActivity && draft.activity === a}
-              onPress={() => {
-                setOtherActivity(false);
-                setDraft((d) => ({ ...d, activity: a }));
-              }}
-            />
-          ))}
-          <Chip
-            label={t('log.otherActivity')}
-            tone="gold"
-            selected={otherActivity}
-            onPress={() => {
-              setOtherActivity(true);
-              setDraft((d) => ({ ...d, activity: ACTIVITIES.includes(d.activity as (typeof ACTIVITIES)[number]) ? '' : d.activity }));
-            }}
-          />
-        </View>
-        {otherActivity ? (
-          <TextInput
-            value={draft.activity ?? ''}
-            onChangeText={(activity) => setDraft((d) => ({ ...d, activity }))}
-            placeholder={t('log.otherActivityPlaceholder')}
-            placeholderTextColor={color.faint}
-            autoFocus
-            style={styles.otherInput}
-          />
-        ) : null}
+        <TourTarget id="log.where">
+            <Text style={styles.label}>{t('log.whereWhat')}</Text>
+            <View style={styles.wrap}>
+              {ACTIVITIES.map((a) => (
+                <Chip
+                  key={a}
+                  label={translateEnum(t, 'activity', ACTIVITIES, a)}
+                  tone="gold"
+                  selected={!otherActivity && draft.activity === a}
+                  onPress={() => {
+                    setOtherActivity(false);
+                    setDraft((d) => ({ ...d, activity: a }));
+                  }}
+                />
+              ))}
+              <Chip
+                label={t('log.otherActivity')}
+                tone="gold"
+                selected={otherActivity}
+                onPress={() => {
+                  setOtherActivity(true);
+                  setDraft((d) => ({ ...d, activity: ACTIVITIES.includes(d.activity as (typeof ACTIVITIES)[number]) ? '' : d.activity }));
+                }}
+              />
+            </View>
+            {otherActivity ? (
+              <TextInput
+                value={draft.activity ?? ''}
+                onChangeText={(activity) => setDraft((d) => ({ ...d, activity }))}
+                placeholder={t('log.otherActivityPlaceholder')}
+                placeholderTextColor={color.faint}
+                autoFocus
+                style={styles.otherInput}
+              />
+            ) : null}
+        </TourTarget>
 
-        <Card style={{ gap: 20 }}>
-          {scales.map((q) => {
-            const a = answerOf(q.id);
-            const value = a?.kind === 'scale5' ? a.value : 0;
-            const label = t(`question.${q.id}.label`);
-            return (
-              <View key={q.id} style={{ gap: 11 }}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.rowLabel}>{label}</Text>
-                  <Text style={styles.rowHint}>{t(`question.${q.id}.hint`)}</Text>
-                </View>
-                <DotScale label={label} value={value} onChange={(v) => setScale(q.id, v)} />
-              </View>
-            );
-          })}
-        </Card>
+        <TourTarget id="log.scales">
+            <Card style={{ gap: 20 }}>
+              {scales.map((q) => {
+                const a = answerOf(q.id);
+                const value = a?.kind === 'scale5' ? a.value : 0;
+                const label = t(`question.${q.id}.label`);
+                return (
+                  <View key={q.id} style={{ gap: 11 }}>
+                    <View style={styles.rowBetween}>
+                      <Text style={styles.rowLabel}>{label}</Text>
+                      <Text style={styles.rowHint}>{t(`question.${q.id}.hint`)}</Text>
+                    </View>
+                    <DotScale label={label} value={value} onChange={(v) => setScale(q.id, v)} />
+                  </View>
+                );
+              })}
+            </Card>
+        </TourTarget>
 
         {qEnabled[QUESTION_IDS.mood] ? <MoodCard draft={draft} onChange={setMood} /> : null}
 
@@ -401,25 +483,42 @@ export default function LogScreen() {
       </ScrollView>
 
       <View style={[styles.sticky, { paddingBottom: insets.bottom + space.lg }]}>
-        <PrimaryButton
-          label={canReveal ? t('log.revealResult') : blocker === 'person' ? t('log.pickWhoYouSaw') : t('log.rateFirstTwo')}
-          onPress={reveal}
-          disabled={!canReveal}
-        />
+        <TourTarget id="log.reveal" pinned>
+            <PrimaryButton
+              label={canReveal ? t('log.revealResult') : blocker === 'person' ? t('log.pickWhoYouSaw') : t('log.rateFirstTwo')}
+              onPress={reveal}
+              disabled={!canReveal}
+            />
+        </TourTarget>
       </View>
 
       <PersonSheet visible={personSheetOpen} onCancel={() => setPersonSheetOpen(false)} onSave={handleNewPerson} />
 
+      <ConfirmSheet
+        visible={pendingLeave !== null}
+        title={t('log.leaveConfirm.title')}
+        body={t('log.leaveConfirm.body')}
+        cta={t('log.leaveConfirm.cta')}
+        onConfirm={confirmLeave}
+        onCancel={() => setPendingLeave(null)}
+      />
+      <ErrorToast message={actionFailed ? t('common.actionFailed') : null} onDismiss={dismissActionFailed} />
+
       {/* animationType="none": see the PersonSheet/ConfirmSheet fix — RN Web's
           fade/slide transitions depend on a native animationend event that
           doesn't always fire, leaving a sheet stuck open or never appearing. */}
-      <Modal
+      <PrivateModal
         visible={calendarSheetOpen}
         animationType="none"
         transparent
         onRequestClose={() => setCalendarSheetOpen(false)}>
         <View style={styles.calendarBackdrop}>
-          <Pressable style={StyleSheet.absoluteFillObject} onPress={() => setCalendarSheetOpen(false)} accessibilityRole="button" />
+          <Pressable
+            style={StyleSheet.absoluteFillObject}
+            onPress={() => setCalendarSheetOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
+          />
           <View style={styles.calendarSheet}>
             <View style={styles.grabber} />
             <Text style={styles.calendarSheetTitle}>{t('log.calendarSheetTitle')}</Text>
@@ -446,8 +545,8 @@ export default function LogScreen() {
             </ScrollView>
           </View>
         </View>
-      </Modal>
-    </View>
+      </PrivateModal>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -485,11 +584,13 @@ function moodAfterOf(a: Answer | undefined): number {
 }
 
 const styles = StyleSheet.create({
+  errorText: { ...type.metaSm, color: color.red, textAlign: 'center', marginTop: space.md },
+
   root: { flex: 1, backgroundColor: color.surface },
   formScroll: { paddingHorizontal: space.gutter, flexGrow: 1 },
   resultScroll: { paddingHorizontal: space.gutter, alignItems: 'center', flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sm },
-  kicker: { ...type.sectionLabel, color: color.gold },
+  kicker: { ...type.sectionLabel, color: color.goldText },
   title: { ...type.title, color: color.ink, marginBottom: 2 },
   sub: { ...type.meta, color: color.faint, marginBottom: space.xl },
   label: { ...type.label, color: color.ink, marginBottom: space.md },
@@ -533,10 +634,10 @@ const styles = StyleSheet.create({
   },
   loggingForText: { ...type.metaSm, color: color.muted },
   resetToTodayText: { ...type.action, color: color.red },
-  calendarBackdrop: { flex: 1, backgroundColor: 'rgba(20,16,13,.5)', justifyContent: 'flex-end' },
+  calendarBackdrop: { flex: 1, backgroundColor: color.backdrop, justifyContent: 'flex-end' },
   calendarSheet: {
     maxHeight: '70%',
-    backgroundColor: '#f7f2ea',
+    backgroundColor: color.sheet,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     paddingHorizontal: space.gutter,
@@ -563,7 +664,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.gutter,
     paddingTop: space.lg,
   },
-  resultKicker: { ...type.kicker, color: color.gold, marginTop: space.md, marginBottom: space.sm },
+  resultKicker: { ...type.kicker, color: color.goldText, marginTop: space.md, marginBottom: space.sm },
   resultTitle: { ...type.titleSm, color: color.ink, marginBottom: space.xl, textAlign: 'center' },
   rewardRow: { flexDirection: 'row', gap: space.md, width: '100%', marginTop: space.xxl, marginBottom: space.sm },
   rewardCard: { flex: 1, alignItems: 'flex-start' },
@@ -571,6 +672,6 @@ const styles = StyleSheet.create({
   rewardLabel: { ...type.metaXs, color: color.faint, letterSpacing: 0.6, marginTop: 3 },
   badgeCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, width: '100%', marginTop: space.md },
   badgeGlyph: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(200,145,47,.2)', alignItems: 'center', justifyContent: 'center' },
-  badgeKicker: { ...type.metaXs, letterSpacing: 1, color: color.gold, textTransform: 'uppercase' },
+  badgeKicker: { ...type.metaXs, letterSpacing: 1, color: color.goldLight, textTransform: 'uppercase' },
   badgeName: { ...type.titleSm, fontSize: 19, color: color.onInk, marginTop: 2 },
 });

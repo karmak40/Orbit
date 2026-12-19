@@ -1,23 +1,31 @@
 {
   "cli": {
     "version": ">= 13.0.0",
-    "appVersionSource": "local"
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": { "APP_VARIANT": "development" }
     },
     "preview": {
       "distribution": "internal",
-      "channel": "preview"
+      "env": { "APP_VARIANT": "preview" },
+      "android": { "buildType": "apk" }
     },
     "production": {
       "autoIncrement": true,
-      "channel": "production"
+      "env": { "APP_VARIANT": "production" }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./secrets/play-service-account.json",
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    }
   }
 }

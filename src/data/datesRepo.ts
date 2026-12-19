@@ -68,11 +68,16 @@ export type NewDateLog = {
   score: number;
   note?: string;
   answers: Answers;
+  /** Only for a restore (S7): keeps the original timestamps instead of "now". */
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export async function createDateLog(input: NewDateLog): Promise<DateLog> {
   const db = await getDb();
   const now = new Date().toISOString();
+  const createdAt = input.createdAt ?? now;
+  const updatedAt = input.updatedAt ?? createdAt;
   const [noteEnc, answersEnc] = await Promise.all([
     encryptOptional(input.note ?? ''),
     encryptField(JSON.stringify(input.answers)),
@@ -87,8 +92,8 @@ export async function createDateLog(input: NewDateLog): Promise<DateLog> {
     input.score,
     noteEnc,
     answersEnc,
-    now,
-    now
+    createdAt,
+    updatedAt
   );
   return {
     id: input.id,
@@ -98,8 +103,8 @@ export async function createDateLog(input: NewDateLog): Promise<DateLog> {
     score: input.score,
     note: input.note ?? '',
     answers: input.answers,
-    createdAt: now,
-    updatedAt: now,
+    createdAt,
+    updatedAt,
   };
 }
 

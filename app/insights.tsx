@@ -7,13 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_DATES_FOR_PATTERNS, MIN_DATES_FOR_REFLECTIONS } from '../src/core/features';
 import { LocalHeuristicInsights, localReflect } from '../src/core/insightHeuristics';
 import { buildInsightsData, buildReflectionInput } from '../src/core/insights';
-import { ACTIVITIES, GREEN_FLAGS, RED_FLAGS } from '../src/core/model';
+import { GREEN_FLAGS, RED_FLAGS } from '../src/core/model';
 import { today, useOrbitData } from '../src/data/store';
 import { BackButton } from '../src/ui/BackButton';
 import { Card } from '../src/ui/Card';
-import { tReflectionText, translateEnum } from '../src/ui/i18nHelpers';
+import { tActivity, translateEnum, tReflectionText } from '../src/ui/i18nHelpers';
 import { TrendChart } from '../src/ui/TrendChart';
-import { alpha, color, radius, scoreColor, space, type } from '../src/ui/theme';
+import { alpha, color, radius, scoreColor, scoreTextColor, space, type } from '../src/ui/theme';
 
 export default function InsightsScreen() {
   const router = useRouter();
@@ -135,8 +135,8 @@ export default function InsightsScreen() {
               {insights.byActivity.map((a) => (
                 <View key={a.activity}>
                   <View style={styles.barRow}>
-                    <Text style={styles.barLabel}>{translateEnum(t, 'activity', ACTIVITIES, a.activity)}</Text>
-                    <Text style={[styles.barScore, { color: scoreColor(a.score) }]}>{a.score}</Text>
+                    <Text style={styles.barLabel}>{tActivity(t, a.activity)}</Text>
+                    <Text style={[styles.barScore, { color: scoreTextColor(a.score) }]}>{a.score}</Text>
                   </View>
                   <View style={styles.barTrack}>
                     <View
@@ -158,7 +158,7 @@ export default function InsightsScreen() {
             <View style={styles.dimGrid}>
               {insights.dimensionAverages.map((d) => (
                 <View key={d.questionId} style={styles.dimTile}>
-                  <Text style={[styles.dimValue, { color: scoreColor(d.value * 20) }]}>{d.value.toFixed(1)}</Text>
+                  <Text style={[styles.dimValue, { color: scoreTextColor(d.value * 20) }]}>{d.value.toFixed(1)}</Text>
                   <Text style={styles.dimLabel}>{t(`question.${d.questionId}.label`)}</Text>
                 </View>
               ))}
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   },
   reflectionKickerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: color.gold },
-  reflectionKicker: { ...type.kicker, color: color.gold },
+  reflectionKicker: { ...type.kicker, color: color.goldLight },
   reflectionBody: { ...type.quoteLg, color: color.onInk, marginBottom: space.md },
   reflectionSuggestion: { ...type.bodyXs, color: color.onInkSoft, marginBottom: space.lg },
   reflectionButtons: { flexDirection: 'row', gap: space.sm },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   dimGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   dimTile: { width: '45%' },
   dimValue: { ...type.metricSm },
-  dimLabel: { ...type.rowTitle, fontSize: 11, color: color.faint, marginTop: 3 },
+  dimLabel: { ...type.rowTitle, fontSize: 12, color: color.faint, marginTop: 3 },
 
   flagRow: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
   flagCard: { flex: 1 },

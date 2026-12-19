@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
-  Modal,
+  KeyboardAvoidingView,
   PanResponder,
   Pressable,
   ScrollView,
@@ -11,6 +11,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
+
+import { PrivateModal } from './PrivateModal';
 
 import { SOURCES, STATUSES, type StatusId } from '../core/model';
 import { DarkButton, GhostButton, TextAction } from './Button';
@@ -96,7 +98,7 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
   const canSave = draft.name.trim().length > 0;
 
   return (
-    <Modal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
+    <PrivateModal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
       {/*
         The backdrop and the sheet are siblings, not parent/child — a tap
         inside the sheet (including on a TextInput) must never be able to
@@ -109,7 +111,12 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
         sheet paints over the backdrop in the region it occupies, so nothing
         underneath it ever receives the tap.
       */}
-      <View style={styles.root}>
+      {/* 'padding' on both platforms: the app is edge-to-edge (SDK 54), so on
+          Android the modal's window no longer shrinks for the keyboard, and
+          ScrollView's automaticallyAdjustKeyboardInsets is iOS-only. Without
+          this the note field and "Add person" sat under the keyboard and
+          couldn't be scrolled out from under it. */}
+      <KeyboardAvoidingView style={styles.root} behavior="padding">
         <Pressable
           style={StyleSheet.absoluteFillObject}
           onPress={onCancel}
@@ -123,8 +130,7 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
           <View style={styles.scrollWrap}>
             <ScrollView
               showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets>
+              keyboardShouldPersistTaps="handled">
               <View style={styles.header}>
               <TextAction label={t('common.cancel')} onPress={onCancel} color={color.faint} />
               <Text style={styles.kicker}>{initial ? t('personSheet.editPerson') : t('personSheet.newPerson')}</Text>
@@ -203,13 +209,13 @@ export function PersonSheet({ visible, initial, onCancel, onSave, onDelete }: Pe
             </ScrollView>
           </View>
         </Animated.View>
-      </View>
-    </Modal>
+      </KeyboardAvoidingView>
+    </PrivateModal>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: 'rgba(20,16,13,.5)', justifyContent: 'flex-end' },
+  root: { flex: 1, backgroundColor: color.backdrop, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '88%',
     backgroundColor: color.surface,
@@ -219,10 +225,11 @@ const styles = StyleSheet.create({
     paddingBottom: space.gutter,
   },
   dragZone: { paddingVertical: space.md, alignItems: 'center' },
-  scrollWrap: { flex: 1 },
+  // flexShrink, not flex: 1 — the sheet has only a maxHeight, so flex: 1 collapses this to zero height on Android (the sheet showed nothing but its grabber).
+  scrollWrap: { flexShrink: 1 },
   grabber: { width: 38, height: 4, borderRadius: radius.pill, backgroundColor: color.cardBorderStrong },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.lg },
-  kicker: { ...type.sectionLabel, color: color.gold },
+  kicker: { ...type.sectionLabel, color: color.goldText },
   nameInput: {
     backgroundColor: color.card,
     borderWidth: 1.5,

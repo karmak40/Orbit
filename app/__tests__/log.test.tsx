@@ -7,9 +7,12 @@ import i18n from '../../src/i18n';
 
 const mockRouter = { replace: jest.fn(), back: jest.fn(), push: jest.fn() };
 
+const mockNavigation = { addListener: jest.fn(() => () => {}), dispatch: jest.fn() };
+
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => ({}),
+  useNavigation: () => mockNavigation,
 }));
 
 jest.mock('../../src/platform/calendar', () => ({
@@ -65,6 +68,7 @@ function freshDraft() {
 const PERSON = {
   id: 'p1',
   name: 'Alex',
+  label: 'Alex',
   source: 'IRL',
   status: 'talking' as const,
   note: '',
@@ -150,6 +154,49 @@ describe('Log → Result → Save — the one path the whole app is for', () => 
     expect(opts).toEqual({ note: '', day: undefined, editingId: undefined });
 
     expect(mockRouter.replace).toHaveBeenCalledWith('/');
+  });
+
+  function revealWithAlex() {
+    render(<LogScreen />);
+    fireEvent.press(screen.getByText('Alex'));
+    fireEvent.press(screen.getByLabelText('Chemistry: 4 of 5'));
+    fireEvent.press(screen.getByLabelText('Conversation: 5 of 5'));
+    jest.useFakeTimers();
+    act(() => {
+      fireEvent.press(screen.getByRole('button', { name: 'Reveal my result →' }));
+      jest.advanceTimersByTime(1000);
+    });
+    jest.useRealTimers();
+  }
+
+  test('a double tap on Save writes the date once', async () => {
+    let resolveSave: () => void = () => {};
+    saveDateLog.mockImplementationOnce(
+      () => new Promise((resolve) => { resolveSave = () => resolve({ log: {} as never, newBadges: [] }); })
+    );
+    revealWithAlex();
+
+    const save = screen.getByRole('button', { name: 'Save to journal' });
+    await act(async () => {
+      fireEvent.press(save);
+      fireEvent.press(save);
+    });
+    await act(async () => resolveSave());
+
+    expect(saveDateLog).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failed save keeps the result on screen and says so, instead of failing silently', async () => {
+    saveDateLog.mockRejectedValueOnce(new Error('SQLITE_BUSY'));
+    revealWithAlex();
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Save to journal' }));
+    });
+
+    expect(screen.getByText("Couldn't save. Your entry is still here — try again.")).toBeTruthy();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Save to journal' })).toBeTruthy();
   });
 
   test('unmounting mid-reveal cancels the in-flight animation frame', () => {

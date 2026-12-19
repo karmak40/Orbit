@@ -4,6 +4,14 @@ import { alpha, color, radius, type } from './theme';
 
 export type ChipTone = 'coral' | 'gold' | 'green' | 'red';
 
+/** Label colour of a selected chip — the readable shade of its tone. */
+const TONE_TEXT: Record<ChipTone, string> = {
+  coral: color.coralText,
+  gold: color.goldText,
+  green: color.olive,
+  red: color.red,
+};
+
 const TONE_COLOR: Record<ChipTone, string> = {
   coral: color.coral,
   gold: color.gold,
@@ -33,7 +41,7 @@ export function Chip({
         styles.chip,
         { borderColor: selected ? c : color.cardBorderStrong, backgroundColor: selected ? alpha(c, 0.1) : 'transparent' },
       ]}>
-      <Text style={[styles.label, { color: selected ? c : color.textMuted }]}>{label}</Text>
+      <Text style={[styles.label, { color: selected ? TONE_TEXT[tone] : color.textMuted }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -68,7 +76,7 @@ export function Segmented({
               styles.segment,
               { borderColor: selected ? c : color.cardBorder, backgroundColor: selected ? alpha(c, 0.1) : 'transparent' },
             ]}>
-            <Text style={[styles.segLabel, { color: selected ? c : color.textMuted }]}>{renderLabel(opt)}</Text>
+            <Text style={[styles.segLabel, { color: selected ? TONE_TEXT[tone] : color.textMuted }]}>{renderLabel(opt)}</Text>
           </Pressable>
         );
       })}

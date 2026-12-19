@@ -4,17 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MIN_DATES_FOR_PATTERNS } from '../../src/core/features';
+import { shouldOfferReminders } from '../../src/core/model';
 import { localReflect } from '../../src/core/insightHeuristics';
 import { buildReflectionInput } from '../../src/core/insights';
-import { ACTIVITIES } from '../../src/core/model';
 import { BADGES } from '../../src/core/progress';
 import { dayLabel } from '../../src/core/selectors';
 import { useOrbitData } from '../../src/data/store';
+import { scheduleWeeklyReflection, schedulePostDateNudge } from '../../src/platform/notifications';
 import { PrimaryButton } from '../../src/ui/Button';
 import { Card, InkCard } from '../../src/ui/Card';
-import { tReflectionText, translateEnum } from '../../src/ui/i18nHelpers';
+import { tActivity, translateEnum, tReflectionText } from '../../src/ui/i18nHelpers';
 import { Screen } from '../../src/ui/Screen';
-import { alpha, color, radius, scoreColor, space, type } from '../../src/ui/theme';
+import { TourTarget } from '../../src/ui/Tour';
+import { alpha, color, fontScaleCap, radius, scoreColor, scoreTextColor, space, type } from '../../src/ui/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -30,16 +32,31 @@ export default function HomeScreen() {
   return (
     <Screen>
       <View style={styles.headerRow}>
-        <View>
+        <View style={styles.headerText}>
           <Text style={styles.dateLabel}>{dateHeading}</Text>
           <Text style={styles.greeting}>{greeting}</Text>
         </View>
-        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={t('nav.settings')} style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </Pressable>
+        <TourTarget id="home.settings" style={{ borderRadius: 999 }}>
+          <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={t('nav.settings')} style={styles.avatar}>
+            <Text style={styles.avatarText} maxFontSizeMultiplier={fontScaleCap.fixed}>{initial}</Text>
+          </Pressable>
+        </TourTarget>
       </View>
 
-      {data.nudgeVisible && data.dates.length > 0 ? (
+      {data.demoActive ? (
+        <Card style={styles.demo} testID="demo-banner">
+          <Text style={styles.nudgeTitle}>{t('home.demo.title')}</Text>
+          <Text style={styles.nudgeBody}>{t('home.demo.body')}</Text>
+          <View style={styles.nudgeButtons}>
+            <Pressable onPress={data.clearDemo} accessibilityRole="button" style={styles.nudgeDismiss}>
+              <Text style={styles.nudgeDismissText}>{t('home.demo.clear')}</Text>
+            </Pressable>
+          </View>
+        </Card>
+      ) : null}
+
+      {/* The post-date nudge asks about the latest date — never about a sample person. */}
+      {data.nudgeVisible && !data.demoActive && data.dates.length > 0 ? (
         <Card style={styles.nudge}>
           <Text style={styles.nudgeTitle}>{t('home.nudge.title', { name: data.dates[0].personName })}</Text>
           <Text style={styles.nudgeBody}>{t('home.nudge.body')}</Text>
@@ -53,6 +70,8 @@ export default function HomeScreen() {
           </View>
         </Card>
       ) : null}
+
+      {shouldOfferReminders(data.settings, data.dates.length, data.demoActive) ? <ReminderOffer /> : null}
 
       {!data.hasData ? (
         <EmptyHome onLog={() => router.push('/log')} onDemo={data.fillDemo} />
@@ -71,12 +90,14 @@ function EmptyHome({ onLog, onDemo }: { onLog: () => void; onDemo: () => void })
     <View>
       <InkCard style={{ alignItems: 'center', marginBottom: space.lg }}>
         <View style={styles.levelBadgeDashed}>
-          <Text style={styles.levelBadgeDashedText}>1</Text>
+          <Text style={styles.levelBadgeDashedText} maxFontSizeMultiplier={fontScaleCap.fixed}>1</Text>
         </View>
         <Text style={styles.emptyTitle}>{t('home.empty.title')}</Text>
         <Text style={styles.emptyBody}>{t('home.empty.body')}</Text>
       </InkCard>
-      <PrimaryButton label={t('home.empty.cta')} onPress={onLog} />
+      <TourTarget id="home.log">
+          <PrimaryButton label={t('home.empty.cta')} onPress={onLog} />
+      </TourTarget>
 
       <Text style={styles.sectionLabel}>{t('home.empty.unlocksHeading')}</Text>
       <View style={{ gap: space.sm }}>
@@ -123,61 +144,65 @@ function PopulatedHome() {
 
   return (
     <View>
-      <InkCard style={{ marginBottom: space.md }}>
-        <View style={styles.levelRow}>
-          <View>
-            <Text style={styles.levelKicker}>{t('home.levelKicker', { level: data.level.level })}</Text>
-            <Text style={styles.levelName}>{t(`level.${data.level.level}.name`)}</Text>
+      <TourTarget id="home.progress">
+        <InkCard style={{ marginBottom: space.md }}>
+          <View style={styles.levelRow}>
+            <View style={styles.headerText}>
+              <Text style={styles.levelKicker}>{t('home.levelKicker', { level: data.level.level })}</Text>
+              <Text style={styles.levelName}>{t(`level.${data.level.level}.name`)}</Text>
+            </View>
+            <View style={styles.levelDial}>
+              <Text style={styles.levelDialText} maxFontSizeMultiplier={fontScaleCap.fixed}>{data.level.level}</Text>
+            </View>
           </View>
-          <View style={styles.levelDial}>
-            <Text style={styles.levelDialText}>{data.level.level}</Text>
+          <View style={{ marginTop: space.lg }}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.levelXp}>{t('home.xp', { xp: data.xp })}</Text>
+              <Text style={styles.levelXp}>
+                {data.level.nextXp
+                  ? t('home.nextLevelXp', { xp: data.level.nextXp, level: data.level.level + 1 })
+                  : t('home.maxLevel')}
+              </Text>
+            </View>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.round(data.level.fill * 100)}%` }]} />
+            </View>
           </View>
-        </View>
-        <View style={{ marginTop: space.lg }}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.levelXp}>{t('home.xp', { xp: data.xp })}</Text>
-            <Text style={styles.levelXp}>
-              {data.level.nextXp
-                ? t('home.nextLevelXp', { xp: data.level.nextXp, level: data.level.level + 1 })
-                : t('home.maxLevel')}
-            </Text>
-          </View>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.round(data.level.fill * 100)}%` }]} />
-          </View>
-        </View>
-      </InkCard>
+        </InkCard>
 
-      <View style={styles.statRow}>
-        <Card style={{ flex: 1 }}>
-          <Text style={styles.statKicker}>{t('home.datingScore')}</Text>
-          <View style={styles.rowBaseline}>
-            <Text style={styles.statValue}>{datingScore}</Text>
-            <Text style={[styles.statDelta, { color: trendUp ? color.olive : color.faint }]}>{trendUp ? '▲' : '—'}</Text>
-          </View>
-          <Text style={styles.statSub}>{t('home.datesLogged', { count: data.dates.length })}</Text>
-        </Card>
-        <Card style={{ flex: 1 }}>
-          <Text style={styles.statKicker}>{t('home.streak')}</Text>
-          <View style={styles.rowBaseline}>
-            <Text style={styles.statValue}>{data.streakWeeks}</Text>
-            <Text style={[styles.statDelta, { color: color.red }]}>{t('home.weeks')}</Text>
-          </View>
-          <Text style={styles.statSub}>{data.streakWeeks > 0 ? t('home.streakActiveSub') : t('home.streakInactiveSub')}</Text>
-        </Card>
-      </View>
+        <View style={styles.statRow}>
+          <Card style={{ flex: 1 }}>
+            <Text style={styles.statKicker}>{t('home.datingScore')}</Text>
+            <View style={styles.rowBaseline}>
+              <Text style={styles.statValue}>{datingScore}</Text>
+              <Text style={[styles.statDelta, { color: trendUp ? color.olive : color.faint }]}>{trendUp ? '▲' : '—'}</Text>
+            </View>
+            <Text style={styles.statSub}>{t('home.datesLogged', { count: data.dates.length })}</Text>
+          </Card>
+          <Card style={{ flex: 1 }}>
+            <Text style={styles.statKicker}>{t('home.streak')}</Text>
+            <View style={styles.rowBaseline}>
+              <Text style={styles.statValue}>{data.streakWeeks}</Text>
+              <Text style={[styles.statDelta, { color: color.red }]}>{t('home.weeks', { count: data.streakWeeks })}</Text>
+            </View>
+            <Text style={styles.statSub}>{data.streakWeeks > 0 ? t('home.streakActiveSub') : t('home.streakInactiveSub')}</Text>
+          </Card>
+        </View>
+      </TourTarget>
 
       <View style={{ marginTop: space.lg }}>
-        <PrimaryButton
-          label={t('home.logCta')}
-          sub={t('home.logCtaSub')}
-          onPress={() => router.push('/log')}
-          trailing={
-            <View style={styles.plusCircle}>
-              <Text style={styles.plusText}>+</Text>
-            </View>
-          }
-        />
+        <TourTarget id="home.log">
+          <PrimaryButton
+            label={t('home.logCta')}
+            sub={t('home.logCtaSub')}
+            onPress={() => router.push('/log')}
+            trailing={
+              <View style={styles.plusCircle}>
+                <Text style={styles.plusText}>+</Text>
+              </View>
+            }
+          />
+        </TourTarget>
       </View>
 
       <View style={styles.sectionHeader}>
@@ -199,11 +224,11 @@ function PopulatedHome() {
             <View style={{ flex: 1 }}>
               <Text style={styles.dateName}>{d.personName}</Text>
               <Text style={styles.dateMeta}>
-                {translateEnum(t, 'activity', ACTIVITIES, d.activity)} · {dayLabel(d.day, i18n.language)}
+                {tActivity(t, d.activity)} · {dayLabel(d.day, i18n.language)}
               </Text>
             </View>
             <View style={[styles.pill, { backgroundColor: alpha(scoreColor(d.score), 0.12) }]}>
-              <Text style={[styles.pillText, { color: scoreColor(d.score) }]}>{d.score}</Text>
+              <Text style={[styles.pillText, { color: scoreTextColor(d.score) }]}>{d.score}</Text>
             </View>
           </Pressable>
         ))}
@@ -247,8 +272,50 @@ function PopulatedHome() {
   );
 }
 
+/**
+ * Asks about reminders once, after the first date the user logged (U9). The
+ * system permission prompt only appears after "Yes" — so it arrives with an
+ * explanation, at a moment the answer is obvious, instead of at first launch.
+ */
+function ReminderOffer() {
+  const data = useOrbitData();
+  const { t } = useTranslation();
+
+  async function accept() {
+    const postDate = await schedulePostDateNudge({ title: t('notifications.postDateNudge.title'), body: t('notifications.postDateNudge.body') });
+    const weekly =
+      postDate &&
+      (await scheduleWeeklyReflection({ title: t('notifications.weeklyReflection.title'), body: t('notifications.weeklyReflection.body') }));
+    await data.saveSettings({
+      remindersOfferedAt: new Date().toISOString(),
+      reminders: { ...data.settings.reminders, postDate, weekly },
+    });
+  }
+
+  function decline() {
+    void data.saveSettings({ remindersOfferedAt: new Date().toISOString() });
+  }
+
+  return (
+    <Card style={styles.nudge}>
+      <Text style={styles.nudgeTitle}>{t('home.reminderOffer.title')}</Text>
+      <Text style={styles.nudgeBody}>{t('home.reminderOffer.body')}</Text>
+      <View style={styles.nudgeButtons}>
+        <Pressable onPress={accept} accessibilityRole="button" style={styles.nudgeCta}>
+          <Text style={styles.nudgeCtaText}>{t('home.reminderOffer.yes')}</Text>
+        </Pressable>
+        <Pressable onPress={decline} accessibilityRole="button" style={styles.nudgeDismiss}>
+          <Text style={styles.nudgeDismissText}>{t('home.reminderOffer.no')}</Text>
+        </Pressable>
+      </View>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   loading: { ...type.body, color: color.muted, textAlign: 'center', marginTop: 40 },
+  /** Text beside a fixed-size circle: shrinks and wraps instead of running under it. */
+  headerText: { flex: 1, marginRight: space.md },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: space.xl },
   dateLabel: { ...type.meta, color: color.faint },
   greeting: { ...type.screenTitle, color: color.ink, marginTop: 3 },
@@ -256,9 +323,10 @@ const styles = StyleSheet.create({
   avatarText: { ...type.rowTitleLg, color: color.muted },
 
   nudge: { backgroundColor: '#fdf3e8', borderColor: 'rgba(200,145,47,.35)', marginBottom: space.md },
+  demo: { borderStyle: 'dashed', borderColor: color.cardBorderDashed, marginBottom: space.md },
   nudgeTitle: { ...type.rowTitleLg, color: color.ink },
   nudgeBody: { ...type.meta, color: color.muted, marginTop: 2 },
-  nudgeButtons: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
+  nudgeButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
   nudgeCta: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: color.gold },
   nudgeCtaText: { ...type.buttonSm, color: '#fff' },
   nudgeDismiss: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1.5, borderColor: color.cardBorderStrong },
@@ -281,11 +349,12 @@ const styles = StyleSheet.create({
   demoLink: { ...type.action, color: color.red },
 
   levelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  levelKicker: { ...type.metaSm, letterSpacing: 1, textTransform: 'uppercase', color: color.gold },
+  levelKicker: { ...type.metaSm, letterSpacing: 1, textTransform: 'uppercase', color: color.goldLight },
   levelName: { ...type.titleSm, color: color.onInk, marginTop: 2 },
   levelDial: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(200,145,47,.16)', borderWidth: 1.5, borderColor: 'rgba(200,145,47,.5)', alignItems: 'center', justifyContent: 'center' },
   levelDialText: { ...type.rowTitleLg, fontSize: 20, color: color.goldLight },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7 },
+  // Wraps instead of colliding when large type makes the two labels wider than the card.
+  rowBetween: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space.md, marginBottom: 7 },
   levelXp: { ...type.metaSm, color: color.onInkSoft },
   track: { height: 8, backgroundColor: color.onInkTrack, borderRadius: 99, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: color.gold, borderRadius: 99 },

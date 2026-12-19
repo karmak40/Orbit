@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import type { DateLog, Person } from '../model';
+import { nameLabels, type DateLog, type Person } from '../model';
 import { datesWithPerson, dayLabel, historyByMonth, peopleWithStats } from '../selectors';
 
 function person(id: string, name: string): Person {
@@ -75,5 +75,42 @@ describe('historyByMonth', () => {
 describe('dayLabel', () => {
   it('formats as short month + day', () => {
     expect(dayLabel('2026-07-18')).toBe('Jul 18');
+  });
+});
+
+describe('hide names', () => {
+  const people = [person('a', 'Alex'), person('m', 'Maya'), person('i', 'Mia'), person('j', 'jordan ')];
+
+  it('shows full names when the setting is off', () => {
+    expect([...nameLabels(people, false).values()]).toEqual(['Alex', 'Maya', 'Mia', 'jordan ']);
+  });
+
+  it('shows initials, growing only where two would collide', () => {
+    expect(Object.fromEntries(nameLabels(people, true))).toEqual({ a: 'A', m: 'Ma', i: 'Mi', j: 'J' });
+  });
+
+  it('a name that is a prefix of another still gets a distinct label', () => {
+    const labels = nameLabels([person('1', 'Sam'), person('2', 'Samantha')], true);
+    expect(labels.get('1')).toBe('Sam');
+    expect(labels.get('2')).toBe('Sama');
+  });
+
+  it('identical names stay identical rather than growing to the full name', () => {
+    const labels = nameLabels([person('1', 'Alex'), person('2', 'alex')], true);
+    expect([...labels.values()]).toEqual(['A', 'A']);
+  });
+
+  it('lists and date rows get the masked label; the raw name stays for the profile', () => {
+    const dates = [date('d1', 'm', '2026-12-01', 80)];
+    const [row] = datesWithPerson(dates, people, true);
+    expect(row.personName).toBe('Ma');
+    const maya = peopleWithStats(people, dates, true).find((p) => p.id === 'm')!;
+    expect(maya.label).toBe('Ma');
+    expect(maya.name).toBe('Maya');
+  });
+
+  it('nothing in a masked date row still carries the full name', () => {
+    const [row] = datesWithPerson([date('d1', 'm', '2026-12-01', 80)], people, true);
+    expect(JSON.stringify(row)).not.toContain('Maya');
   });
 });

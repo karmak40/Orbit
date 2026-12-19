@@ -48,11 +48,16 @@ export type NewPerson = {
   source: string | null;
   status: StatusId;
   note?: string;
+  /** Only for a restore (S7): keeps the original timestamps instead of "now". */
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export async function createPerson(input: NewPerson): Promise<Person> {
   const db = await getDb();
   const now = new Date().toISOString();
+  const createdAt = input.createdAt ?? now;
+  const updatedAt = input.updatedAt ?? createdAt;
   const [nameEnc, noteEnc] = await Promise.all([
     encryptField(input.name),
     encryptOptional(input.note ?? ''),
@@ -65,10 +70,10 @@ export async function createPerson(input: NewPerson): Promise<Person> {
     input.source,
     input.status,
     noteEnc,
-    now,
-    now
+    createdAt,
+    updatedAt
   );
-  return { id: input.id, name: input.name, source: input.source, status: input.status, note: input.note ?? '', createdAt: now, updatedAt: now };
+  return { id: input.id, name: input.name, source: input.source, status: input.status, note: input.note ?? '', createdAt, updatedAt };
 }
 
 export type PersonPatch = Partial<Pick<Person, 'name' | 'source' | 'status' | 'note'>>;

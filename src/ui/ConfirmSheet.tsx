@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { PrivateModal } from './PrivateModal';
 
 import { GhostButton } from './Button';
 import { color, radius, space, type } from './theme';
@@ -20,7 +22,7 @@ export function ConfirmSheet({ visible, title, body, cta, onConfirm, onCancel }:
   // native `animationend` event, which doesn't always fire — leaving the sheet
   // stuck open or never appearing. Instant show/hide is reliable everywhere.
   return (
-    <Modal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
+    <PrivateModal visible={visible} animationType="none" transparent onRequestClose={onCancel}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.grabber} />
@@ -34,14 +36,14 @@ export function ConfirmSheet({ visible, title, body, cta, onConfirm, onCancel }:
           </View>
         </View>
       </View>
-    </Modal>
+    </PrivateModal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(20,16,13,.5)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: color.backdrop, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#f7f2ea',
+    backgroundColor: color.sheet,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     padding: space.gutter,
@@ -51,5 +53,5 @@ const styles = StyleSheet.create({
   title: { ...type.title, fontSize: 24, color: color.ink, marginBottom: space.sm },
   body: { ...type.bodySm, color: color.textSoft, marginBottom: space.xl },
   dangerButton: { width: '100%', backgroundColor: color.red, borderRadius: radius.lg, padding: 17, alignItems: 'center' },
-  dangerLabel: { ...type.button, color: '#fff' },
+  dangerLabel: { ...type.button, color: color.onAccent },
 });

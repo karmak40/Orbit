@@ -1,5 +1,8 @@
 {
   "common": {
+    "noBrowser": "Couldn't open a browser. The page is at {{url}}",
+    "noMailApp": "No mail app found. Write to us at {{email}}.",
+    "actionFailed": "Something didn't work. Please try again.",
     "loading": "Loading…",
     "cancel": "Cancel",
     "done": "Done",
@@ -25,6 +28,11 @@
     "tagline": "Your dating life, observed"
   },
   "dataError": {
+    "confirm": {
+      "title": "Erase everything and start fresh?",
+      "body": "This permanently deletes every person, date and note on this device. It can't be undone.",
+      "cta": "Erase and start fresh"
+    },
     "title": "Something went wrong opening your journal",
     "body": "Orbit couldn't read what's on your device — this can happen if the app's storage gets out of sync. There's no way to repair it from here, only start fresh. Nothing was ever uploaded, so this is only ever lost locally.",
     "cta": "Start fresh"
@@ -37,8 +45,12 @@
     "reportSubject": "Orbit crash report"
   },
   "lock": {
+    "tooManyAttempts": "Too many wrong codes. Try again in {{time}}",
+    "wrongCodeAttemptsLeft_one": "Wrong code. 1 more try before a short pause",
+    "wrongCodeAttemptsLeft_other": "Wrong code. {{count}} more tries before a short pause",
     "welcomeBack": "Welcome back",
-    "hintWithBiometric": "Face ID or enter your code",
+    "hintWithBiometric": "{{method}} or enter your code",
+    "biometricPrompt": "Unlock Orbit",
     "hintCodeOnly": "Enter your code",
     "wrongCode": "Wrong code, try again",
     "forgotCode": "Forgot your code?",
@@ -61,6 +73,8 @@
     "continue": "Continue",
     "pickOneToContinue": "Pick one to continue",
     "startTracking": "Start tracking",
+    "restore": "I have a backup",
+    "restored": "Your journal is back: {{people}} and {{dates}}. A passcode isn't part of a backup — set one up for this phone.",
     "slide1": {
       "kicker": "Why bother",
       "title": "Dating is data you never write down.",
@@ -87,11 +101,12 @@
       "sub": "This is honest, private writing about real people. A passcode keeps it that way.",
       "passcodeLock": { "label": "Passcode lock", "sub": "Ask for a code every time you open Orbit" },
       "hideNames": { "label": "Hide names", "sub": "Show initials only in lists and widgets" },
-      "faceId": { "label": "Face ID", "sub": "Unlock without typing" },
+      "biometric": { "label": "{{method}}", "sub": "Unlock without typing" },
       "reassurance": "Everything stays on your device. Nothing is uploaded, ever."
     }
   },
   "home": {
+    "reminderOffer": { "title": "Want a nudge after your next date?", "body": "Saturday and Sunday mornings, a reminder to log it while it's fresh; Sunday evening, a short look back. You can change this in Settings.", "yes": "Yes, remind me", "no": "Not now" },
     "greeting": "Hey there",
     "greetingNamed": "Hey, {{name}}",
     "nudge": {
@@ -110,6 +125,11 @@
       "unlock3": { "title": "Patterns and reflections", "sub": "What you keep choosing, and why" },
       "previewSampleData": "Preview with sample data"
     },
+    "demo": {
+      "title": "You're looking at sample data",
+      "body": "This is how Orbit looks a few months in. Your first real date clears it automatically.",
+      "clear": "Remove samples"
+    },
     "levelKicker": "Level {{level}}",
     "xp": "{{xp}} XP",
     "nextLevelXp": "{{xp}} XP to Level {{level}}",
@@ -118,7 +138,8 @@
     "datesLogged_one": "{{count}} date logged",
     "datesLogged_other": "{{count}} dates logged",
     "streak": "Streak",
-    "weeks": "weeks",
+    "weeks_one": "week",
+    "weeks_other": "weeks",
     "streakActiveSub": "Active & putting yourself out there",
     "streakInactiveSub": "Log this week to start one",
     "logCta": "Log a date",
@@ -132,6 +153,12 @@
     }
   },
   "log": {
+    "activityUnspecified": "A date",
+    "leaveConfirm": {
+      "title": "Leave without saving?",
+      "body": "What you've filled in so far will be lost.",
+      "cta": "Leave"
+    },
     "cancel": "Cancel",
     "newEntry": "New entry",
     "editing": "Editing",
@@ -163,6 +190,8 @@
     "rateFirstTwo": "Rate the first two to continue"
   },
   "result": {
+    "backToEdit": "Change answers",
+    "saveFailed": "Couldn't save. Your entry is still here — try again.",
     "dateLogged": "Date logged · {{name}}",
     "someoneNew": "Someone new",
     "tabScore": "Score",
@@ -177,6 +206,7 @@
     "done": "Done"
   },
   "people": {
+    "avgA11y": "average score {{score}}",
     "title": "People",
     "sub": "Everyone you've been keeping track of",
     "addedByYou": "Added by you",
@@ -224,6 +254,7 @@
     }
   },
   "timeline": {
+    "rowA11y": "{{name}}, {{activity}}, {{day}}, score {{score}}",
     "title": "Timeline",
     "sub": "Every date, in order",
     "empty": "Nothing logged yet — your first date will start the timeline."
@@ -288,27 +319,63 @@
     }
   },
   "notifications": {
-    "postDateNudge": { "title": "How was last night?", "body": "Log it now, while it's still fresh." },
+    "postDateNudge": { "title": "How was last night?", "body": "If you had a date, log it while it's still fresh." },
     "weeklyReflection": { "title": "Your week in dating", "body": "Take a moment to look back before it blurs together." }
   },
+  "backup": {
+    "createTitle": "Protect your backup",
+    "createBody": "Choose a password for this file. Orbit doesn't keep it and can't recover it: without it, the backup can't be opened.",
+    "enterTitle": "Open backup",
+    "enterBody": "Enter the password you chose when you made this backup.",
+    "passwordPlaceholder": "Password",
+    "repeatPlaceholder": "Repeat password",
+    "tooShort_one": "At least {{count}} character",
+    "tooShort_other": "At least {{count}} characters",
+    "mismatch": "Passwords don't match",
+    "sealing": "Encrypting…",
+    "opening": "Checking the password…",
+    "slowHint": "This can take up to half a minute. Keep Orbit open.",
+    "createCta": "Encrypt and save",
+    "enterCta": "Open backup",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "dates_one": "{{count}} date",
+    "dates_other": "{{count}} dates",
+    "restoreConfirm": {
+      "title": "Replace this journal?",
+      "body": "The backup from {{day}} has {{people}} and {{dates}}. Everything on this phone now will be replaced with it. This can't be undone.",
+      "cta": "Replace with backup"
+    },
+    "error": {
+      "notBackup": "That file isn't an Orbit backup.",
+      "wrongPassword": "That password doesn't open this backup.",
+      "tooNew": "This backup was made by a newer Orbit. Update the app, then try again.",
+      "damaged": "This backup is damaged and can't be restored."
+    }
+  },
   "settings": {
+    "privacyPolicy": "Privacy policy",
+    "privacyPolicySub": "What Orbit stores, and what it never sends",
+    "terms": "Terms of use",
+    "howItWorks": "How Orbit works",
+    "howItWorksSub": "Replay the one-minute tour",
     "title": "Settings",
     "whatYouTrack": "What you track",
     "reminders": "Reminders",
-    "postDateNudge": { "label": "Post-date nudge", "sub": "A gentle ping two hours after an evening out" },
+    "postDateNudge": { "label": "Post-date nudge", "sub": "Saturday and Sunday at 10:30, the mornings after a night out" },
     "weeklyReflection": { "label": "Weekly reflection", "sub": "Sunday summary of your week" },
     "readCalendar": { "label": "Read my calendar", "sub": "Auto-detect dates and pre-fill who and where" },
     "privacy": "Privacy",
     "passcodeLock": { "label": "Passcode lock", "sub": "Required to open the app" },
-    "faceId": { "label": "Face ID", "sub": "Skip the keypad" },
-    "faceIdUnavailable": "Face ID isn't set up on this device",
+    "biometric": { "label": "{{method}}", "sub": "Skip the keypad" },
+    "biometricUnavailable": "Biometric unlock isn't set up on this device",
     "changePasscode": "Change passcode",
     "hideNames": { "label": "Hide names", "sub": "Initials only outside a profile" },
     "yourIntention": "Your intention",
     "language": "Language",
     "languageSystem": "System default",
     "data": "Data",
-    "previewSampleData": "Preview with sample data",
+    "removeSampleData": "Remove sample data",
     "resetToEmpty": "Reset to empty state",
     "resetConfirm": {
       "title": "Reset to empty state?",
@@ -317,6 +384,10 @@
     },
     "exportData": "Export my data",
     "exportDataSub": "Save an unencrypted copy as a file you control",
+    "backup": "Back up to a file",
+    "backupSub": "Encrypted with a password you choose. Keep it in Drive, email or anywhere",
+    "restore": "Restore from backup",
+    "restoreSub": "Replaces everything on this phone with a backup file",
     "about": "About",
     "version": "Version {{version}}",
     "sendFeedback": "Send feedback",
@@ -421,5 +492,71 @@
       "You are settling if you go again.",
       "Delete the number. Next."
     ]
+  },
+  "tour": {
+    "stepOf": "Step {{step}} of {{total}}",
+    "start": "Show me",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip tour",
+    "finish": "Got it",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Orbit",
+        "body": "A one-minute tour of how logging a date works. Nothing gets saved along the way. Skip it if you like; you can replay it from Settings."
+      },
+      "logButton": {
+        "title": "Start here after a date",
+        "body": "Tap this button (or the coral + at the bottom) right after a date. A handful of quick questions takes about two minutes."
+      },
+      "who": {
+        "title": "Who you saw",
+        "body": "Pick the person, or tap “+ New person” to add someone. A first name or nickname is enough, and it never leaves your phone."
+      },
+      "where": {
+        "title": "What you did",
+        "body": "Optional. Tap what fits, or choose “Other” and type it in. Over time Orbit shows which kinds of dates go best for you."
+      },
+      "scales": {
+        "title": "Rate how it felt",
+        "body": "Tap a dot from 1 (not great) to 5 (amazing). Chemistry and Conversation are required. Everything below them is optional but sharpens your insights."
+      },
+      "reveal": {
+        "title": "See your result",
+        "body": "This button turns on once the first two are rated. You get a score out of 100, a verdict and XP. Then tap “Save to journal” to keep it."
+      },
+      "progress": {
+        "title": "Your progress",
+        "body": "Every saved date earns XP and moves you up a level. Dating Score is the average of all your dates. Streak counts weeks in a row with at least one date."
+      },
+      "nav": {
+        "title": "Find your way around",
+        "body": "People keeps everyone you've met, Timeline every date, Awards your badges. The coral + in the middle logs a date from anywhere."
+      },
+      "settings": {
+        "title": "Settings & privacy",
+        "body": "Tap your initial for the passcode lock, reminders, language and data export. This tour lives there too."
+      },
+      "done": {
+        "title": "You're all set",
+        "body": "Log your first date whenever you're ready. Everything stays on this device. Nothing is uploaded, ever."
+      }
+    }
+  },
+  "pin": {
+    "digitsEntered": "{{count}} of {{max}} digits entered",
+    "useBiometric": "Unlock with {{method}}",
+    "deleteDigit": "Delete last digit"
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "opticId": "Optic ID",
+      "face": "Face unlock",
+      "fingerprint": "Fingerprint",
+      "iris": "Iris unlock",
+      "generic": "Biometric unlock"
+    }
   }
 }

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { flagsValue, seeAgainValue } from '../../../src/core/scoring';
-import { ACTIVITIES, GREEN_FLAGS, QUESTION_IDS, RED_FLAGS, SEE_AGAIN, WHO_PAID } from '../../../src/core/model';
+import { GREEN_FLAGS, QUESTION_IDS, RED_FLAGS, SEE_AGAIN, WHO_PAID } from '../../../src/core/model';
 import { dayLabel } from '../../../src/core/selectors';
 import { useOrbitData } from '../../../src/data/store';
 import { BackButton } from '../../../src/ui/BackButton';
@@ -12,9 +12,9 @@ import { DarkButton, GhostButton } from '../../../src/ui/Button';
 import { Card } from '../../../src/ui/Card';
 import { ConfirmSheet } from '../../../src/ui/ConfirmSheet';
 import { DotScaleReadOnly } from '../../../src/ui/DotScale';
-import { translateEnum } from '../../../src/ui/i18nHelpers';
+import { tActivity, translateEnum } from '../../../src/ui/i18nHelpers';
 import { Screen } from '../../../src/ui/Screen';
-import { alpha, color, radius, scoreColor, space, type } from '../../../src/ui/theme';
+import { alpha, color, radius, scoreTextColor, space, type } from '../../../src/ui/theme';
 
 const DIMENSION_KEYS = ['chemistry', 'conversation', 'comfort', 'fun'] as const;
 
@@ -39,8 +39,7 @@ export default function DateDetailScreen() {
   const whoPaid = d.answers[QUESTION_IDS.whoPaid];
   const whoPaidValue = whoPaid?.kind === 'choice' ? whoPaid.value : null;
   const { green, red } = flagsValue(d.answers);
-  const seeAgainColor = seeAgain === 'No' ? color.red : seeAgain === 'Maybe' ? color.gold : color.olive;
-  const ring = scoreColor(d.score);
+  const seeAgainColor = seeAgain === 'No' ? color.red : seeAgain === 'Maybe' ? color.goldText : color.olive;
   const dateId = d.id;
 
   async function handleDelete() {
@@ -56,14 +55,14 @@ export default function DateDetailScreen() {
       <View style={styles.headerRow}>
         <View style={{ flex: 1 }}>
           <Text style={styles.kicker}>{dayLabel(d.day, i18n.language)}</Text>
-          <Text style={styles.title}>{translateEnum(t, 'activity', ACTIVITIES, d.activity)}</Text>
+          <Text style={styles.title}>{tActivity(t, d.activity)}</Text>
           <Text style={styles.withPerson}>{t('dateDetail.withPerson', { name: d.personName })}</Text>
         </View>
         <Pressable
           onPress={() => router.push({ pathname: '/date/[id]/result', params: { id: dateId } })}
           accessibilityRole="button"
           style={{ alignItems: 'center' }}>
-          <Text style={[styles.score, { color: ring }]}>{d.score}</Text>
+          <Text style={[styles.score, { color: scoreTextColor(d.score) }]}>{d.score}</Text>
           <Text style={styles.scoreLabel}>{t('dateDetail.score')}</Text>
         </Pressable>
       </View>
@@ -85,7 +84,9 @@ export default function DateDetailScreen() {
             return (
               <View key={key} style={styles.ratingRow}>
                 <Text style={styles.ratingLabel}>{t(`question.${key}.label`)}</Text>
-                <DotScaleReadOnly value={value} />
+                <View style={styles.ratingDots}>
+                  <DotScaleReadOnly value={value} />
+                </View>
               </View>
             );
           })}
@@ -165,8 +166,11 @@ const styles = StyleSheet.create({
   viewResultRow: { alignSelf: 'flex-start', marginBottom: space.xl },
   viewResultText: { ...type.action, color: color.red },
   sectionLabel: { ...type.metaXs, letterSpacing: 0.8, textTransform: 'uppercase', color: color.faint, marginBottom: space.md },
-  ratingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  // With large type the label keeps its natural width and the dots drop to the
+  // next line, right-aligned, instead of squeezing the label into breaking mid-word.
+  ratingRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md },
   ratingLabel: { ...type.label, color: color.ink },
+  ratingDots: { marginLeft: 'auto' },
   tileRow: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
   tileKicker: { ...type.metaXs, letterSpacing: 0.6, color: color.faint },
   tileValue: { ...type.rowTitleLg, color: color.ink, marginTop: 4 },

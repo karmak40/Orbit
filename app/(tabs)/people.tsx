@@ -9,7 +9,7 @@ import { Card } from '../../src/ui/Card';
 import { translateEnum } from '../../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../../src/ui/PersonSheet';
 import { Screen } from '../../src/ui/Screen';
-import { color, radius, scoreColor, scoreTint, space, type } from '../../src/ui/theme';
+import { color, fontScaleCap, radius, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
 
 export default function PeopleScreen() {
   const router = useRouter();
@@ -20,7 +20,7 @@ export default function PeopleScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerText}>
           <Text style={styles.title}>{t('people.title')}</Text>
           <Text style={styles.sub}>{t('people.sub')}</Text>
         </View>
@@ -30,7 +30,7 @@ export default function PeopleScreen() {
           accessibilityLabel={t('common.addPerson')}
           hitSlop={6}
           style={styles.addButton}>
-          <Text style={styles.addButtonText}>+</Text>
+          <Text style={styles.addButtonText} maxFontSizeMultiplier={fontScaleCap.fixed}>+</Text>
         </Pressable>
       </View>
 
@@ -48,15 +48,24 @@ export default function PeopleScreen() {
               <Pressable
                 key={p.id}
                 onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })}
+                accessibilityRole="button"
+                accessibilityLabel={[
+                  p.label,
+                  statusDef ? t(`status.${statusDef.id}.label`) : p.status,
+                  fresh ? t('people.noDatesYet') : t('people.dateCount', { count: p.dateCount }),
+                  p.avgScore != null && !fresh ? t('people.avgA11y', { score: p.avgScore }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
                 style={styles.row}>
                 <View style={[styles.avatar, { backgroundColor: fresh ? color.chipAlt : scoreTint(p.avgScore ?? 0) }]}>
-                  <Text style={[styles.avatarText, { color: fresh ? color.muted : scoreColor(p.avgScore ?? 0) }]}>
+                  <Text style={[styles.avatarText, { color: fresh ? color.muted : scoreTextColor(p.avgScore ?? 0) }]}>
                     {p.name[0]?.toUpperCase()}
                   </Text>
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={styles.nameRow}>
-                    <Text style={styles.name}>{p.name}</Text>
+                    <Text style={styles.name}>{p.label}</Text>
                     <View style={styles.tag}>
                       <Text style={styles.tagText}>
                         {p.source ? translateEnum(t, 'source', SOURCES, p.source) : t('people.addedByYou')}
@@ -69,7 +78,7 @@ export default function PeopleScreen() {
                   <Text style={styles.dates}>{fresh ? t('people.noDatesYet') : t('people.dateCount', { count: p.dateCount })}</Text>
                 </View>
                 <View style={{ alignItems: 'center' }}>
-                  <Text style={[styles.avg, { color: fresh ? color.fainter : scoreColor(p.avgScore ?? 0) }]}>
+                  <Text style={[styles.avg, { color: fresh ? color.faint : scoreTextColor(p.avgScore ?? 0) }]}>
                     {fresh ? t('common.dash') : p.avgScore}
                   </Text>
                   <Text style={styles.avgLabel}>{t('people.avg')}</Text>
@@ -94,6 +103,7 @@ export default function PeopleScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: space.xl },
+  headerText: { flex: 1, marginRight: space.md },
   title: { ...type.screenTitle, color: color.ink, marginBottom: 4 },
   sub: { ...type.meta, color: color.faint },
   addButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },

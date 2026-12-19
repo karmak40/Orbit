@@ -1,0 +1,19 @@
+{
+  "_comment": "Fill every TODO, then run: node scripts/build-legal.mjs. The script refuses to build release pages while any TODO is left (use --draft to preview). Who publishes the app: your legal name as on the Play Console developer account, and the postal address you declare there.",
+  "updated": {
+    "en": "December 16, 2026",
+    "de": "16. Dezember 2026",
+    "ru": "16 декабря 2026 г.",
+    "uk": "16 грудня 2026 р."
+  },
+  "operatorName": "TODO legal name",
+  "operatorAddress": "TODO street, postcode city, country",
+  "supportEmail": "support@onyxsystems.ch",
+  "governingLaw": {
+    "en": "TODO e.g. Switzerland",
+    "de": "TODO z. B. der Schweiz",
+    "ru": "TODO напр. Швейцарии",
+    "uk": "TODO напр. Швейцарії"
+  },
+  "baseUrl": "https://onyxsystems.ch/orbit"
+}

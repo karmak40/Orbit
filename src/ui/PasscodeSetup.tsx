@@ -83,10 +83,10 @@ export function PasscodeSetup({ onDone, onCancel }: PasscodeSetupProps) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#241f1b', paddingHorizontal: space.gutter },
+  root: { flex: 1, backgroundColor: color.ink, paddingHorizontal: space.gutter },
   cancel: { alignSelf: 'flex-start' },
-  cancelLabel: { ...type.action, color: color.faint },
+  cancelLabel: { ...type.action, color: color.onInkSoft },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: type.title.fontFamily, fontSize: 26, lineHeight: 31, color: color.onInk, marginBottom: 6 },
-  sub: { ...type.metaSm, color: color.faint, textAlign: 'center' },
+  sub: { ...type.metaSm, color: color.onInkSoft, textAlign: 'center' },
 });

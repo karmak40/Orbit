@@ -34,6 +34,7 @@ export function DarkButton({ label, onPress, disabled }: ButtonProps) {
     <Pressable
       onPress={disabled ? undefined : onPress}
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       style={[styles.dark, disabled && styles.primaryDisabled]}>
       <Text style={styles.darkLabel}>{label}</Text>
     </Pressable>
@@ -78,8 +79,10 @@ const styles = StyleSheet.create({
     ...shadow.coral,
   },
   primaryDisabled: { backgroundColor: color.disabled, boxShadow: 'none' },
-  primaryLabel: { ...type.button, color: '#fff' },
-  primarySub: { ...type.metaSm, color: 'rgba(255,255,255,.8)', marginTop: 2 },
+  primaryLabel: { ...type.button, color: color.onAccent },
+  // Full white, not the design's 80 % — on coral that dropped to ≈3.4:1. The
+  // smaller, lighter-weight type keeps it secondary to the label.
+  primarySub: { ...type.metaSm, color: color.onAccent, marginTop: 2 },
   dark: {
     width: '100%',
     backgroundColor: color.ink,

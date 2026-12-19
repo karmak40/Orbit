@@ -16,14 +16,19 @@ export const SOURCES = [
   'Coffee shop',
 ] as const;
 
-/** "Where do things stand?" — value, sub-label and dot colour, per the design. */
+/**
+ * "Where do things stand?" — value, sub-label and colour. The colour paints the
+ * status label as well as its dot, so these are the text-safe (WCAG AA) shades
+ * of the design's gold / olive / faint / red — kept in step with
+ * goldText / olive / faint / red in src/ui/theme.ts.
+ */
 export const STATUSES = [
-  { id: 'talking', label: 'Talking', sub: 'Early days, still texting', color: '#c8912f' },
-  { id: 'seeing', label: 'Seeing again', sub: 'Another date on the books', color: '#6d8a53' },
-  { id: 'exclusive', label: 'Exclusive?', sub: 'Heading somewhere real', color: '#6d8a53' },
-  { id: 'fence', label: 'On the fence', sub: 'Not sure yet', color: '#c8912f' },
-  { id: 'faded', label: 'Faded out', sub: 'It quietly ended', color: '#b8a99a' },
-  { id: 'ended', label: 'Ended it', sub: 'You called it', color: '#c24a3a' },
+  { id: 'talking', label: 'Talking', sub: 'Early days, still texting', color: '#7f5c1e' },
+  { id: 'seeing', label: 'Seeing again', sub: 'Another date on the books', color: '#53693f' },
+  { id: 'exclusive', label: 'Exclusive?', sub: 'Heading somewhere real', color: '#53693f' },
+  { id: 'fence', label: 'On the fence', sub: 'Not sure yet', color: '#7f5c1e' },
+  { id: 'faded', label: 'Faded out', sub: 'It quietly ended', color: '#726659' },
+  { id: 'ended', label: 'Ended it', sub: 'You called it', color: '#a84032' },
 ] as const;
 
 export type StatusId = (typeof STATUSES)[number]['id'];
@@ -266,7 +271,7 @@ export type Settings = {
     biometric: boolean;
   };
   reminders: {
-    /** Nudge ~2h after an evening out. */
+    /** Saturday and Sunday morning nudge to log the night before. */
     postDate: boolean;
     /** Sunday summary. */
     weekly: boolean;
@@ -278,9 +283,27 @@ export type Settings = {
   /** Tone of the verdict copy. */
   verdictTone: VerdictTone;
   onboardedAt: string | null;
+  /**
+   * When Orbit offered reminders (Home, after the first real date) — answered
+   * either way. Until then nothing asks for notification permission on its own.
+   */
+  remindersOfferedAt: string | null;
+  /** When the guided tour was finished or skipped; null until then (see `src/core/tour.ts`). */
+  tourDoneAt: string | null;
   /** `'system'` follows the OS locale (falling back to English); anything else pins it. */
   language: 'system' | SupportedLocale;
 };
+
+/**
+ * Whether Home should offer reminders now (U9): once, after the first date the
+ * user logged themselves — when a nudge "after your next date" makes sense —
+ * and never during onboarding, over sample data, or if they already chose.
+ */
+export function shouldOfferReminders(settings: Settings, ownDateCount: number, demoActive: boolean): boolean {
+  if (!settings.onboardedAt || settings.remindersOfferedAt) return false;
+  if (settings.reminders.postDate || settings.reminders.weekly) return false;
+  return ownDateCount > 0 && !demoActive;
+}
 
 /** The languages Orbit ships translations for — see `src/i18n/`. */
 export const SUPPORTED_LOCALES = ['en', 'de', 'ru', 'uk'] as const;
@@ -296,10 +319,14 @@ export const DEFAULT_SETTINGS: Settings = {
   userName: '',
   goal: 'open',
   privacy: { lock: true, hideNames: false, biometric: false },
-  reminders: { postDate: true, weekly: true, calendar: false },
+  // Off until the user says yes — to the Home offer or a Settings toggle — and
+  // the OS grants permission. "On" never means "on, but silently not allowed".
+  reminders: { postDate: false, weekly: false, calendar: false },
   resultStyle: 'score',
   verdictTone: 'Playful',
   onboardedAt: null,
+  remindersOfferedAt: null,
+  tourDoneAt: null,
   language: 'system',
 };
 
@@ -317,6 +344,12 @@ export type Progress = {
 
 /** A person plus the aggregates every list and profile screen needs. */
 export type PersonWithStats = Person & {
+  /**
+   * What lists, rows and notifications show — `name`, or initials when
+   * `privacy.hideNames` is on (see `nameLabels`). `name` itself is only for
+   * the person's own profile and the edit sheet.
+   */
+  label: string;
   dateCount: number;
   /** Mean score, or null when there are no dates yet. */
   avgScore: number | null;
@@ -326,6 +359,7 @@ export type PersonWithStats = Person & {
 
 /** A date plus the person fields the list rows show. */
 export type DateLogWithPerson = DateLog & {
+  /** The person's display label — already initials when names are hidden. */
   personName: string;
   personInitial: string;
 };
@@ -337,4 +371,29 @@ export function initialOf(name: string): string {
 /** Respects the "hide names" privacy setting for any user-facing surface. */
 export function displayName(name: string, hideNames: boolean): string {
   return hideNames ? initialOf(name) : name;
+}
+
+/**
+ * Display label per person id. With names hidden that's the initial — but
+ * Maya and Mia would both be "M", and the log form's "who" chips would be
+ * two identical buttons, so colliding names grow to the shortest prefix
+ * that tells them apart ("Ma", "Mi"). Identical names stay identical.
+ */
+export function nameLabels(people: readonly Pick<Person, 'id' | 'name'>[], hideNames: boolean): Map<string, string> {
+  const labels = new Map<string, string>();
+  if (!hideNames) {
+    for (const p of people) labels.set(p.id, p.name);
+    return labels;
+  }
+  const clean = people.map((p) => ({ id: p.id, name: p.name.trim() }));
+  for (const p of clean) {
+    const others = clean.filter((o) => o.id !== p.id && o.name.toLowerCase() !== p.name.toLowerCase());
+    let len = 1;
+    while (len < p.name.length && others.some((o) => o.name.toLowerCase().startsWith(p.name.slice(0, len).toLowerCase()))) {
+      len++;
+    }
+    const prefix = p.name.slice(0, len) || '?';
+    labels.set(p.id, prefix[0].toUpperCase() + prefix.slice(1).toLowerCase());
+  }
+  return labels;
 }

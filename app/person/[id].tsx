@@ -3,17 +3,17 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ACTIVITIES, SOURCES, STATUSES } from '../../src/core/model';
+import { SOURCES, STATUSES } from '../../src/core/model';
 import { dayLabel } from '../../src/core/selectors';
 import { useOrbitData } from '../../src/data/store';
 import { BackButton } from '../../src/ui/BackButton';
 import { GhostButton, TextAction } from '../../src/ui/Button';
 import { Card } from '../../src/ui/Card';
 import { ConfirmSheet } from '../../src/ui/ConfirmSheet';
-import { translateEnum } from '../../src/ui/i18nHelpers';
+import { tActivity, translateEnum } from '../../src/ui/i18nHelpers';
 import { PersonSheet, type PersonSheetInput } from '../../src/ui/PersonSheet';
 import { Screen } from '../../src/ui/Screen';
-import { alpha, color, radius, scoreColor, scoreTint, space, type } from '../../src/ui/theme';
+import { alpha, color, fontScaleCap, radius, scoreColor, scoreTextColor, scoreTint, space, type } from '../../src/ui/theme';
 
 export default function PersonProfileScreen() {
   const router = useRouter();
@@ -37,7 +37,7 @@ export default function PersonProfileScreen() {
   const dates = data.dates.filter((d) => d.personId === person.id);
   const fresh = person.dateCount === 0;
   const avBg = fresh ? color.chipAlt : scoreTint(person.avgScore ?? 0);
-  const avFg = fresh ? color.muted : scoreColor(person.avgScore ?? 0);
+  const avFg = fresh ? color.muted : scoreTextColor(person.avgScore ?? 0);
   const trendGlyph = { up: '▲', down: '▼', flat: '—', none: '—' }[person.trend];
   const personId = person.id;
 
@@ -56,9 +56,9 @@ export default function PersonProfileScreen() {
 
       <View style={styles.identity}>
         <View style={[styles.avatar, { backgroundColor: avBg }]}>
-          <Text style={[styles.avatarText, { color: avFg }]}>{person.name[0]?.toUpperCase()}</Text>
+          <Text style={[styles.avatarText, { color: avFg }]} maxFontSizeMultiplier={fontScaleCap.fixed}>{person.name[0]?.toUpperCase()}</Text>
         </View>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.name}>{person.name}</Text>
           <Text style={[styles.status, { color: statusDef?.color ?? color.muted }]}>
             {statusDef ? t(`status.${statusDef.id}.label`) : person.status} ·{' '}
@@ -74,17 +74,17 @@ export default function PersonProfileScreen() {
       <View style={styles.statRow}>
         <Card style={styles.statCard}>
           <Text style={styles.statValue}>{person.dateCount}</Text>
-          <Text style={styles.statLabel}>{t('personProfile.dates')}</Text>
+          <Text style={styles.statLabel} {...STAT_LABEL}>{t('personProfile.dates')}</Text>
         </Card>
         <Card style={styles.statCard}>
-          <Text style={[styles.statValue, { color: fresh ? color.fainter : scoreColor(person.avgScore ?? 0) }]}>
+          <Text style={[styles.statValue, { color: fresh ? color.faint : scoreTextColor(person.avgScore ?? 0) }]}>
             {fresh ? t('common.dash') : person.avgScore}
           </Text>
-          <Text style={styles.statLabel}>{t('personProfile.avg')}</Text>
+          <Text style={styles.statLabel} {...STAT_LABEL}>{t('personProfile.avg')}</Text>
         </Card>
         <Card style={styles.statCard}>
           <Text style={styles.statValue}>{trendGlyph}</Text>
-          <Text style={styles.statLabel}>{t('personProfile.trend')}</Text>
+          <Text style={styles.statLabel} {...STAT_LABEL}>{t('personProfile.trend')}</Text>
         </Card>
       </View>
 
@@ -97,10 +97,10 @@ export default function PersonProfileScreen() {
             accessibilityRole="button"
             style={styles.dateRow}>
             <View style={[styles.pill, { backgroundColor: alpha(scoreColor(d.score), 0.12) }]}>
-              <Text style={[styles.pillText, { color: scoreColor(d.score) }]}>{d.score}</Text>
+              <Text style={[styles.pillText, { color: scoreTextColor(d.score) }]}>{d.score}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.dateActivity}>{translateEnum(t, 'activity', ACTIVITIES, d.activity)}</Text>
+              <Text style={styles.dateActivity}>{tActivity(t, d.activity)}</Text>
               <Text style={styles.dateMeta}>{dayLabel(d.day, i18n.language)}</Text>
               {d.note ? <Text style={styles.dateNote}>{d.note}</Text> : null}
             </View>
@@ -135,6 +135,9 @@ export default function PersonProfileScreen() {
     </Screen>
   );
 }
+
+/** Tile labels stay on one line, shrinking to fit, rather than breaking mid-word at large type sizes. */
+const STAT_LABEL = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7, maxFontSizeMultiplier: fontScaleCap.compact } as const;
 
 const styles = StyleSheet.create({
   notFound: { ...type.body, color: color.muted, marginTop: space.xl },

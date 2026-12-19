@@ -3,7 +3,7 @@
  * Kept in `core/` (no React, no `data/` imports) so they're unit-testable and
  * reusable from both the app and any future export/report code.
  */
-import type { DateLog, DateLogWithPerson, Person, PersonWithStats } from './model';
+import { nameLabels, type DateLog, type DateLogWithPerson, type Person, type PersonWithStats } from './model';
 
 function monthLabel(day: string): string {
   const [y, m] = day.split('-').map(Number);
@@ -24,7 +24,12 @@ export function dayLabel(day: string, locale = 'en-US'): string {
   });
 }
 
-export function peopleWithStats(people: readonly Person[], dates: readonly DateLog[]): PersonWithStats[] {
+export function peopleWithStats(
+  people: readonly Person[],
+  dates: readonly DateLog[],
+  hideNames = false
+): PersonWithStats[] {
+  const labels = nameLabels(people, hideNames);
   return people.map((p) => {
     const own = dates.filter((d) => d.personId === p.id).sort((a, b) => a.day.localeCompare(b.day));
     const n = own.length;
@@ -35,21 +40,23 @@ export function peopleWithStats(people: readonly Person[], dates: readonly DateL
       const prev = own[n - 2].score;
       trend = last > prev ? 'up' : last < prev ? 'down' : 'flat';
     }
-    return { ...p, dateCount: n, avgScore, trend, lastDay: n ? own[n - 1].day : null };
+    return { ...p, label: labels.get(p.id) ?? p.name, dateCount: n, avgScore, trend, lastDay: n ? own[n - 1].day : null };
   });
 }
 
 export function datesWithPerson(
   dates: readonly DateLog[],
-  people: readonly Person[]
+  people: readonly Person[],
+  hideNames = false
 ): DateLogWithPerson[] {
   const byId = new Map(people.map((p) => [p.id, p]));
+  const labels = nameLabels(people, hideNames);
   return dates
     .map((d) => {
       const person = byId.get(d.personId);
       return {
         ...d,
-        personName: person?.name ?? 'Someone',
+        personName: (person && labels.get(person.id)) ?? 'Someone',
         personInitial: (person?.name.trim()[0] ?? '?').toUpperCase(),
       };
     })

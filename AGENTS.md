@@ -79,6 +79,11 @@ npx expo export --platform ios --output-dir ../orbit-export-check
   `npx expo install --fix` and then a clean `rm -rf node_modules && npm install`
   (a `--fix` on top of a stale `node_modules` can leave an npm `overrides` entry
   fighting the newly-resolved direct dependency version).
+- **Never run `npm audit fix` blindly.** It once "fixed" a transitive
+  advisory by nesting react-native 0.89 under 0.81
+  (`node_modules/react-native/node_modules/react-native`), which breaks jest
+  and the bundle. Update the specific vulnerable packages with
+  `npm update <pkg>` instead, then run the bundle check.
 - Import Google Fonts from their **per-weight subpath**
   (`@expo-google-fonts/hanken-grotesk/500Medium`). The package root re-exports
   all 18 weights and Metro bundles every one.

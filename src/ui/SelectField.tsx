@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { PrivateModal } from './PrivateModal';
 import Svg, { Path } from 'react-native-svg';
 
 import { color, radius, space, type } from './theme';
@@ -21,6 +24,7 @@ export type SelectFieldProps<T extends string> = {
  * list is longer than two or three items (e.g. Settings' language picker).
  */
 export function SelectField<T extends string>({ value, options, onChange, sheetTitle }: SelectFieldProps<T>) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
 
@@ -41,9 +45,18 @@ export function SelectField<T extends string>({ value, options, onChange, sheetT
       {/* animationType="none": RN Web's fade/slide transitions only complete via a
           native `animationend` event, which doesn't always fire — leaving the sheet
           stuck open or never appearing. Instant show/hide is reliable everywhere. */}
-      <Modal visible={open} animationType="none" transparent onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
+      <PrivateModal visible={open} animationType="none" transparent onRequestClose={() => setOpen(false)}>
+        {/* The tap-to-close layer is a sibling behind the sheet, not its parent:
+            a labelled button wrapping the options would nest buttons (invalid on
+            web) and make VoiceOver read the whole sheet as one element. */}
+        <View style={styles.backdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFillObject}
+            onPress={() => setOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
+          />
+          <View style={styles.sheet}>
             <View style={styles.grabber} />
             {sheetTitle ? <Text style={styles.sheetTitle}>{sheetTitle}</Text> : null}
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -65,9 +78,9 @@ export function SelectField<T extends string>({ value, options, onChange, sheetT
                 );
               })}
             </ScrollView>
-          </Pressable>
-        </Pressable>
-      </Modal>
+          </View>
+        </View>
+      </PrivateModal>
     </>
   );
 }
@@ -83,10 +96,10 @@ const styles = StyleSheet.create({
   fieldPressed: { backgroundColor: color.chip },
   value: { ...type.label, color: color.ink },
 
-  backdrop: { flex: 1, backgroundColor: 'rgba(20,16,13,.5)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: color.backdrop, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '70%',
-    backgroundColor: '#f7f2ea',
+    backgroundColor: color.sheet,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     paddingHorizontal: space.gutter,

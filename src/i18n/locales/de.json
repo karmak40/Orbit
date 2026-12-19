@@ -1,5 +1,8 @@
 {
   "common": {
+    "noBrowser": "Kein Browser zum Öffnen gefunden. Die Seite: {{url}}",
+    "noMailApp": "Keine Mail-App gefunden. Schreib uns an {{email}}.",
+    "actionFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
     "loading": "Wird geladen…",
     "cancel": "Abbrechen",
     "done": "Fertig",
@@ -25,6 +28,11 @@
     "tagline": "Dein Dating-Leben, beobachtet"
   },
   "dataError": {
+    "confirm": {
+      "title": "Alles löschen und neu starten?",
+      "body": "Damit werden alle Personen, Dates und Notizen auf diesem Gerät endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+      "cta": "Löschen und neu starten"
+    },
     "title": "Beim Öffnen deines Tagebuchs ist etwas schiefgelaufen",
     "body": "Orbit konnte die Daten auf deinem Gerät nicht lesen — das kann passieren, wenn der Speicher der App aus dem Takt gerät. Reparieren lässt sich das von hier aus nicht, nur neu starten. Es wurde nie etwas hochgeladen, verloren geht das also nur lokal.",
     "cta": "Neu starten"
@@ -37,8 +45,12 @@
     "reportSubject": "Orbit-Absturzbericht"
   },
   "lock": {
+    "tooManyAttempts": "Zu viele falsche Codes. Nächster Versuch in {{time}}",
+    "wrongCodeAttemptsLeft_one": "Falscher Code. Noch 1 Versuch vor einer kurzen Pause",
+    "wrongCodeAttemptsLeft_other": "Falscher Code. Noch {{count}} Versuche vor einer kurzen Pause",
     "welcomeBack": "Willkommen zurück",
-    "hintWithBiometric": "Face ID oder Code eingeben",
+    "hintWithBiometric": "{{method}} oder Code eingeben",
+    "biometricPrompt": "Orbit entsperren",
     "hintCodeOnly": "Gib deinen Code ein",
     "wrongCode": "Falscher Code, versuch's noch mal",
     "forgotCode": "Code vergessen?",
@@ -61,6 +73,8 @@
     "continue": "Weiter",
     "pickOneToContinue": "Wähl eins aus, um weiterzumachen",
     "startTracking": "Los geht's",
+    "restore": "Ich habe eine Sicherung",
+    "restored": "Dein Tagebuch ist zurück: {{people}} und {{dates}}. Ein Code ist nicht Teil der Sicherung – richte ihn für dieses Telefon ein.",
     "slide1": {
       "kicker": "Warum überhaupt",
       "title": "Dating ist Datenmaterial, das du nie aufschreibst.",
@@ -87,11 +101,12 @@
       "sub": "Das hier sind ehrliche, private Notizen über echte Menschen. Ein Code sorgt dafür, dass es so bleibt.",
       "passcodeLock": { "label": "Code-Sperre", "sub": "Fragt jedes Mal nach einem Code, wenn du Orbit öffnest" },
       "hideNames": { "label": "Namen verbergen", "sub": "Zeigt in Listen und Widgets nur Initialen" },
-      "faceId": { "label": "Face ID", "sub": "Entsperren ohne Tippen" },
+      "biometric": { "label": "{{method}}", "sub": "Entsperren ohne Tippen" },
       "reassurance": "Alles bleibt auf deinem Gerät. Nichts wird jemals hochgeladen."
     }
   },
   "home": {
+    "reminderOffer": { "title": "Nach dem nächsten Date erinnern?", "body": "Samstag- und Sonntagmorgen eine Erinnerung, es festzuhalten, solange es frisch ist; Sonntagabend ein kurzer Rückblick. Du kannst das in den Einstellungen ändern.", "yes": "Ja, erinnere mich", "no": "Jetzt nicht" },
     "greeting": "Hey du",
     "greetingNamed": "Hey, {{name}}",
     "nudge": {
@@ -110,6 +125,11 @@
       "unlock3": { "title": "Muster und Reflexionen", "sub": "Wofür du dich immer wieder entscheidest, und warum" },
       "previewSampleData": "Mit Beispieldaten ansehen"
     },
+    "demo": {
+      "title": "Das sind Beispieldaten",
+      "body": "So sieht Orbit nach ein paar Monaten aus. Dein erstes echtes Date entfernt sie automatisch.",
+      "clear": "Beispiele entfernen"
+    },
     "levelKicker": "Level {{level}}",
     "xp": "{{xp}} XP",
     "nextLevelXp": "{{xp}} XP bis Level {{level}}",
@@ -118,7 +138,8 @@
     "datesLogged_one": "{{count}} Date eingetragen",
     "datesLogged_other": "{{count}} Dates eingetragen",
     "streak": "Streak",
-    "weeks": "Wochen",
+    "weeks_one": "Woche",
+    "weeks_other": "Wochen",
     "streakActiveSub": "Aktiv & du traust dich",
     "streakInactiveSub": "Trag diese Woche ein, um einen zu starten",
     "logCta": "Date loggen",
@@ -132,6 +153,12 @@
     }
   },
   "log": {
+    "activityUnspecified": "Ein Date",
+    "leaveConfirm": {
+      "title": "Ohne Speichern verlassen?",
+      "body": "Was du bisher eingetragen hast, geht verloren.",
+      "cta": "Verlassen"
+    },
     "cancel": "Abbrechen",
     "newEntry": "Neuer Eintrag",
     "editing": "Bearbeiten",
@@ -163,6 +190,8 @@
     "rateFirstTwo": "Bewerte die ersten zwei, um weiterzumachen"
   },
   "result": {
+    "backToEdit": "Antworten ändern",
+    "saveFailed": "Speichern fehlgeschlagen. Dein Eintrag ist noch da – versuch es noch einmal.",
     "dateLogged": "Date eingetragen · {{name}}",
     "someoneNew": "Jemand Neues",
     "tabScore": "Score",
@@ -177,6 +206,7 @@
     "done": "Fertig"
   },
   "people": {
+    "avgA11y": "Durchschnitt {{score}}",
     "title": "Personen",
     "sub": "Alle, die du im Blick behältst",
     "addedByYou": "Von dir hinzugefügt",
@@ -224,6 +254,7 @@
     }
   },
   "timeline": {
+    "rowA11y": "{{name}}, {{activity}}, {{day}}, Bewertung {{score}}",
     "title": "Timeline",
     "sub": "Jedes Date, der Reihe nach",
     "empty": "Noch nichts eingetragen — dein erstes Date startet die Timeline."
@@ -288,27 +319,63 @@
     }
   },
   "notifications": {
-    "postDateNudge": { "title": "Wie war der gestrige Abend?", "body": "Log ihn jetzt, solange er noch frisch ist." },
+    "postDateNudge": { "title": "Wie war der gestrige Abend?", "body": "Falls du ein Date hattest: halte es fest, solange es frisch ist." },
     "weeklyReflection": { "title": "Deine Dating-Woche", "body": "Wirf einen Blick zurück, bevor alles verschwimmt." }
   },
+  "backup": {
+    "createTitle": "Sicherung schützen",
+    "createBody": "Wähle ein Passwort für diese Datei. Orbit speichert es nicht und kann es nicht wiederherstellen: Ohne Passwort lässt sich die Sicherung nicht öffnen.",
+    "enterTitle": "Sicherung öffnen",
+    "enterBody": "Gib das Passwort ein, das du beim Erstellen dieser Sicherung gewählt hast.",
+    "passwordPlaceholder": "Passwort",
+    "repeatPlaceholder": "Passwort wiederholen",
+    "tooShort_one": "Mindestens {{count}} Zeichen",
+    "tooShort_other": "Mindestens {{count}} Zeichen",
+    "mismatch": "Die Passwörter stimmen nicht überein",
+    "sealing": "Wird verschlüsselt…",
+    "opening": "Passwort wird geprüft…",
+    "slowHint": "Das kann bis zu einer halben Minute dauern. Lass Orbit geöffnet.",
+    "createCta": "Verschlüsseln und speichern",
+    "enterCta": "Sicherung öffnen",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "dates_one": "{{count}} Date",
+    "dates_other": "{{count}} Dates",
+    "restoreConfirm": {
+      "title": "Dieses Tagebuch ersetzen?",
+      "body": "Die Sicherung vom {{day}} enthält {{people}} und {{dates}}. Alles, was jetzt auf diesem Handy ist, wird dadurch ersetzt. Das lässt sich nicht rückgängig machen.",
+      "cta": "Durch Sicherung ersetzen"
+    },
+    "error": {
+      "notBackup": "Diese Datei ist keine Orbit-Sicherung.",
+      "wrongPassword": "Mit diesem Passwort lässt sich die Sicherung nicht öffnen.",
+      "tooNew": "Diese Sicherung stammt aus einer neueren Orbit-Version. Aktualisiere die App und versuch es noch einmal.",
+      "damaged": "Diese Sicherung ist beschädigt und kann nicht wiederhergestellt werden."
+    }
+  },
   "settings": {
+    "privacyPolicy": "Datenschutzerklärung",
+    "privacyPolicySub": "Was Orbit speichert – und was es nie sendet",
+    "terms": "Nutzungsbedingungen",
+    "howItWorks": "So funktioniert Orbit",
+    "howItWorksSub": "Die einminütige Tour noch einmal ansehen",
     "title": "Einstellungen",
     "whatYouTrack": "Was du trackst",
     "reminders": "Erinnerungen",
-    "postDateNudge": { "label": "Nach-Date-Erinnerung", "sub": "Ein sanfter Hinweis zwei Stunden nach einem Abend unterwegs" },
+    "postDateNudge": { "label": "Nach-Date-Erinnerung", "sub": "Samstag und Sonntag um 10:30 – am Morgen nach einem Abend unterwegs" },
     "weeklyReflection": { "label": "Wochenrückblick", "sub": "Sonntags eine Zusammenfassung deiner Woche" },
     "readCalendar": { "label": "Meinen Kalender lesen", "sub": "Dates automatisch erkennen und wer/wo vorausfüllen" },
     "privacy": "Privatsphäre",
     "passcodeLock": { "label": "Code-Sperre", "sub": "Zum Öffnen der App erforderlich" },
-    "faceId": { "label": "Face ID", "sub": "Ohne Code entsperren" },
-    "faceIdUnavailable": "Face ID ist auf diesem Gerät nicht eingerichtet",
+    "biometric": { "label": "{{method}}", "sub": "Ohne Code entsperren" },
+    "biometricUnavailable": "Biometrie ist auf diesem Gerät nicht eingerichtet",
     "changePasscode": "Code ändern",
     "hideNames": { "label": "Namen verbergen", "sub": "Außerhalb eines Profils nur Initialen" },
     "yourIntention": "Deine Absicht",
     "language": "Sprache",
     "languageSystem": "Systemstandard",
     "data": "Daten",
-    "previewSampleData": "Mit Beispieldaten ansehen",
+    "removeSampleData": "Beispieldaten entfernen",
     "resetToEmpty": "Auf leeren Zustand zurücksetzen",
     "resetConfirm": {
       "title": "Auf leeren Zustand zurücksetzen?",
@@ -317,6 +384,10 @@
     },
     "exportData": "Meine Daten exportieren",
     "exportDataSub": "Speichere eine unverschlüsselte Kopie als Datei, die du selbst kontrollierst",
+    "backup": "In Datei sichern",
+    "backupSub": "Mit einem Passwort deiner Wahl verschlüsselt. Leg sie in Drive, in eine Mail oder wohin du willst",
+    "restore": "Aus Sicherung wiederherstellen",
+    "restoreSub": "Ersetzt alles auf diesem Handy durch eine Sicherungsdatei",
     "about": "Über",
     "version": "Version {{version}}",
     "sendFeedback": "Feedback senden",
@@ -421,5 +492,71 @@
       "Du gibst dich mit weniger zufrieden, wenn du noch mal hingehst.",
       "Lösch die Nummer. Weiter."
     ]
+  },
+  "tour": {
+    "stepOf": "Schritt {{step}} von {{total}}",
+    "start": "Zeig's mir",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Tour überspringen",
+    "finish": "Alles klar",
+    "steps": {
+      "welcome": {
+        "title": "Willkommen bei Orbit",
+        "body": "Eine einminütige Tour, wie du ein Date einträgst. Dabei wird nichts gespeichert. Du kannst sie überspringen und jederzeit in den Einstellungen wiederholen."
+      },
+      "logButton": {
+        "title": "Hier geht's nach dem Date los",
+        "body": "Tippe direkt nach einem Date hierauf (oder unten auf das korallrote +). Ein paar kurze Fragen, etwa zwei Minuten."
+      },
+      "who": {
+        "title": "Mit wem",
+        "body": "Wähle die Person oder tippe auf „+ Neue Person“. Ein Vorname oder Spitzname reicht, und er verlässt nie dein Handy."
+      },
+      "where": {
+        "title": "Was ihr gemacht habt",
+        "body": "Optional. Tippe, was passt, oder wähle „Sonstiges“ und schreib es selbst. Mit der Zeit zeigt Orbit, welche Dates dir am besten liegen."
+      },
+      "scales": {
+        "title": "Wie hat es sich angefühlt?",
+        "body": "Tippe einen Punkt von 1 (nicht so) bis 5 (großartig). Chemie und Gespräch sind Pflicht. Alles darunter ist optional, macht deine Auswertung aber genauer."
+      },
+      "reveal": {
+        "title": "Dein Ergebnis",
+        "body": "Der Button wird aktiv, sobald die ersten zwei bewertet sind. Du bekommst einen Score bis 100, ein Fazit und XP. Mit „Im Journal speichern“ behältst du es."
+      },
+      "progress": {
+        "title": "Dein Fortschritt",
+        "body": "Jedes gespeicherte Date bringt XP und hebt dein Level. Der Dating-Score ist der Durchschnitt aller Dates. Der Streak zählt Wochen in Folge mit mindestens einem Date."
+      },
+      "nav": {
+        "title": "Dich zurechtfinden",
+        "body": "Personen zeigt alle, die du getroffen hast, Timeline jedes Date, Erfolge deine Abzeichen. Das korallrote + in der Mitte trägt von überall ein Date ein."
+      },
+      "settings": {
+        "title": "Einstellungen & Privatsphäre",
+        "body": "Tippe auf deinen Anfangsbuchstaben für Code-Sperre, Erinnerungen, Sprache und Datenexport. Dort findest du auch diese Tour."
+      },
+      "done": {
+        "title": "Fertig!",
+        "body": "Trag dein erstes Date ein, wann immer du so weit bist. Alles bleibt auf diesem Gerät. Nichts wird je hochgeladen."
+      }
+    }
+  },
+  "pin": {
+    "digitsEntered": "{{count}} von {{max}} Ziffern eingegeben",
+    "useBiometric": "Mit {{method}} entsperren",
+    "deleteDigit": "Letzte Ziffer löschen"
+  },
+  "biometric": {
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "opticId": "Optic ID",
+      "face": "Gesichtserkennung",
+      "fingerprint": "Fingerabdruck",
+      "iris": "Iris-Erkennung",
+      "generic": "Biometrie"
+    }
   }
 }

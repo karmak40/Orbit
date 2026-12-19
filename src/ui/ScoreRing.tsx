@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { color, type } from './theme';
+import { color, fontScaleCap, type } from './theme';
 
 const R = 85;
 const CIRCUMFERENCE = 2 * Math.PI * R; // ≈ 534, matching the design's fixed dasharray
@@ -28,8 +28,10 @@ export function ScoreRing({ score, displayScore, ringColor }: { score: number; d
         />
       </Svg>
       <View style={styles.center}>
-        <Text style={styles.score}>{displayScore}</Text>
-        <Text style={styles.outOf}>{t('result.outOf100')}</Text>
+        <Text style={styles.score} maxFontSizeMultiplier={fontScaleCap.fixed}>{displayScore}</Text>
+        <Text style={styles.outOf} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={fontScaleCap.fixed}>
+          {t('result.outOf100')}
+        </Text>
       </View>
     </View>
   );

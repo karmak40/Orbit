@@ -24,6 +24,49 @@ import { getDataKey } from '../platform/secureKey';
 
 const VERSION = 'v1';
 
+/**
+ * Stored data that can't be decrypted or doesn't hold together — the key and
+ * the database no longer match (e.g. a restore that brought the database but
+ * not the keystore), or the payload is damaged. Distinct from every other
+ * failure on purpose: only this one means "there's nothing to retry", and it's
+ * the only one that may ever lead to offering a wipe (see `OrbitData.corrupted`).
+ */
+export class CorruptDataError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CorruptDataError';
+  }
+}
+
+/**
+ * UTF-8 bytes → string. Not `aesjs.utils.utf8.fromBytes`: that one only knows
+ * 1–3 byte sequences, so anything outside the Basic Multilingual Plane — every
+ * emoji — came back as garbage ("😊" → "ߘꀀ"). Its `toBytes` (via encodeURI)
+ * writes correct 4-byte UTF-8, so what's already stored decodes fine here.
+ */
+export function utf8Decode(bytes: Uint8Array): string {
+  let out = '';
+  for (let i = 0; i < bytes.length; ) {
+    const c = bytes[i];
+    let cp: number;
+    if (c < 0x80) {
+      cp = c;
+      i += 1;
+    } else if (c < 0xe0) {
+      cp = ((c & 0x1f) << 6) | (bytes[i + 1] & 0x3f);
+      i += 2;
+    } else if (c < 0xf0) {
+      cp = ((c & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f);
+      i += 3;
+    } else {
+      cp = ((c & 0x07) << 18) | ((bytes[i + 1] & 0x3f) << 12) | ((bytes[i + 2] & 0x3f) << 6) | (bytes[i + 3] & 0x3f);
+      i += 4;
+    }
+    out += String.fromCodePoint(cp);
+  }
+  return out;
+}
+
 function hexToBytes(hex: string): Uint8Array {
   return aesjs.utils.hex.toBytes(hex);
 }
@@ -34,13 +77,35 @@ async function sha256Hex(input: string): Promise<string> {
   });
 }
 
+type Subkeys = { encKeyHex: string; macKeyHex: string };
+
 /** Domain-separated subkeys from the one device key, so encrypt and authenticate never share key material. */
-async function subkeys(masterKeyHex: string): Promise<{ encKeyHex: string; macKeyHex: string }> {
+async function deriveSubkeys(masterKeyHex: string): Promise<Subkeys> {
   const [encKeyHex, macKeyHex] = await Promise.all([
     sha256Hex(`orbit:enc:${masterKeyHex}`),
     sha256Hex(`orbit:mac:${masterKeyHex}`),
   ]);
   return { encKeyHex, macKeyHex };
+}
+
+/**
+ * Derived once per master key, not once per field (P1). A reload decrypts
+ * every name, note and answer set — deriving both subkeys each time was two
+ * extra native SHA-256 calls per field, ~2 000 per save at 300 dates. Keyed on
+ * the master key, so a new key (after a reset) derives fresh subkeys; a failed
+ * derivation isn't cached.
+ */
+let subkeyCache: { master: string; keys: Promise<Subkeys> } | null = null;
+
+function subkeys(masterKeyHex: string): Promise<Subkeys> {
+  if (subkeyCache?.master !== masterKeyHex) {
+    const keys = deriveSubkeys(masterKeyHex);
+    subkeyCache = { master: masterKeyHex, keys };
+    keys.catch(() => {
+      if (subkeyCache?.keys === keys) subkeyCache = null;
+    });
+  }
+  return subkeyCache.keys;
 }
 
 function randomHex(byteLength: number): string {
@@ -68,7 +133,7 @@ export async function encryptField(plaintext: string): Promise<string> {
 export async function decryptField(payload: string): Promise<string> {
   const parts = payload.split(':');
   if (parts.length !== 4 || parts[0] !== VERSION) {
-    throw new Error('encrypted field: unrecognized payload format');
+    throw new CorruptDataError('encrypted field: unrecognized payload format');
   }
   const [, ivHex, cipherHex, tagHex] = parts;
 
@@ -77,12 +142,12 @@ export async function decryptField(payload: string): Promise<string> {
 
   const expectedTag = await sha256Hex(`${macKeyHex}:${ivHex}:${cipherHex}`);
   if (expectedTag !== tagHex) {
-    throw new Error('encrypted field: integrity check failed (corrupted or tampered)');
+    throw new CorruptDataError('encrypted field: integrity check failed (corrupted or tampered)');
   }
 
   const decipher = new aesjs.ModeOfOperation.ctr(hexToBytes(encKeyHex), new aesjs.Counter(hexToBytes(ivHex)));
   const plainBytes = decipher.decrypt(hexToBytes(cipherHex));
-  return aesjs.utils.utf8.fromBytes(plainBytes);
+  return utf8Decode(plainBytes);
 }
 
 /** Encrypts, but passes `''` through untouched — most optional-note fields are empty. */

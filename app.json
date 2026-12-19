@@ -19,6 +19,17 @@
     "android": {
       "package": "app.orbit.tracker",
       "versionCode": 11,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.READ_MEDIA_IMAGES",
+        "com.google.android.c2dm.permission.RECEIVE",
+        "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#241f1b",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -63,7 +74,16 @@
           "color": "#d85a4a"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
@@ -74,12 +94,6 @@
         "projectId": "0c0ce03e-6f44-430d-bcd7-55d2c3ef4754"
       }
     },
-    "owner": "karmak40",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/0c0ce03e-6f44-430d-bcd7-55d2c3ef4754"
-    }
+    "owner": "karmak40"
   }
 }

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DarkButton } from './Button';
+import { ConfirmSheet } from './ConfirmSheet';
 import { color, space, type } from './theme';
 
 export type DataRecoveryProps = {
@@ -21,10 +22,17 @@ export function DataRecovery({ onRecover }: DataRecoveryProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [working, setWorking] = useState(false);
+  // Erasing is permanent, so it always takes a second, explicit confirmation.
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  async function handlePress() {
+  async function erase() {
+    setConfirmOpen(false);
     setWorking(true);
-    await onRecover();
+    try {
+      await onRecover();
+    } finally {
+      setWorking(false);
+    }
   }
 
   return (
@@ -33,8 +41,16 @@ export function DataRecovery({ onRecover }: DataRecoveryProps) {
       <Text style={styles.title}>{t('dataError.title')}</Text>
       <Text style={styles.body}>{t('dataError.body')}</Text>
       <View style={styles.footer}>
-        <DarkButton label={t('dataError.cta')} onPress={handlePress} disabled={working} />
+        <DarkButton label={t('dataError.cta')} onPress={() => setConfirmOpen(true)} disabled={working} />
       </View>
+      <ConfirmSheet
+        visible={confirmOpen}
+        title={t('dataError.confirm.title')}
+        body={t('dataError.confirm.body')}
+        cta={t('dataError.confirm.cta')}
+        onConfirm={erase}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </View>
   );
 }
