@@ -12,8 +12,8 @@ row. Write the date and the result in the "Last run" column.
 
 | # | Device / condition | Catches | How | Last run |
 |---|---|---|---|---|
-| 1 | Pixel emulator, Android 16 (API 36), default settings | The whole critical path on the newest OS, and setting up a new phone from a backup | `npm run e2e:android`, `npm run e2e:android:restore` | 2026-12-17: 13/13 ✓, 9/9 ✓ |
-| 2 | Same emulator, **font 200 %**, **dark system theme** | Clipped or overlapping text, buttons pushed off screen, a theme the app doesn't expect | `npm run e2e:android -- --large-text --dark`, then look through onboarding, home, log, Settings and the backup sheet by hand | 2026-12-17: 13/13 ✓, screens looked at by hand: text wraps, nothing cut off |
+| 1 | Pixel emulator, Android 16 (API 36), default settings | The whole critical path on the newest OS, and setting up a new phone from a backup | `npm run e2e:android`, `npm run e2e:android:restore` | 2026-12-19 (`ecd6e99`): 13/13 ✓, 9/9 ✓ |
+| 2 | Same emulator, **font 200 %**, **dark system theme** | Clipped or overlapping text, buttons pushed off screen, a theme the app doesn't expect | `npm run e2e:android -- --large-text --dark`, then look through onboarding, home, log, Settings and the backup sheet by hand | 2026-12-19 (`ecd6e99`): 13/13 ✓ automated. Screens last looked at by hand 2026-12-17: text wraps, nothing cut off |
 | 3 | **Your own Android phone** | Real fingerprint/face unlock, real share targets (Drive, Gmail), notification timing, speed on real hardware | By hand: the steps in [e2e/README.md](../e2e/README.md), plus biometric unlock, a reminder actually arriving, a backup saved to Drive and restored | — |
 | 4 | **Budget Android, 2–3 GB RAM**, Android 10–12 | Slow start, the backup taking much longer than 10 s (scrypt in JS, U11), the app being killed in the background mid-entry | Borrowed phone, or Play Console's pre-launch report (it runs on real budget devices automatically after the closed-test upload, R3) | — |
 | 5 | **Samsung with One UI** | Samsung's own biometric prompt, its "secure folder"/battery optimisation killing reminders, its keyboard | Borrowed phone or the pre-launch report | — |
